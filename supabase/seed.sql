@@ -1,0 +1,4 @@
+-- Development seed. Run after the first sign-in of the leader's account:
+--   select public.bootstrap_group('Calis Lê Văn Tám', '<auth user id of Phi Le>', 'Phi Le');
+-- Then create an invite in the app (Giao bài → Thành viên) and let members join with it.
+-- Exercises are seeded by migration 20261128000400_workouts.sql.
