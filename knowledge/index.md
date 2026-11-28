@@ -32,6 +32,9 @@ Why the app is the way it is. Requirements live in `openspec/specs/`; this bundl
 | [/decisions/privacy.md](/decisions/privacy.md) | stable |
 | [/decisions/commit-challenge.md](/decisions/commit-challenge.md) | stable |
 | [/decisions/ui-spec.md](/decisions/ui-spec.md) | stable |
+| [/decisions/photo-storage.md](/decisions/photo-storage.md) | stable |
+| [/decisions/web-push.md](/decisions/web-push.md) | stable |
+| [/decisions/e2e-trial-mode.md](/decisions/e2e-trial-mode.md) | stable |
 | [/decisions/dev-environments.md](/decisions/dev-environments.md) | draft |
 | [/decisions/skill-verification.md](/decisions/skill-verification.md) | draft |
 | [/decisions/challenge-penalty.md](/decisions/challenge-penalty.md) | draft |

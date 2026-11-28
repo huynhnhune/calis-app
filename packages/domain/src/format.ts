@@ -56,3 +56,9 @@ export function dayLabel(iso: string): string {
 export function vnToday(now: Date = new Date()): string {
   return toIso(new Date(now.getTime() + 7 * 3_600_000));
 }
+
+/** Size that fits a photo inside max × max without enlarging it (knowledge/decisions/photo-storage.md). */
+export function fitWithin(width: number, height: number, max: number): { width: number; height: number } {
+  const scale = Math.min(1, max / Math.max(width, height));
+  return { width: Math.round(width * scale), height: Math.round(height * scale) };
+}

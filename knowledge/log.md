@@ -1,6 +1,10 @@
 # Log
 
 ## 2026-11-28
+- End-to-end strategy decided: trial mode runs the real migrations in the browser (PGlite) for Playwright. See [/decisions/e2e-trial-mode.md](/decisions/e2e-trial-mode.md).
+- Web Push decided: opt-in after a tap, Home Screen required on iPhone, queue claimed by a per-minute Edge Function. See [/decisions/web-push.md](/decisions/web-push.md).
+- Photo storage decided: private buckets, owner folders, 1600px on-device resize, one-hour signed links. See [/decisions/photo-storage.md](/decisions/photo-storage.md).
+- Leader workspace built: library, members, schedule settings (OpenSpec change add-leader-management-ui).
 - Applied the UI spec: one type scale, 11px floor, 44px tap targets, English metric names. See [/decisions/ui-spec.md](/decisions/ui-spec.md).
 - Demo v4 published to GitHub Pages.
 - Knowledge bundle and OpenSpec baseline created from the prototype.

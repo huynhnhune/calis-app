@@ -1,5 +1,5 @@
 // Vietnamese interface text derived from data. Metric names stay English (knowledge/domain/glossary.md).
-import type { FeedEvent, TestName } from './api/types';
+import type { BodyMetric, FeedEvent, Level, Section, TestName } from './api/types';
 import { dayLabel } from '@calis/domain';
 
 export const TEST_NAME: Record<TestName, string> = {
@@ -33,5 +33,22 @@ export function errorText(e: unknown): string {
   if (m.includes('every exercise')) return 'Hãy tick hoặc bỏ qua (kèm lý do) mọi bài trước khi hoàn thành.';
   if (m.includes('nobody trains')) return 'Không ai tập vào ngày đã chọn.';
   if (m.includes('only the leader')) return 'Chỉ trưởng nhóm làm được việc này.';
+  if (m.includes('before photo')) return 'Cần gửi ảnh trước khi tham gia.';
+  if (m.includes('last three days')) return 'Ảnh sau mở trong 3 ngày cuối của challenge.';
+  if (m.includes('check in to the session')) return 'Check-in buổi tập trước khi thêm ảnh.';
+  if (m.includes('not running') || m.includes('has ended')) return 'Challenge chưa bắt đầu hoặc đã kết thúc.';
+  if (m.includes('decode') || m.includes('encode')) return 'Không đọc được ảnh này, thử ảnh khác nhé.';
   return 'Có lỗi xảy ra, thử lại sau nhé.';
+}
+
+export const BODY_METRIC: Record<BodyMetric, { name: string; unit: string }> = {
+  weight: { name: 'Body Weight', unit: 'kg' }, waist: { name: 'Waist', unit: 'cm' }, chest: { name: 'Chest', unit: 'cm' },
+  arm: { name: 'Arm', unit: 'cm' }, rhr: { name: 'Resting HR', unit: 'bpm' },
+};
+export const LEVEL_NAME: Record<Level, string> = { base: 'Nền tảng', mid: 'Trung cấp', adv: 'Nâng cao' };
+export const SECTION_NAME: Record<Section, string> = { warm: 'Khởi động', skill: 'Kỹ năng', main: 'Bài chính', acc: 'Bổ trợ', cool: 'Giãn cơ' };
+
+/** Signed percent with a Vietnamese decimal comma, e.g. -2,7%. */
+export function pct(n: number): string {
+  return `${n > 0 ? '+' : ''}${n.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
 }

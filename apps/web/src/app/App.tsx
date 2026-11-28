@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { type ReactElement, useEffect, useState } from 'react';
-import { api, configured } from '../shared/api';
+import { api, configured, trial } from '../shared/api';
+import { TrialBar } from './TrialBar';
 import { useMe } from '../shared/useMe';
 import { AssignScreen } from '../features/assignments/AssignScreen';
 import { CalendarScreen } from '../features/calendar/CalendarScreen';
@@ -41,9 +42,10 @@ export function App() {
   const screens: Record<string, ReactElement> = {
     today: <CalendarScreen />, schedule: <SessionsScreen />, group: <GroupScreen />, me: <ProfileScreen />, assign: <AssignScreen />,
   };
-  const tabs = leader ? [...TABS, { id: 'assign', label: 'Giao bài' } as const] : TABS;
+  const tabs = leader ? [...TABS, { id: 'assign', label: 'Quản lý' } as const] : TABS;
   return (
     <>
+      {trial && <TrialBar />}
       <main className="app">{screens[tab] ?? screens.today}</main>
       <nav className="nav" aria-label="Điều hướng"><div className="nav-in">
         {tabs.map((t) => (
