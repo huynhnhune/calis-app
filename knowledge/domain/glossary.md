@@ -1,0 +1,31 @@
+---
+type: "Glossary"
+title: "Glossary"
+description: "Vietnamese interface terms and the English names used in code and specs."
+status: "stable"
+tags: [domain, language]
+---
+
+# Glossary
+
+| UI term (vi) | Code / spec term | Meaning |
+|---|---|---|
+| Trưởng nhóm | leader | The member who plans training (Phi Le) |
+| Thành viên | member | Any person in the group |
+| Nhóm level: Nền tảng / Trung cấp / Nâng cao | level: `base` / `mid` / `adv` | Training level used to target assignments |
+| Ngày tập | training days | Weekdays a member trains; others are planned rest |
+| Tập mỗi ngày | daily trainer | A member whose training days are all seven days; only they have a streak |
+| Chuỗi | streak | Consecutive completed days for a daily trainer |
+| Buổi tập chung | park session | A group session at the home park; fixed Tue/Thu 18:00 by default |
+| Buổi thêm | extra session | A one-off park session added by the leader |
+| Tập ở công viên / Tự tập / Nghỉ | mode `park` / `self` / `rest` | How a member trains on a given day |
+| Giáo án | lesson | A reusable workout split into five sections |
+| Combo | combo | A named round of exercises, e.g. `5md` = 5 pull-ups + 10 push-ups, done for N rounds |
+| Giao bài | assignment | A workout for a level or a person on a date |
+| Bỏ qua | skip | Not doing one exercise, always with a reason |
+| Hoàn thành | complete | Finishing the day's workout; snapshots it |
+| Nhắc | poke | A nudge to someone who has not confirmed today |
+| Challenge tích lũy / tiến bộ / kiên trì / cam kết | challenge type `total` / `progress` / `consistency` / `commit` | See [/decisions/commit-challenge.md](/decisions/commit-challenge.md) |
+| Mã mời | invite code | Seven-day code for joining the group |
+
+Metric names stay English in the UI: Body Weight, Waist, Max Pull-ups, Max Push-ups, Max Dips, Plank, Dead Hang, Chest, Arm, Resting HR, Waist-to-Height, Strength Score.

@@ -1,0 +1,41 @@
+---
+okf_version: "0.2"
+---
+
+# Calis Lê Văn Tám — knowledge bundle
+
+Why the app is the way it is. Requirements live in `openspec/specs/`; this bundle holds the reasons, the vocabulary and the decisions behind them.
+
+## Product
+- [/product/information-architecture.md](/product/information-architecture.md) — primary screen and two levels of detail
+- [/product/roles.md](/product/roles.md) — leader and member
+
+## Domain
+- [/domain/glossary.md](/domain/glossary.md) — every term used in the app
+- [/domain/workouts.md](/domain/workouts.md) — exercises, combos, lessons, assignments
+- [/domain/levels-and-skills.md](/domain/levels-and-skills.md) — levels, skill ladders, fitness tests
+
+## Decisions
+| Decision | Status |
+|---|---|
+| [/decisions/architecture.md](/decisions/architecture.md) | stable |
+| [/decisions/infrastructure.md](/decisions/infrastructure.md) | stable |
+| [/decisions/process.md](/decisions/process.md) | stable |
+| [/decisions/language.md](/decisions/language.md) | stable |
+| [/decisions/park-sessions.md](/decisions/park-sessions.md) | stable |
+| [/decisions/self-schedule.md](/decisions/self-schedule.md) | stable |
+| [/decisions/streak-rules.md](/decisions/streak-rules.md) | stable |
+| [/decisions/voluntary-rest.md](/decisions/voluntary-rest.md) | stable |
+| [/decisions/skip-with-reason.md](/decisions/skip-with-reason.md) | stable |
+| [/decisions/history-snapshots.md](/decisions/history-snapshots.md) | stable |
+| [/decisions/member-invite.md](/decisions/member-invite.md) | stable |
+| [/decisions/privacy.md](/decisions/privacy.md) | stable |
+| [/decisions/commit-challenge.md](/decisions/commit-challenge.md) | stable |
+| [/decisions/ui-spec.md](/decisions/ui-spec.md) | stable |
+| [/decisions/dev-environments.md](/decisions/dev-environments.md) | draft |
+| [/decisions/skill-verification.md](/decisions/skill-verification.md) | draft |
+| [/decisions/challenge-penalty.md](/decisions/challenge-penalty.md) | draft |
+| [/decisions/member-levels.md](/decisions/member-levels.md) | draft |
+
+## References
+- [/references/prototype.md](/references/prototype.md) — the reviewed prototype and demo releases
