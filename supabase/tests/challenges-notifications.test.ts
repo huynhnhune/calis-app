@@ -14,7 +14,7 @@ async function challenge(type: string, start: string, end: string, extra: Record
   return id;
 }
 const beforePhoto = async (u: string) =>
-  (await g.db.as<{ id: string }>(u, `select public.add_photo('challenge_before', 'x.jpg', null, null) as id`))[0]!.id;
+  (await g.db.as<{ id: string }>(u, `select public.add_photo('challenge_before', $1, null, null) as id`, [`${g.id}/${u}/before.jpg`]))[0]!.id;
 const progress = async (c: string, u: string) =>
   (await g.db.as<Record<string, unknown>>(u, `select * from public.commit_progress($1, $2)`, [c, u]))[0]!;
 async function checkinDays(c: string, u: string, from: string, n: number) {
@@ -60,6 +60,17 @@ describe('challenges', () => {
       const c = await challenge('commit', '2026-11-26', '2026-12-25', { min_rate: 0.75 });
       await rejects(g.db.as(leo, `select public.join_challenge($1, null)`, [c]), 'before photo');
       await rejects(g.db.as(leo, `select public.set_after_photo($1, $2)`, [c, await beforePhoto(leo)]), 'last three days');
+    });
+
+    it('After photo in the last three days', async () => {
+      const leo = await g.member('Leo');
+      const c = await challenge('commit', '2026-11-01', '2026-11-28', { min_rate: 0.75 });
+      await g.db.as(leo, `select public.join_challenge($1, $2)`, [c, await beforePhoto(leo)]);
+      const [{ id: after }] = await g.db.as<{ id: string }>(leo,
+        `select public.add_photo('challenge_after', $1, null, null) as id`, [`${g.id}/${leo}/after.jpg`]);
+      await g.db.as(leo, `select public.set_after_photo($1, $2)`, [c, after]);
+      const [row] = await g.db.admin<{ after_photo: string }>(`select after_photo from public.challenge_members where challenge_id = $1`, [c]);
+      expect(row!.after_photo).toBe(after);
     });
   });
 
@@ -138,6 +149,33 @@ describe('notifications', () => {
       await subscribe(becky, 'https://push/becky');
       await g.db.as(g.leader, `select public.poke($1)`, [becky]);
       expect(await queued(becky, 'poke')).toHaveLength(1);
+    });
+  });
+
+  describe('Requirement: Opt-in subscriptions (turning off)', () => {
+    it('Turn notifications off', async () => {
+      const becky = await g.member('Becky', 'mid');
+      const leo = await g.member('Leo', 'mid');
+      await subscribe(becky, 'https://push/becky');
+      await subscribe(leo, 'https://push/leo');
+      await g.db.as(leo, `select public.unsubscribe_push('https://push/becky')`); // not Leo's device: no effect
+      await g.db.as(becky, `select public.unsubscribe_push('https://push/becky')`);
+      await g.db.as(leo, `select public.poke($1)`, [becky]);
+      expect(await queued(becky, 'poke')).toHaveLength(0);
+      expect(await g.db.admin(`select 1 from public.push_subscriptions where endpoint = 'https://push/leo'`)).toHaveLength(1);
+    });
+  });
+
+  describe('Requirement: Delivery', () => {
+    it('Delivered once', async () => {
+      const becky = await g.member('Becky', 'mid');
+      await subscribe(becky, 'https://push/becky');
+      await g.db.as(g.leader, `select public.poke($1)`, [becky]);
+      const first = await g.db.admin<{ user_id: string; kind: string }>(`select user_id, kind from public.claim_notifications(100)`);
+      const second = await g.db.admin(`select * from public.claim_notifications(100)`);
+      expect(first).toEqual([{ user_id: becky, kind: 'poke' }]);
+      expect(second).toHaveLength(0);
+      await rejects(g.db.as(becky, `select * from public.claim_notifications(100)`), 'permission denied');
     });
   });
 });

@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react';
 import { api } from '../../shared/api';
 import { TEST_NAME, WEEKDAY_FULL } from '../../shared/labels';
 import { useMe } from '../../shared/useMe';
+import { NotificationSettings } from './NotificationSettings';
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const AREA = { pull: 'Kéo', push: 'Đẩy', core: 'Core' } as const;
 
-/** Secondary 2: streak or weekly count, strengths, tests, and settings rows (training days). */
+/** Secondary 2: streak or weekly count, strengths, tests, and settings rows (training days, notifications). */
 export function ProfileScreen() {
   const me = useMe();
   const id = me.data?.id;
@@ -51,6 +52,7 @@ export function ProfileScreen() {
         <button type="button" className="menu-row" aria-label="Ngày tập" aria-expanded={open === 'days'} onClick={() => setOpen(open === 'days' ? null : 'days')}>
           <span className="grow">Ngày tập</span><span className="val">{planLabel(me.data.planDays)}</span><span aria-hidden="true">›</span></button>
         {open === 'days' && <TrainingDays current={me.data.pendingPlan?.days ?? me.data.planDays} today={api.today()} />}
+        <NotificationSettings />
       </section>
     </div>
   );

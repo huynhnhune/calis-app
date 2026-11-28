@@ -1,0 +1,49 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { api } from '../../shared/api';
+import { errorText } from '../../shared/labels';
+import { disablePush, enablePush, pushState, type PushState } from '../../shared/push';
+
+const VALUE: Record<PushState, string> = { on: 'Bật', off: 'Tắt', denied: 'Bị chặn', install: 'Cần cài app', unsupported: 'Không hỗ trợ' };
+
+/** Profile settings row: turn notifications on or off on this device. Permission is asked only after a tap. */
+export function NotificationSettings() {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState('');
+  const state = useQuery({ queryKey: ['push-state'], queryFn: () => pushState() });
+  const done = () => { setError(''); return qc.invalidateQueries({ queryKey: ['push-state'] }); };
+  const onError = (e: unknown) => setError(errorText(e));
+  const enable = useMutation({
+    mutationFn: async () => { const s = await enablePush(); if (s) await api.subscribePush(s.endpoint, s.p256dh, s.auth); },
+    onSuccess: done, onError,
+  });
+  const disable = useMutation({
+    mutationFn: async () => { const endpoint = await disablePush(); if (endpoint) await api.unsubscribePush(endpoint); },
+    onSuccess: done, onError,
+  });
+  const s = state.data;
+
+  return (
+    <>
+      <button type="button" className="menu-row" aria-label="Thông báo" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span className="grow">Thông báo</span>{s && <span className="val">{VALUE[s]}</span>}<span aria-hidden="true">›</span></button>
+      {open && s && (
+        <div className="menu-body">
+          {s === 'off' && <>
+            <p className="small muted">Nhắc lúc 21:00 nếu chưa tập, khi có người nhắc bạn, khi buổi tập chung bị hủy hoặc anh Phi Le giao bài riêng.</p>
+            <button type="button" className="btn pri" disabled={enable.isPending} onClick={() => enable.mutate()}>Bật thông báo</button>
+          </>}
+          {s === 'on' && <>
+            <p className="small muted">Thiết bị này đang nhận thông báo.</p>
+            <button type="button" className="btn" disabled={disable.isPending} onClick={() => disable.mutate()}>Tắt thông báo</button>
+          </>}
+          {s === 'install' && <p className="small">Trên iPhone, mở app trong Safari, bấm Chia sẻ → Thêm vào MH chính, rồi mở app từ Màn hình chính để bật thông báo.</p>}
+          {s === 'denied' && <p className="small">Bạn đã chặn thông báo. Vào Cài đặt của trình duyệt hoặc điện thoại, cho phép thông báo cho app rồi quay lại đây.</p>}
+          {s === 'unsupported' && <p className="small muted">Trình duyệt này chưa hỗ trợ thông báo.</p>}
+          {error && <p className="err" role="alert">{error}</p>}
+        </div>
+      )}
+    </>
+  );
+}
