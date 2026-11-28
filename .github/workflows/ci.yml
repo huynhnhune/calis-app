@@ -16,3 +16,19 @@ jobs:
       - run: npm run check
       - run: npm run build -w @calis/web
         env: { VITE_SUPABASE_URL: https://example.supabase.co, VITE_SUPABASE_ANON_KEY: ci }
+      # Trial mode must never reach production (knowledge/decisions/e2e-trial-mode.md).
+      - run: "! grep -rqiE 'pglite|create table public\\.groups' apps/web/dist"
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Journeys and layout rules on a phone screen, against the real migrations in trial mode.
+      - run: npm run e2e -w @calis/web
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-traces, path: apps/web/test-results, retention-days: 7 }

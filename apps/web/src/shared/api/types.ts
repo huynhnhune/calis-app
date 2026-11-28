@@ -4,6 +4,8 @@ export type Level = 'base' | 'mid' | 'adv';
 export type Mode = 'park' | 'self' | 'rest';
 export type Section = 'warm' | 'skill' | 'main' | 'acc' | 'cool';
 export type Emoji = 'fire' | 'muscle' | 'clap' | 'wow';
+export type PhotoKind = 'album' | 'session' | 'avatar' | 'cover' | 'challenge_before' | 'challenge_after';
+export type ChallengeType = 'total' | 'progress' | 'consistency' | 'commit';
 export type TestName = 'pushup' | 'pullup' | 'dips' | 'plank' | 'hang';
 
 export interface Me {
@@ -102,7 +104,7 @@ export interface CommitProgress {
 export interface Challenge {
   id: string;
   name: string;
-  type: 'total' | 'progress' | 'consistency' | 'commit';
+  type: ChallengeType;
   startDay: string;
   endDay: string;
   joined: boolean;
@@ -110,12 +112,48 @@ export interface Challenge {
   progress: CommitProgress | null;
   myRank: number | null;
   participants: number;
+  target: number | null;
+  /** The signed-in member already logged today. */
+  checkedToday: boolean;
+  /** Storage paths of the member's own commit-challenge photos. */
+  myBeforePhoto: string | null;
+  myAfterPhoto: string | null;
 }
+
+export interface NewChallenge {
+  name: string;
+  type: ChallengeType;
+  startDay: string;
+  endDay: string;
+  minRate: number | null;
+  penalty: string;
+  target: number | null;
+  exerciseId: string | null;
+}
+
+export interface Photo { id: string; kind: PhotoKind; path: string; caption: string | null; ownerName: string; createdAt: string; sessionId: string | null }
 
 export interface TestRow { test: TestName; best: number; latest: number; first: number; measurements: number }
 export interface StrengthRow { area: 'pull' | 'push' | 'core'; score: number }
 export interface PlanCell { day: string; level: Level; state: 'assigned' | 'missing' | 'rest' }
 export interface Lesson { id: string; name: string; note: string | null; items: Item[] }
+export interface Exercise { id: string; name: string; unit: 'rep' | 's' }
+export interface ComboPart { exercise: string; reps: number }
+export interface Combo { id: string; code: string; parts: ComboPart[] }
+export type BodyMetric = 'weight' | 'waist' | 'chest' | 'arm' | 'rhr';
+/** Values are null when the member shares percent change only. */
+export interface BodyRow { metric: BodyMetric; firstValue: number | null; lastValue: number | null; pctChange: number | null }
+export interface SkipRow { day: string; exerciseName: string; reason: string }
+export interface MemberDetail {
+  attendance: { done: number; planned: number };
+  tests: TestRow[];
+  body: BodyRow[];
+  skips: SkipRow[];
+  /** Weekdays the member trains today, and whether they come from a personal plan rather than the level default. */
+  planDays: number[];
+  ownPlan: boolean;
+}
+export interface NewSession { day: string; time: string; title: string; plan: string; place: string }
 
 export interface Api {
   today(): string;
@@ -148,6 +186,24 @@ export interface Api {
   toggleReaction(eventId: string, emoji: Emoji): Promise<void>;
   poke(userId: string): Promise<void>;
   challenges(): Promise<Challenge[]>;
+  /** Leader only. */
+  createChallenge(c: NewChallenge): Promise<string>;
+  /** A commit challenge needs the id of a before photo from uploadPhoto. */
+  joinChallenge(id: string, beforePhoto: string | null): Promise<void>;
+  /** Check-in (commit, consistency) or today's value (total, progress). */
+  logChallenge(id: string, value: number): Promise<void>;
+  setAfterPhoto(id: string, photo: string): Promise<void>;
+
+  /** Resizes, uploads to private Storage and records the photo; returns its id. */
+  uploadPhoto(kind: PhotoKind, file: Blob, caption: string, sessionId: string | null): Promise<string>;
+  /** A link that expires after one hour. */
+  photoUrl(kind: PhotoKind, path: string): Promise<string>;
+  /** Group photos newest first, without challenge photos. */
+  album(): Promise<Photo[]>;
+
+  /** Saves this device's Web Push subscription for the signed-in member. */
+  subscribePush(endpoint: string, p256dh: string, auth: string): Promise<void>;
+  unsubscribePush(endpoint: string): Promise<void>;
 
   testSummary(userId: string): Promise<TestRow[]>;
   strengths(userId: string): Promise<StrengthRow[]>;
@@ -156,4 +212,27 @@ export interface Api {
   planOverview(): Promise<PlanCell[]>;
   lessons(): Promise<Lesson[]>;
   assignWorkout(target: { level: Level | null; user: string | null }, days: string[], items: ItemInput[], note: string): Promise<number>;
+
+  // Leader: library
+  exercises(): Promise<Exercise[]>;
+  /** Creates when id is null; returns the lesson id. */
+  saveLesson(id: string | null, name: string, note: string, items: ItemInput[]): Promise<string>;
+  duplicateLesson(id: string): Promise<string>;
+  deleteLesson(id: string): Promise<void>;
+  combos(): Promise<Combo[]>;
+  saveCombo(id: string | null, code: string, parts: ComboPart[]): Promise<string>;
+  deleteCombo(id: string): Promise<void>;
+
+  // Leader: members
+  memberDetail(userId: string): Promise<MemberDetail>;
+  setLevel(userId: string, level: Level): Promise<void>;
+  /** Effective today; null returns the member to the level default. */
+  leaderSetTrainingDays(userId: string, days: number[] | null): Promise<void>;
+  levelPlans(): Promise<Record<Level, number[]>>;
+  setLevelPlan(level: Level, days: number[]): Promise<void>;
+
+  // Leader: park schedule
+  schedule(): Promise<{ weekdays: number[]; time: string }>;
+  setSchedule(weekdays: number[], time: string): Promise<void>;
+  addSession(s: NewSession): Promise<string>;
 }

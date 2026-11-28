@@ -98,3 +98,34 @@ input, select, textarea { min-height: 44px; padding: var(--sp-2) var(--sp-3); bo
 .nav a { flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--muted); text-decoration: none; font-size: var(--fs-caption); font-weight: 600; position: relative; }
 .nav a[aria-current="page"] { color: var(--accent); }
 .nav-dot { position: absolute; top: 8px; left: calc(50% + 8px); width: 10px; height: 10px; border-radius: 50%; background: var(--flame); border: 2px solid var(--surface); }
+
+/* Leader workspace (change add-leader-management-ui) */
+.wdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-1); }
+.wd { min-height: 44px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-weight: 700; color: var(--muted); cursor: pointer; }
+.wd[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.editor { display: flex; flex-direction: column; gap: var(--sp-3); }
+.ed-rows { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.ed-row { display: flex; flex-direction: column; gap: var(--sp-2); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line); }
+.ed-row .row .field { flex: 1; min-width: 96px; }
+.lib-list, .mem-list { list-style: none; padding: 0; }
+.lib-list li { display: flex; align-items: center; gap: var(--sp-1); min-height: 44px; border-top: 1px solid var(--line); }
+.lib-list li .grow { display: flex; flex-direction: column; }
+.mem-list > li { border-top: 1px solid var(--line); }
+.mem-row { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; border: 0; background: transparent; color: var(--fg); cursor: pointer; padding: 0; }
+.mem-detail { display: flex; flex-direction: column; gap: var(--sp-3); padding: 0 0 var(--sp-3); }
+.kv { list-style: none; padding: 0; } .kv li { display: flex; justify-content: space-between; gap: var(--sp-2); }
+
+/* Photos (change add-photo-and-challenge-flows) */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.picker { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; }
+.picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.picker.disabled { opacity: .5; cursor: default; }
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--sp-2); }
+.album-item { margin: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.photo { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-sm); background: var(--surface-2); }
+.thumb { width: 88px; height: 88px; object-fit: cover; border-radius: var(--r-sm); background: var(--surface-2); }
+
+/* Trial mode bar (change add-end-to-end-tests) */
+.trial-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3); background: var(--warn-soft); color: var(--fg); font-size: var(--fs-small); line-height: var(--lh-small); }
+.trial-bar select { min-height: 36px; padding: 0 var(--sp-2); }

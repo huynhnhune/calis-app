@@ -16,14 +16,24 @@ export function WorkoutCard({ assignment, entry }: { assignment: Assignment; ent
   const refresh = () => qc.invalidateQueries();
   const onError = (e: unknown) => setError(errorText(e));
 
-  const tick = useMutation({ mutationFn: (v: { i: number; done: boolean }) => api.tick(v.i, v.done), onSuccess: refresh, onError });
+  // Optimistic: a tick shows at once; the pending value is dropped once the server state is back (or the call fails).
+  const [pending, setPending] = useState<Record<number, boolean>>({});
+  const tick = useMutation({
+    mutationFn: (v: { i: number; done: boolean }) => api.tick(v.i, v.done),
+    onError,
+    onSettled: async (_d, _e, v) => {
+      await qc.invalidateQueries({ queryKey: ['day'] });
+      setPending(({ [v.i]: _, ...rest }) => rest);
+    },
+  });
   const skip = useMutation({
     mutationFn: (v: { i: number; reason: string }) => api.skip(v.i, v.reason),
     onSuccess: () => { setSkipping(null); setReason(''); return refresh(); }, onError,
   });
   const complete = useMutation({ mutationFn: () => api.completeDay(), onSuccess: refresh, onError });
 
-  const progress = entry?.progress ?? [];
+  const progress = (entry?.progress ?? []).map((p, i) => (i in pending ? { done: pending[i]!, skip: null } : p));
+  for (const i of Object.keys(pending).map(Number)) progress[i] ??= { done: pending[i]!, skip: null };
   const done = Boolean(entry?.completedAt);
   const handled = assignment.items.filter((_, i) => progress[i]?.done || progress[i]?.skip).length;
   const skipped = progress.filter((p) => p?.skip).length;
@@ -39,7 +49,7 @@ export function WorkoutCard({ assignment, entry }: { assignment: Assignment; ent
             <li key={it.position} className={`ex ${p?.done ? 'done' : ''} ${p?.skip ? 'skipped' : ''}`}>
               <label className="ex-main">
                 <input type="checkbox" checked={Boolean(p?.done)} disabled={done || Boolean(p?.skip)}
-                  aria-label={`Đã tập ${it.name}`} onChange={(e) => tick.mutate({ i, done: e.target.checked })} />
+                  aria-label={`Đã tập ${it.name}`} onChange={(e) => { const done = e.target.checked; setPending((p) => ({ ...p, [i]: done })); tick.mutate({ i, done }); }} />
                 <span className="ex-name">{it.name}{it.parts && <small>{comboText(it.parts, {})}</small>}</span>
                 <span className="dose">{dose(it)}</span>
               </label>
