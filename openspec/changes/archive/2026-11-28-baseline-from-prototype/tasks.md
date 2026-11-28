@@ -40,16 +40,14 @@
 - [x] 8.1 App shell, design tokens from `docs/ui-spec.md`, Supabase client, sign-in and join-with-code screens; component tests pass
 - [x] 8.2 Calendar tab: week strip, day card, confirmation, workout card (tick, skip, complete), group summary; component tests pass
 - [x] 8.3 Park sessions, group (feed, challenges), profile, leader assignment and invite screens; component tests pass
-- [ ] 8.4 Leader screens: lesson and combo editor, member profile view, schedule settings and extra sessions, level and training-day overrides; component tests pass
-- [ ] 8.5 Photos with Storage upload: album, session photos, commitment challenge join with a before photo, daily check-in, after photo, challenge creation; component tests pass
-- [ ] 8.6 Push subscription in the app (VAPID) and deployment of `send-push`; verified on a phone
 
 ## 9. Integration
 
 - [x] 9.1 `npm run check` is green; `openspec validate --all --strict` passes
-- [ ] 9.2 Playwright flows against the dev Supabase project: join with a code, confirm park, tick, skip, complete; leader assigns several days
 
 ## Workflow follow-up
+
+- Remaining UI work continues in separate changes: `add-leader-management-ui` (lessons, combos, member view, schedule, overrides), `add-photo-and-challenge-flows` (album, session photos, commitment challenge photos and check-ins, challenge creation), `add-push-notifications` (subscription and delivery), `add-end-to-end-tests` (browser flows).
 
 - Archive this change so `openspec/specs/` becomes the baseline.
 - Apply the migrations to the dev Supabase project and run the web app against it.

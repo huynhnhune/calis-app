@@ -29,14 +29,31 @@ npm run dev -w @calis/web
 
 Use Node from `.nvmrc`. Set `OPENSPEC_TELEMETRY=0` to keep OpenSpec usage stats off.
 
+## Trial mode and end-to-end tests
+
+`npm run dev:local -w @calis/web` starts the app without Supabase: the real migrations run in the browser (PGlite) with a sample group, and the bar at the top switches member. Data is lost on reload. `npm run e2e -w @calis/web` runs the Playwright journeys and phone-layout checks against it (first time: `npx playwright install chromium`). See `knowledge/decisions/e2e-trial-mode.md`.
+
 ## Connecting to Supabase
 
 1. Create a Supabase project (free plan) and copy `apps/web/.env.example` to `apps/web/.env.local`.
 2. Apply `supabase/migrations/` in order (`supabase db push`, or the SQL editor).
 3. Sign in once in the app with the leader's email, then in the SQL editor:
    `select public.bootstrap_group('Calis Lê Văn Tám', '<leader auth user id>', 'Phi Le');`
-4. The leader creates an invite code in the app (Giao bài) and shares it.
-5. Optional: deploy `supabase/functions/send-push` with VAPID keys for notifications.
+4. The leader creates an invite code in the app (Quản lý → Thành viên) and shares it.
+
+## Push notifications
+
+See `knowledge/decisions/web-push.md` for why it works this way.
+
+1. Generate VAPID keys once: `npx web-push generate-vapid-keys`.
+2. Put the public key in `apps/web/.env.local` as `VITE_VAPID_PUBLIC_KEY`.
+3. Set the function secrets and deploy:
+   `supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:<group contact>`
+   then `supabase functions deploy send-push`.
+4. In the SQL editor, create the Vault secrets the every-minute schedule reads:
+   `select vault.create_secret('https://<project-ref>.supabase.co', 'project_url');`
+   `select vault.create_secret('<service role key>', 'service_role_key');`
+5. On an iPhone, add the app to the Home Screen first (Share → Add to Home Screen), then turn notifications on in the Profile tab.
 
 ## Workflow for every change
 

@@ -1,0 +1,40 @@
+# workout-library Specification
+
+## Purpose
+
+Provides the reusable building blocks the leader uses to plan training: exercises, combos and lessons organised by session section.
+
+## Requirements
+
+### Requirement: Exercises with units
+Each exercise SHALL have a name and a unit, either repetitions or seconds.
+
+#### Scenario: Timed exercise
+- **WHEN** an exercise is measured in seconds, such as Plank
+- **THEN** doses are shown as sets × seconds, for example 3 × 45s
+
+### Requirement: Combos
+The leader SHALL be able to create a combo with a unique code and one or more exercises with repetitions per round. Assigning a combo SHALL use a number of rounds.
+
+#### Scenario: 5md
+- **GIVEN** combo 5md is 5 pull-ups and 10 push-ups
+- **WHEN** it is assigned for 10 rounds
+- **THEN** the totals are 50 pull-ups and 100 push-ups
+
+#### Scenario: Duplicate code
+- **WHEN** the leader creates a combo with a code that already exists in the group
+- **THEN** the request is rejected
+
+### Requirement: Lessons in five sections
+The leader SHALL be able to create, edit, duplicate and delete lessons. Every lesson item SHALL belong to one section: warm-up, skill, main, accessory or cool-down, and SHALL be shown in that order.
+
+#### Scenario: Items are ordered by section
+- **WHEN** a lesson is saved with a cool-down item before a warm-up item
+- **THEN** the lesson lists warm-up items first and cool-down items last
+
+### Requirement: Library is leader-managed
+Only the leader SHALL create or change combos and lessons; members SHALL read them.
+
+#### Scenario: Member edits a lesson
+- **WHEN** a member tries to change a lesson
+- **THEN** the change is rejected
