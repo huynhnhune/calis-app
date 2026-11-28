@@ -53,10 +53,19 @@ describe('community', () => {
   describe('Requirement: Album and sharing', () => {
     it('Challenge photos are excluded', async () => {
       const leo = await g.member('Leo');
-      await g.db.as(leo, `select public.add_photo('album', 'leo/a.jpg', 'Sáng nay', null)`);
-      await g.db.as(leo, `select public.add_photo('challenge_before', 'leo/b.jpg', null, null)`);
+      await g.db.as(leo, `select public.add_photo('album', $1, 'Sáng nay', null)`, [`${g.id}/${leo}/a.jpg`]);
+      await g.db.as(leo, `select public.add_photo('challenge_before', $1, null, null)`, [`${g.id}/${leo}/b.jpg`]);
       const rows = await g.db.as<{ path: string }>(g.leader, `select path from public.album()`);
-      expect(rows.map((r) => r.path)).toEqual(['leo/a.jpg']);
+      expect(rows.map((r) => r.path)).toEqual([`${g.id}/${leo}/a.jpg`]);
+    });
+  });
+
+  describe('Requirement: Photo storage', () => {
+    it('Path outside the owner\'s folder', async () => {
+      const leo = await g.member('Leo');
+      const vy = await g.member('Vy');
+      await rejects(g.db.as(leo, `select public.add_photo('album', $1, null, null)`, [`${g.id}/${vy}/a.jpg`]), 'own folder');
+      await rejects(g.db.as(leo, `select public.add_photo('album', 'a.jpg', null, null)`), 'own folder');
     });
   });
 });
@@ -133,6 +142,24 @@ describe('profile', () => {
       expect(a).toEqual({ done: 10, planned: 12 });
       const leo = await g.member('Leo');
       await rejects(g.db.as(leo, `select * from public.attendance($1)`, [dong]), 'only the leader');
+    });
+  });
+});
+
+describe('profile (change add-leader-management-ui)', () => {
+  describe('Requirement: Leader member view', () => {
+    it('Recent skips', async () => {
+      const dong = await g.member('Đông', 'mid');
+      await g.db.setToday('2026-11-24');
+      const five = JSON.stringify(['pullup', 'squat'].map((exercise) => ({ section: 'main', exercise, sets: 3, reps: 8 })));
+      await g.db.as(g.leader, `select public.assign_workout('mid', null, '{2026-11-24}', $1, null)`, [five]);
+      await g.db.as(dong, `select public.skip_item(1, 'Đau gối')`);
+      await g.db.setToday('2026-11-26');
+      const rows = await g.db.as<{ day: string; exercise_name: string; reason: string }>(g.leader,
+        `select day::text, exercise_name, reason from public.member_skips($1, 28)`, [dong]);
+      expect(rows).toEqual([{ day: '2026-11-24', exercise_name: 'Squat', reason: 'Đau gối' }]);
+      const leo = await g.member('Leo');
+      await rejects(g.db.as(leo, `select * from public.member_skips($1, 28)`, [dong]), 'only the leader');
     });
   });
 });

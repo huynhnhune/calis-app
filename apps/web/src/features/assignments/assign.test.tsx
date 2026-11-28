@@ -56,6 +56,7 @@ describe('Invite code', () => {
     const user = userEvent.setup();
     vi.mocked(h.api.createInvite).mockResolvedValue('LVT-7Q2K');
     renderWithQuery(<AssignScreen />);
+    await user.click(await screen.findByRole('button', { name: 'Thành viên' }));
     await user.click(await screen.findByRole('button', { name: 'Tạo mã mời' }));
     expect(await screen.findByText('LVT-7Q2K')).toBeInTheDocument();
     expect(screen.getByText(/dùng được 7 ngày/)).toBeInTheDocument();
