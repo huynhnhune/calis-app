@@ -1,0 +1,159 @@
+// Shapes the UI works with. The real implementation (./supabaseApi.ts) maps database rows to these.
+
+export type Level = 'base' | 'mid' | 'adv';
+export type Mode = 'park' | 'self' | 'rest';
+export type Section = 'warm' | 'skill' | 'main' | 'acc' | 'cool';
+export type Emoji = 'fire' | 'muscle' | 'clap' | 'wow';
+export type TestName = 'pushup' | 'pullup' | 'dips' | 'plank' | 'hang';
+
+export interface Me {
+  id: string;
+  name: string;
+  role: 'leader' | 'member';
+  level: Level;
+  groupId: string;
+  /** Weekdays (0 = Sunday) the member trains today. */
+  planDays: number[];
+  /** A self-chosen plan waiting to take effect (tomorrow), if any. */
+  pendingPlan: { days: number[] | null; from: string } | null;
+  privacy: 'private' | 'pct' | 'public';
+}
+
+export interface Item {
+  position: number;
+  section: Section;
+  exercise: string | null;
+  combo: string | null;
+  sets: number;
+  reps: number;
+  name: string;
+  unit: 'rep' | 's' | 'round';
+  parts: Array<{ exercise: string; reps: number }> | null;
+}
+
+export interface ItemInput {
+  section: Section;
+  exercise: string | null;
+  combo: string | null;
+  sets: number;
+  reps: number;
+}
+
+export interface Assignment {
+  id: string;
+  targetLevel: Level | null;
+  targetUser: string | null;
+  note: string | null;
+  items: Item[];
+}
+
+export interface Progress { done: boolean; skip: string | null }
+
+export interface DayEntry {
+  day: string;
+  mode: Mode | null;
+  progress: Progress[];
+  completedAt: string | null;
+}
+
+export interface RosterRow {
+  userId: string;
+  name: string;
+  level: Level;
+  status: 'park' | 'self' | 'rest' | 'none';
+  done: boolean;
+}
+
+export interface Session {
+  id: string;
+  day: string;
+  startTime: string; // HH:MM
+  title: string;
+  plan: string | null;
+  place: string | null; // null = home park, not displayed
+  kind: 'fixed' | 'extra';
+  cancelledReason: string | null;
+  going: Array<{ userId: string; name: string }>;
+  myAnswer: boolean | null;
+  checkedIn: boolean;
+}
+
+export interface FeedEvent {
+  id: string;
+  actorId: string | null;
+  actorName: string;
+  kind: string;
+  payload: Record<string, unknown>;
+  createdAt: string;
+  reactions: Partial<Record<Emoji, string[]>>;
+  comments: Array<{ name: string; body: string }>;
+}
+
+export interface CommitProgress {
+  total: number;
+  need: number;
+  done: number;
+  daysLeft: number;
+  possible: boolean;
+  passed: boolean;
+  penalised: boolean;
+}
+
+export interface Challenge {
+  id: string;
+  name: string;
+  type: 'total' | 'progress' | 'consistency' | 'commit';
+  startDay: string;
+  endDay: string;
+  joined: boolean;
+  penalty: string | null;
+  progress: CommitProgress | null;
+  myRank: number | null;
+  participants: number;
+}
+
+export interface TestRow { test: TestName; best: number; latest: number; first: number; measurements: number }
+export interface StrengthRow { area: 'pull' | 'push' | 'core'; score: number }
+export interface PlanCell { day: string; level: Level; state: 'assigned' | 'missing' | 'rest' }
+export interface Lesson { id: string; name: string; note: string | null; items: Item[] }
+
+export interface Api {
+  today(): string;
+  signIn(email: string): Promise<void>;
+  verifyCode(email: string, code: string): Promise<void>;
+  signOut(): Promise<void>;
+  /** The signed-in member, or null when signed in but not yet in a group. */
+  me(): Promise<Me | null>;
+  joinGroup(code: string, name: string): Promise<void>;
+  /** Leader: a new seven-day code; older codes stop working. */
+  createInvite(): Promise<string>;
+
+  roster(day: string): Promise<RosterRow[]>;
+  dayEntry(day: string): Promise<DayEntry | null>;
+  myAssignment(day: string): Promise<Assignment | null>;
+  confirmDay(day: string, mode: Mode | null): Promise<void>;
+  tick(index: number, done: boolean): Promise<void>;
+  skip(index: number, reason: string): Promise<void>;
+  completeDay(): Promise<void>;
+  streak(userId: string): Promise<number | null>;
+  weekCount(userId: string): Promise<{ done: number; planned: number }>;
+
+  sessions(from: string, to: string): Promise<Session[]>;
+  answerSession(id: string, going: boolean): Promise<void>;
+  checkIn(id: string): Promise<void>;
+  cancelSession(id: string, reason: string): Promise<void>;
+  restoreSession(id: string): Promise<void>;
+
+  feed(): Promise<FeedEvent[]>;
+  toggleReaction(eventId: string, emoji: Emoji): Promise<void>;
+  poke(userId: string): Promise<void>;
+  challenges(): Promise<Challenge[]>;
+
+  testSummary(userId: string): Promise<TestRow[]>;
+  strengths(userId: string): Promise<StrengthRow[]>;
+  setMyTrainingDays(days: number[]): Promise<void>;
+
+  planOverview(): Promise<PlanCell[]>;
+  lessons(): Promise<Lesson[]>;
+  assignWorkout(target: { level: Level | null; user: string | null }, days: string[], items: ItemInput[], note: string): Promise<number>;
+}

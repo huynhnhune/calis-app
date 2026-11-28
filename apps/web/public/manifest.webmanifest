@@ -1,0 +1,10 @@
+{
+  "name": "Calis Lê Văn Tám",
+  "short_name": "Calis LVT",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EDF0EB",
+  "theme_color": "#1D6A4F",
+  "lang": "vi",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

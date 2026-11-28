@@ -1,0 +1,13 @@
+name: Weekly database backup
+on:
+  schedule: [{ cron: '0 20 * * 0' }] # Monday 03:00 Asia/Ho_Chi_Minh
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dump the production database
+        env: { DATABASE_URL: '${{ secrets.SUPABASE_DB_URL }}' }
+        run: pg_dump "$DATABASE_URL" --no-owner --format=custom --file "calis-$(date +%F).dump"
+      - uses: actions/upload-artifact@v4
+        with: { name: db-backup, path: '*.dump', retention-days: 90 }
