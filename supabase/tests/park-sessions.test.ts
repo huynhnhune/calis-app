@@ -86,8 +86,8 @@ describe('Requirement: Check-in and photos', () => {
     await g.db.admin(`select public.ensure_fixed_sessions($1)`, [g.id]);
     const [{ id }] = await g.db.admin<{ id: string }>(`select id from public.sessions where day = '2026-11-26'`);
     await g.db.as(leo, `select public.check_in($1)`, [id]);
-    await g.db.as(leo, `select public.add_photo('session', 'leo/1.jpg', null, $1)`, [id]);
-    await rejects(g.db.as(vy, `select public.add_photo('session', 'vy/1.jpg', null, $1)`, [id]), 'check in');
+    await g.db.as(leo, `select public.add_photo('session', $2, null, $1)`, [id, `${g.id}/${leo}/1.jpg`]);
+    await rejects(g.db.as(vy, `select public.add_photo('session', $2, null, $1)`, [id, `${g.id}/${vy}/1.jpg`]), 'check in');
     const future = await addExtra('2026-11-29');
     await rejects(g.db.as(leo, `select public.check_in($1)`, [future]), 'day of the session');
   });

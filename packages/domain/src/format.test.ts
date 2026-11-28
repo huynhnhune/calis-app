@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comboText, dayLabel, dose, planLabel, vnToday, weekDays } from './format';
+import { comboText, dayLabel, dose, fitWithin, planLabel, vnToday, weekDays } from './format';
 
 describe('dose', () => {
   // spec: workout-library / Timed exercise
@@ -56,5 +56,16 @@ describe('vnToday', () => {
   it('uses the Asia/Ho_Chi_Minh date, not UTC', () => {
     expect(vnToday(new Date('2026-11-26T18:30:00Z'))).toBe('2026-11-27'); // 01:30 in Vietnam
     expect(vnToday(new Date('2026-11-26T16:30:00Z'))).toBe('2026-11-26'); // 23:30 in Vietnam
+  });
+});
+
+// spec: community / Photo storage — Large photo is resized
+describe('fitWithin', () => {
+  it('Large photo is resized', () => {
+    expect(fitWithin(4032, 3024, 1600)).toEqual({ width: 1600, height: 1200 });
+    expect(fitWithin(3024, 4032, 1600)).toEqual({ width: 1200, height: 1600 });
+  });
+  it('keeps a small photo as it is', () => {
+    expect(fitWithin(800, 600, 1600)).toEqual({ width: 800, height: 600 });
   });
 });

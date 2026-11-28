@@ -2,19 +2,25 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../../shared/api';
 import type { Emoji } from '../../shared/api/types';
-import { EMOJI, feedSentence } from '../../shared/labels';
+import { EMOJI, errorText, feedSentence } from '../../shared/labels';
+import { PhotoImg, PhotoPicker } from '../../shared/PhotoParts';
+import { Challenges } from './Challenges';
 
-/** Group tab: feed with reactions, and challenges. */
+type Tab = 'feed' | 'challenge' | 'album';
+const TABS: Array<[Tab, string]> = [['feed', 'Bảng tin'], ['challenge', 'Challenge'], ['album', 'Album']];
+
+/** Group tab: feed with reactions, challenges and the album. */
 export function GroupScreen() {
-  const [tab, setTab] = useState<'feed' | 'challenge'>('feed');
+  const [tab, setTab] = useState<Tab>('feed');
   return (
     <div className="screen">
       <header className="screen-head"><h2>Nhóm</h2></header>
       <div className="seg" role="group" aria-label="Mục">
-        <button type="button" aria-pressed={tab === 'feed'} onClick={() => setTab('feed')}>Bảng tin</button>
-        <button type="button" aria-pressed={tab === 'challenge'} onClick={() => setTab('challenge')}>Challenge</button>
+        {TABS.map(([t, label]) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{label}</button>)}
       </div>
-      {tab === 'feed' ? <Feed /> : <Challenges />}
+      {tab === 'feed' && <Feed />}
+      {tab === 'challenge' && <Challenges />}
+      {tab === 'album' && <Album />}
     </div>
   );
 }
@@ -40,22 +46,38 @@ function Feed() {
   );
 }
 
-function Challenges() {
-  const list = useQuery({ queryKey: ['challenges'], queryFn: () => api.challenges() });
-  if (list.isSuccess && list.data.length === 0) return <p className="muted">Chưa có challenge nào.</p>;
+function Album() {
+  const qc = useQueryClient();
+  const album = useQuery({ queryKey: ['album'], queryFn: () => api.album() });
+  const [file, setFile] = useState<File | null>(null);
+  const [caption, setCaption] = useState('');
+  const [error, setError] = useState('');
+  const post = useMutation({
+    mutationFn: (f: File) => api.uploadPhoto('album', f, caption.trim(), null),
+    onSuccess: () => { setFile(null); setCaption(''); setError(''); return qc.invalidateQueries({ queryKey: ['album'] }); },
+    onError: (e) => setError(errorText(e)),
+  });
   return (
-    <>{(list.data ?? []).map((c) => (
-      <article key={c.id} className="card">
-        <h3>{c.name}</h3>
-        <p className="small muted">{c.participants} người tham gia{c.myRank ? ` · bạn hạng ${c.myRank}` : ''}</p>
-        {c.progress && (
-          <>
-            <div className="bar"><i style={{ width: `${(c.progress.done / c.progress.total) * 100}%` }} /></div>
-            <p className="small"><b>{`${c.progress.done}/${c.progress.need} ngày`}</b> cần đạt · còn {c.progress.daysLeft} ngày</p>
-            {!c.progress.possible && !c.progress.passed && <p className="small warn">Không còn đủ ngày để đạt mức tối thiểu. Hình phạt: {c.penalty}</p>}
-          </>
+    <>
+      <section className="card">
+        <PhotoPicker label={file ? `Đổi ảnh (${file.name})` : 'Chọn ảnh'} onPick={setFile} className="btn ghost" />
+        {file && (
+          <div className="editor">
+            <label className="field"><span>Chú thích</span><input value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Không bắt buộc" /></label>
+            <button type="button" className="btn pri" disabled={post.isPending} onClick={() => post.mutate(file)}>{post.isPending ? 'Đang tải lên…' : 'Đăng ảnh'}</button>
+          </div>
         )}
-      </article>
-    ))}</>
+        {error && <p className="err" role="alert">{error}</p>}
+      </section>
+      {album.isSuccess && album.data.length === 0 && <p className="muted">Chưa có ảnh nào.</p>}
+      <div className="album-grid">
+        {(album.data ?? []).map((p) => (
+          <figure key={p.id} className="album-item">
+            <PhotoImg kind={p.kind} path={p.path} alt={[p.caption, p.ownerName].filter(Boolean).join(' · ')} />
+            {p.caption && <figcaption className="small">{p.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </>
   );
 }

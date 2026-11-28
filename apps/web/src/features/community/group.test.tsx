@@ -36,7 +36,7 @@ describe('GroupScreen', () => {
     vi.mocked(h.api.challenges).mockResolvedValue([{
       id: 'c1', name: 'Core 30 ngày', type: 'commit', startDay: '2026-11-26', endDay: '2026-12-25', joined: true,
       penalty: 'Bao nước', progress: { total: 30, need: 23, done: 0, daysLeft: 30, possible: true, passed: false, penalised: false },
-      myRank: null, participants: 4,
+      myRank: null, participants: 4, target: null, checkedToday: false, myBeforePhoto: null, myAfterPhoto: null,
     }]);
     renderWithQuery(<GroupScreen />);
     await user.click(await screen.findByRole('button', { name: 'Challenge' }));
