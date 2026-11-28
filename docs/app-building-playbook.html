@@ -1,0 +1,385 @@
+<title>App Building Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one reading column; full-width figures scroll sideways on phones; rule cards in a 2-column grid. Palette: the Calis app's chalk, park green and flame. */
+:root{
+  --bg:#EDF0EB; --surface:#FFFFFF; --surface-2:#E2E7E0; --line:#CBD3CA;
+  --fg:#15201B; --muted:#56635C;
+  --accent:#1D6A4F; --accent-soft:#D5E8DD;
+  --flame:#A84412; --flame-soft:#FAE2D5;
+  --good:#176A40; --bad:#A02C22;
+  --font-display:"Montserrat","Be Vietnam Pro",system-ui,sans-serif;
+  --font-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1311; --surface:#161D19; --surface-2:#1F2823; --line:#2E3A33;
+  --fg:#E5EBE7; --muted:#9AA8A0;
+  --accent:#5BC598; --accent-soft:#1C3A2D;
+  --flame:#FF8A50; --flame-soft:#3B2318;
+  --good:#5BC598; --bad:#F07468;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1311; --surface:#161D19; --surface-2:#1F2823; --line:#2E3A33;
+  --fg:#E5EBE7; --muted:#9AA8A0;
+  --accent:#5BC598; --accent-soft:#1C3A2D;
+  --flame:#FF8A50; --flame-soft:#3B2318;
+  --good:#5BC598; --bad:#F07468;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--font-display);font-weight:800;letter-spacing:-.01em;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3rem)}
+h2{font-size:clamp(1.4rem,3vw,1.8rem)}
+h3{font-size:1.02rem}
+p{margin:0}
+.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:62ch}
+section{display:flex;flex-direction:column;gap:18px}
+.intro{display:flex;flex-direction:column;gap:14px}
+.meta{font-size:.85rem;color:var(--muted)}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.fig-scroll{overflow-x:auto}
+.fig-scroll svg{min-width:720px}
+figure svg{display:block;width:100%;height:auto;color:var(--fg)}
+figcaption{font-size:.9rem;color:var(--muted);max-width:70ch}
+svg text{font-family:var(--font-body);fill:currentColor}
+svg .t-head{font-family:var(--font-display);font-weight:800}
+svg .muted{fill:var(--muted)}
+svg .box{fill:var(--surface);stroke:currentColor;stroke-width:1.5}
+svg .box-soft{fill:var(--surface-2);stroke:none}
+svg .box-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .box-flame{fill:var(--flame-soft);stroke:var(--flame);stroke-width:1.5}
+svg .ln{stroke:currentColor;stroke-width:1.5;fill:none}
+svg .ln-acc{stroke:var(--accent);stroke-width:2;fill:none}
+svg .ln-flame{stroke:var(--flame);stroke-width:2;fill:none}
+svg .dash{stroke-dasharray:5 4}
+svg .acc{fill:var(--accent)}
+svg .flame{fill:var(--flame)}
+svg .good{fill:var(--good)}
+svg .bad{fill:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:680px){.grid{grid-template-columns:1fr}}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rule p{font-size:.95rem}
+.rule .ex{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}
+.rule .ex b{color:var(--fg);font-weight:600}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);align-self:flex-start}
+.tag.flame{background:var(--flame-soft);color:var(--flame)}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--font-display);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.85em;background:var(--surface-2);padding:1px 6px;border-radius:6px}
+.analogy{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.analogy{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.analogy{grid-template-columns:1fr}}
+.an{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.an .k{font-family:var(--font-display);font-weight:800;font-size:1.25rem;color:var(--accent)}
+.an .q{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.an p{font-size:.92rem}
+.open li{margin-bottom:6px}
+footer{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}
+</style>
+
+<main class="wrap">
+
+<header class="intro">
+  <span class="eyebrow">Playbook · distilled from building the Calis Lê Văn Tám app</span>
+  <h1>App Building Playbook</h1>
+  <p class="lede">The rules we followed, and the ones we learned the hard way, while taking a calisthenics group app from a brainstorm to a reviewed prototype and a production plan. They apply to the next app as well.</p>
+  <p class="meta">Last updated 28 Nov 2026 · Process: SDD with OpenSpec, TDD, and an OKF knowledge bundle · Stack: Supabase + React PWA on Cloudflare Pages, iOS later</p>
+</header>
+
+<!-- 1. Lifecycle -->
+<section>
+  <span class="eyebrow">The path</span>
+  <h2>From idea to shipped feature</h2>
+  <figure class="fig-scroll">
+    <svg viewBox="0 0 940 230" role="img" aria-label="Lifecycle: discover, prototype, review with the stakeholder in a loop, decide architecture, document in OKF and OpenSpec, build with TDD, then ship through CI. Review loops back to prototype many times before anything is specified.">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+      </defs>
+      <!-- phase bands -->
+      <rect class="box-soft" x="10" y="20" width="390" height="190" rx="14"/>
+      <rect class="box-soft" x="420" y="20" width="510" height="190" rx="14"/>
+      <text class="muted" x="24" y="44" font-size="12" font-weight="700">CHEAP TO CHANGE · prototype stage</text>
+      <text class="muted" x="434" y="44" font-size="12" font-weight="700">EXPENSIVE TO CHANGE · real product</text>
+      <!-- nodes -->
+      <g font-size="13">
+        <rect class="box" x="24" y="90" width="100" height="58" rx="10"/>
+        <text class="t-head" x="74" y="115" text-anchor="middle">Discover</text>
+        <text class="muted" x="74" y="134" text-anchor="middle" font-size="11">ideas, users</text>
+
+        <rect class="box-acc" x="150" y="90" width="100" height="58" rx="10"/>
+        <text class="t-head" x="200" y="115" text-anchor="middle">Prototype</text>
+        <text class="muted" x="200" y="134" text-anchor="middle" font-size="11">clickable demo</text>
+
+        <rect class="box" x="276" y="90" width="110" height="58" rx="10"/>
+        <text class="t-head" x="331" y="115" text-anchor="middle">Review</text>
+        <text class="muted" x="331" y="134" text-anchor="middle" font-size="11">with the leader</text>
+
+        <rect class="box" x="436" y="90" width="100" height="58" rx="10"/>
+        <text class="t-head" x="486" y="115" text-anchor="middle">Decide</text>
+        <text class="muted" x="486" y="134" text-anchor="middle" font-size="11">IA, infra, cost</text>
+
+        <rect class="box-acc" x="562" y="90" width="110" height="58" rx="10"/>
+        <text class="t-head" x="617" y="115" text-anchor="middle">Document</text>
+        <text class="muted" x="617" y="134" text-anchor="middle" font-size="11">OKF + OpenSpec</text>
+
+        <rect class="box-flame" x="698" y="90" width="100" height="58" rx="10"/>
+        <text class="t-head" x="748" y="115" text-anchor="middle">Build</text>
+        <text class="muted" x="748" y="134" text-anchor="middle" font-size="11">TDD red→green</text>
+
+        <rect class="box" x="824" y="90" width="96" height="58" rx="10"/>
+        <text class="t-head" x="872" y="115" text-anchor="middle">Ship</text>
+        <text class="muted" x="872" y="134" text-anchor="middle" font-size="11">CI, deploy</text>
+      </g>
+      <!-- arrows -->
+      <g class="ln">
+        <line x1="124" y1="119" x2="146" y2="119" marker-end="url(#a1)"/>
+        <line x1="250" y1="119" x2="272" y2="119" marker-end="url(#a1)"/>
+        <line x1="386" y1="119" x2="432" y2="119" marker-end="url(#a1)"/>
+        <line x1="536" y1="119" x2="558" y2="119" marker-end="url(#a1)"/>
+        <line x1="672" y1="119" x2="694" y2="119" marker-end="url(#a1)"/>
+        <line x1="798" y1="119" x2="820" y2="119" marker-end="url(#a1)"/>
+      </g>
+      <!-- review loop -->
+      <path class="ln-acc" d="M331 90 C331 58 200 58 200 86" marker-end="url(#a1g)"/>
+      <text x="265" y="64" text-anchor="middle" font-size="11.5" class="acc" font-weight="700">feedback rounds (≈30)</text>
+      <!-- change loop -->
+      <path class="ln-acc" d="M872 148 C872 188 617 188 617 152" marker-end="url(#a1g)"/>
+      <text x="745" y="198" text-anchor="middle" font-size="11.5" class="acc" font-weight="700">next change: new decision → new spec</text>
+    </svg>
+    <figcaption>Most of the learning happened in the cheap loop on the left: about thirty review rounds on a single-file prototype with sample data. Only decisions that survived that loop get written into OKF and OpenSpec, where changes start to cost real work.</figcaption>
+  </figure>
+</section>
+
+<!-- 2. Four methods -->
+<section>
+  <span class="eyebrow">The four methods</span>
+  <h2>One idea each, explained like baking a cake</h2>
+  <div class="analogy">
+    <div class="an"><span class="q">Write the recipe first</span><span class="k">SDD</span><p>Spec-Driven Development. Decide in writing what the app must do before any code exists. Code and tests follow the spec, never the other way round.</p></div>
+    <div class="an"><span class="q">The recipe book</span><span class="k">OpenSpec</span><p>The tool that makes SDD concrete: <code>specs/</code> holds what the app does today, <code>changes/</code> holds proposals. Propose → apply → archive.</p></div>
+    <div class="an"><span class="q">Taste test before baking</span><span class="k">TDD</span><p>Test-Driven Development. Turn each spec scenario into a test, watch it fail (red), write just enough code to pass (green), then tidy up.</p></div>
+    <div class="an"><span class="q">The family library</span><span class="k">OKF</span><p>Open Knowledge Format. Markdown files with a small YAML header (<code>type</code> is required) that record why things are the way they are, for people and AI alike.</p></div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 760 330" role="img" aria-label="Four layers for every capability: OKF knowledge explains why, OpenSpec says what, tests prove it, code implements it. Each layer links to the one below, and a CI gate checks the spec, the tests and the code on every pull request.">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g font-size="13">
+        <rect class="box" x="20" y="16" width="470" height="56" rx="10"/>
+        <text class="t-head" x="40" y="40">OKF · knowledge/</text>
+        <text class="muted" x="40" y="59" font-size="12">decisions/streak-rules.md — why a missed day resets the streak</text>
+        <text x="510" y="48" font-size="12.5" font-weight="700" class="acc">WHY</text>
+
+        <rect class="box-acc" x="20" y="100" width="470" height="56" rx="10"/>
+        <text class="t-head" x="40" y="124">OpenSpec · openspec/specs/</text>
+        <text class="muted" x="40" y="143" font-size="12">daily-log/spec.md — Requirement + GIVEN / WHEN / THEN</text>
+        <text x="510" y="132" font-size="12.5" font-weight="700" class="acc">WHAT</text>
+
+        <rect class="box-flame" x="20" y="184" width="470" height="56" rx="10"/>
+        <text class="t-head" x="40" y="208">Tests · pgTAP · Vitest · Playwright</text>
+        <text class="muted" x="40" y="227" font-size="12">daily_log.test.sql — "-- spec: Rest then change mind"</text>
+        <text x="510" y="216" font-size="12.5" font-weight="700" class="flame">PROOF</text>
+
+        <rect class="box" x="20" y="268" width="470" height="56" rx="10"/>
+        <text class="t-head" x="40" y="292">Code · migrations · features/</text>
+        <text class="muted" x="40" y="311" font-size="12">view streak, RPC complete_day, daily-log UI</text>
+        <text x="510" y="300" font-size="12.5" font-weight="700">HOW</text>
+      </g>
+      <g class="ln" font-size="11.5">
+        <line x1="255" y1="72" x2="255" y2="96" marker-end="url(#a2)"/>
+        <line x1="255" y1="156" x2="255" y2="180" marker-end="url(#a2)"/>
+        <line x1="255" y1="240" x2="255" y2="264" marker-end="url(#a2)"/>
+      </g>
+      <text x="265" y="89" font-size="11.5" class="muted">links to</text>
+      <text x="265" y="173" font-size="11.5" class="muted">each scenario → one test</text>
+      <text x="265" y="257" font-size="11.5" class="muted">drives until green</text>
+      <!-- CI gate -->
+      <rect class="box" x="600" y="100" width="140" height="224" rx="12"/>
+      <text class="t-head" x="670" y="128" text-anchor="middle" font-size="13">CI gate</text>
+      <g font-size="11.5" class="muted">
+        <text x="670" y="156" text-anchor="middle">openspec validate</text>
+        <text x="670" y="180" text-anchor="middle">typecheck</text>
+        <text x="670" y="204" text-anchor="middle">vitest · pgTAP</text>
+        <text x="670" y="228" text-anchor="middle">ui_audit</text>
+      </g>
+      <text x="670" y="268" text-anchor="middle" font-size="12" font-weight="700" class="bad">red = no merge</text>
+      <g class="ln dash">
+        <line x1="562" y1="128" x2="596" y2="150"/>
+        <line x1="562" y1="212" x2="596" y2="200"/>
+        <line x1="562" y1="296" x2="596" y2="250"/>
+      </g>
+    </svg>
+    <figcaption>Every capability carries all four layers under the same name, so you can trace a line of code back to a test, a scenario and the decision behind it. OKF keeps the reasons, OpenSpec keeps the requirements, tests keep the proof, and code only does what is asked.</figcaption>
+  </figure>
+</section>
+
+<!-- 3. Change workflow -->
+<section>
+  <span class="eyebrow">Every change</span>
+  <h2>The eight-step change loop</h2>
+  <figure class="fig-scroll">
+    <svg viewBox="0 0 940 200" role="img" aria-label="Change loop: a new decision is logged in OKF, a proposal is written in OpenSpec, the stakeholder approves the scenarios, a failing test is written, code makes it pass, CI checks everything, the change is archived and deployed.">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g font-size="12">
+        <!-- 8 nodes, 105 apart -->
+        <g><circle class="box" cx="55" cy="80" r="34"/><text class="t-head" x="55" y="77" text-anchor="middle" font-size="14">1</text><text x="55" y="94" text-anchor="middle" font-size="11">Decision</text></g>
+        <g><circle class="box" cx="170" cy="80" r="34"/><text class="t-head" x="170" y="77" text-anchor="middle" font-size="14">2</text><text x="170" y="94" text-anchor="middle" font-size="11">OKF note</text></g>
+        <g><circle class="box-acc" cx="285" cy="80" r="34"/><text class="t-head" x="285" y="77" text-anchor="middle" font-size="14">3</text><text x="285" y="94" text-anchor="middle" font-size="11">Proposal</text></g>
+        <g><circle class="box" cx="400" cy="80" r="34"/><text class="t-head" x="400" y="77" text-anchor="middle" font-size="14">4</text><text x="400" y="94" text-anchor="middle" font-size="11">Approve</text></g>
+        <g><circle class="box-flame" cx="515" cy="80" r="34"/><text class="t-head bad" x="515" y="77" text-anchor="middle" font-size="14">5</text><text x="515" y="94" text-anchor="middle" font-size="11">Test RED</text></g>
+        <g><circle class="box-acc" cx="630" cy="80" r="34"/><text class="t-head good" x="630" y="77" text-anchor="middle" font-size="14">6</text><text x="630" y="94" text-anchor="middle" font-size="11">Code GREEN</text></g>
+        <g><circle class="box" cx="745" cy="80" r="34"/><text class="t-head" x="745" y="77" text-anchor="middle" font-size="14">7</text><text x="745" y="94" text-anchor="middle" font-size="11">CI gate</text></g>
+        <g><circle class="box" cx="860" cy="80" r="34"/><text class="t-head" x="860" y="77" text-anchor="middle" font-size="14">8</text><text x="860" y="94" text-anchor="middle" font-size="11">Archive</text></g>
+      </g>
+      <g class="ln">
+        <line x1="89" y1="80" x2="132" y2="80" marker-end="url(#a3)"/>
+        <line x1="204" y1="80" x2="247" y2="80" marker-end="url(#a3)"/>
+        <line x1="319" y1="80" x2="362" y2="80" marker-end="url(#a3)"/>
+        <line x1="434" y1="80" x2="477" y2="80" marker-end="url(#a3)"/>
+        <line x1="549" y1="80" x2="592" y2="80" marker-end="url(#a3)"/>
+        <line x1="664" y1="80" x2="707" y2="80" marker-end="url(#a3)"/>
+        <line x1="779" y1="80" x2="822" y2="80" marker-end="url(#a3)"/>
+      </g>
+      <path class="ln-flame" d="M745 114 C745 160 515 160 515 118" marker-end="url(#a3)" style="color:var(--flame)"/>
+      <text x="630" y="172" text-anchor="middle" font-size="11.5" class="flame" font-weight="700">CI red → back to the failing test</text>
+      <g font-size="11" class="muted">
+        <text x="55" y="134" text-anchor="middle">leader / you</text>
+        <text x="170" y="134" text-anchor="middle">+ log.md line</text>
+        <text x="285" y="134" text-anchor="middle">scenarios</text>
+        <text x="400" y="134" text-anchor="middle">VN summary</text>
+        <text x="860" y="134" text-anchor="middle">specs updated</text>
+      </g>
+    </svg>
+    <figcaption>Step 5 must be seen failing before step 6 starts; a test that was never red proves nothing. Step 4 is where non-engineers sign off: scenarios are summarised in Vietnamese in chat, while the files stay in English.</figcaption>
+  </figure>
+</section>
+
+<!-- 4. Product & UX rules -->
+<section>
+  <span class="eyebrow">Product &amp; UX rules</span>
+  <h2>What the reviews taught us</h2>
+  <div class="grid">
+    <div class="rule"><span class="tag">Hierarchy</span><h3>Name the key screen, then two levels of detail</h3><p>Agree on one primary job, what sits one tap away, and what lives in a profile. Build the home screen around the primary job only.</p><p class="ex"><b>Calis:</b> primary = today's park session and who is going; secondary 1 = session content; secondary 2 = skills, strengths, streak, challenges.</p></div>
+    <div class="rule"><span class="tag">Less</span><h3>Show only what needs a decision now</h3><p>Everything else goes behind a tap. Never show what everyone already knows.</p><p class="ex"><b>Calis:</b> the park address was removed everywhere because the group always meets there; a place appears only when a session is elsewhere.</p></div>
+    <div class="rule"><span class="tag">Less</span><h3>No empty disclosures</h3><p>A "Details" button must open something worth opening. If it would hold one link, remove the button and give the link a proper home.</p><p class="ex"><b>Calis:</b> "Chi tiết" with only one link led to a dedicated "Tập chung" tab.</p></div>
+    <div class="rule"><span class="tag">Consistency</span><h3>Every number belongs to the context on screen</h3><p>Counts and summaries must follow the selected date, person or filter.</p><p class="ex"><b>Calis:</b> "4 workouts assigned" showed today's count while the calendar showed 8 Dec. Now the card follows the selected day.</p></div>
+    <div class="rule"><span class="tag">Colour</span><h3>Colour means state, never role</h3><p>One accent for "primary", one warm colour for "needs attention". Decoration colours that never change train people to ignore them.</p><p class="ex"><b>Calis:</b> the leader's orange tab became neutral with an orange dot only when a day is unassigned.</p></div>
+    <div class="rule"><span class="tag">Language</span><h3>One word, one meaning</h3><p>Two features must not share a name. Rename before it spreads into specs.</p><p class="ex"><b>Calis:</b> "chuỗi" meant both streak and 5md; 5md became a <i>combo</i>. "Lịch" covered three things; tabs were renamed.</p></div>
+    <div class="rule"><span class="tag flame">Workload</span><h3>Let members serve themselves</h3><p>Anything the leader would otherwise do for ten people, members should do for themselves, with the leader able to override.</p><p class="ex"><b>Calis:</b> members pick their training days; the leader only sets defaults and sees who rests before assigning.</p></div>
+    <div class="rule"><span class="tag flame">Integrity</span><h3>Rules must not be gameable</h3><p>Changes that affect scoring take effect later, and loopholes are removed rather than patched with exceptions.</p><p class="ex"><b>Calis:</b> schedule changes apply from tomorrow; streak freezes were dropped because "without commitment there is no real effect".</p></div>
+    <div class="rule"><span class="tag">Accountability</span><h3>Every opt-out carries a reason</h3><p>Skipping, cancelling or resting asks for a short reason, and the person who plans sees it.</p><p class="ex"><b>Calis:</b> skipped exercises and cancelled sessions show reasons; "Đông skipped squats: knee pain" informs next week's plan.</p></div>
+    <div class="rule"><span class="tag">Privacy</span><h3>Sensitive data follows the owner's choice</h3><p>Body metrics and photos default to private, and even the leader sees them only at the level the owner chose.</p><p class="ex"><b>Calis:</b> option A — the leader sees training data always, body data per member setting; challenge photos are owner + leader only.</p></div>
+    <div class="rule"><span class="tag">History</span><h3>History never rewrites itself</h3><p>Snapshot what was done at the moment it is done, so later edits to plans cannot change the past.</p><p class="ex"><b>Calis:</b> completing a workout stores the exercise list; past sessions show each member's results.</p></div>
+    <div class="rule"><span class="tag">Typography</span><h3>One type scale, 11px floor</h3><p>Nine size tokens cover every role from hero number to caption. No literal font sizes, no inline heading overrides, nothing smaller than 11px.</p><p class="ex"><b>Calis:</b> 149 scattered font sizes with 40 distinct values, some at 8.8px, became nine tokens (see <code>docs/ui-spec.md</code>).</p></div>
+    <div class="rule"><span class="tag">Touch</span><h3>Every tap target is at least 44px</h3><p>Buttons 48–52px, rows 56px, reactions 40px, and 8px between neighbouring buttons. Measure it rather than trusting the CSS.</p><p class="ex"><b>Calis:</b> a probe found selects at 21px because Safari ignores their height; they are now redrawn.</p></div>
+    <div class="rule"><span class="tag">Language</span><h3>Metric names in English, interface in Vietnamese</h3><p>Standard training metrics keep their international names so they match tools and research; everything around them speaks the members' language.</p><p class="ex"><b>Calis:</b> Body Weight, Waist, Max Pull-ups, Strength Score — next to "Thế mạnh", "Ngày tập".</p></div>
+    <div class="rule"><span class="tag">Motivation</span><h3>Reward completion, show progress at a glance</h3><p>A short celebration on finishing and one glanceable progress mark beat long statistics pages.</p><p class="ex"><b>Calis:</b> flame and confetti on "Hoàn thành", a weekly ring on the calendar, a bento profile.</p></div>
+  </div>
+</section>
+
+<!-- 5. Architecture -->
+<section>
+  <span class="eyebrow">Engineering rules</span>
+  <h2>Rules live in the database, clients only display</h2>
+  <figure class="fig-scroll">
+    <svg viewBox="0 0 900 300" role="img" aria-label="The web PWA and the future iOS app both call the same Supabase RPCs and views. Business rules, row-level security and timezone logic live in Postgres, so both clients behave identically. Cloudflare Pages only serves static files.">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g font-size="13">
+        <rect class="box" x="20" y="40" width="200" height="70" rx="12"/>
+        <text class="t-head" x="120" y="70" text-anchor="middle">Web PWA</text>
+        <text class="muted" x="120" y="90" text-anchor="middle" font-size="11.5">React · Vite · TanStack Query</text>
+        <rect class="box" x="20" y="180" width="200" height="70" rx="12" style="stroke-dasharray:5 4"/>
+        <text class="t-head" x="120" y="210" text-anchor="middle">iOS app (later)</text>
+        <text class="muted" x="120" y="230" text-anchor="middle" font-size="11.5">SwiftUI · supabase-swift</text>
+
+        <rect class="box-soft" x="330" y="20" width="550" height="260" rx="16"/>
+        <text class="t-head" x="350" y="46">Supabase (free tier)</text>
+        <rect class="box-acc" x="350" y="62" width="320" height="200" rx="12"/>
+        <text class="t-head" x="366" y="88">Postgres — the rules</text>
+        <g font-size="12">
+          <text x="366" y="114">RLS: who may read and write what</text>
+          <text x="366" y="138">Views: streak, week, 75% commitment</text>
+          <text x="366" y="162">RPC: confirm_day, complete_day, join_group</text>
+          <text x="366" y="186">Triggers: feed events, milestones</text>
+          <text x="366" y="210">pg_cron: park sessions, 21:00 reminder</text>
+          <text x="366" y="234">Timezone: Asia/Ho_Chi_Minh</text>
+        </g>
+        <g font-size="12">
+          <rect class="box" x="690" y="62" width="170" height="44" rx="10"/><text x="775" y="89" text-anchor="middle">Auth · email OTP</text>
+          <rect class="box" x="690" y="114" width="170" height="44" rx="10"/><text x="775" y="141" text-anchor="middle">Storage · photos</text>
+          <rect class="box" x="690" y="166" width="170" height="44" rx="10"/><text x="775" y="193" text-anchor="middle">Realtime</text>
+          <rect class="box" x="690" y="218" width="170" height="44" rx="10"/><text x="775" y="245" text-anchor="middle">Edge fn · push</text>
+        </g>
+      </g>
+      <g class="ln">
+        <line x1="220" y1="75" x2="346" y2="130" marker-end="url(#a4)"/>
+        <line x1="220" y1="215" x2="346" y2="190" marker-end="url(#a4)" style="stroke-dasharray:5 4"/>
+      </g>
+      <text x="270" y="168" text-anchor="middle" font-size="11.5" font-weight="700" class="acc">same RPCs + views</text>
+      <text x="120" y="140" text-anchor="middle" font-size="11" class="muted">served by Cloudflare Pages</text>
+    </svg>
+    <figcaption>Because every rule is written once in Postgres, the iOS app later reuses them instead of re-implementing them in Swift, and no client can bend them. The clients render data and send intents.</figcaption>
+  </figure>
+  <div class="grid">
+    <div class="rule"><span class="tag">Structure</span><h3>Folders mirror capabilities</h3><p>One name per capability across <code>openspec/specs/</code>, <code>features/</code>, tests and knowledge files: membership, park-sessions, training-calendar, workout-assignment, daily-log, challenges, profile, notifications.</p></div>
+    <div class="rule"><span class="tag">Cost</span><h3>Start at zero, know the ceilings</h3><p>Supabase Free (500 MB DB, 1 GB files, 5 GB egress, pauses after 7 idle days) and Cloudflare Pages. Add a daily keep-alive ping and a weekly backup because the free tier has neither.</p></div>
+    <div class="rule"><span class="tag">Environments</span><h3>Two projects: dev and prod</h3><p>Migrations in Git rebuild either one. Preview links per pull request let the stakeholder review before release.</p></div>
+    <div class="rule"><span class="tag">Security</span><h3>Invite codes, never manual inserts</h3><p>New members join with a seven-day code checked by a database function. Only the very first leader account is created by hand.</p></div>
+  </div>
+</section>
+
+<!-- 6. Quality -->
+<section>
+  <span class="eyebrow">Quality rules</span>
+  <h2>Check what users will actually see</h2>
+  <div class="grid">
+    <div class="rule"><span class="tag">Coverage</span><h3>Test every screen at every size and theme</h3><p>The UI audit renders each screen at 320, 375, 430, 768 and 1280 px, in light and dark, and checks overflow, text contrast (WCAG AA), JavaScript errors and blank screens.</p><p class="ex"><b>Tool:</b> <code>swift scripts/ui_audit.swift demo/index.html out/</code> — 100 checks per run.</p></div>
+    <div class="rule"><span class="tag flame">Trust</span><h3>"Zero issues" can be a lie</h3><p>An audit of a blank page finds nothing wrong. Always detect errors and empty screens, and look at real screenshots before trusting a green report.</p><p class="ex"><b>Calis:</b> a seed bug crashed the app; the first audit reported 0 issues on a white page.</p></div>
+    <div class="rule"><span class="tag">Naming</span><h3>Never share class names between components</h3><p>Generic names collide silently.</p><p class="ex"><b>Calis:</b> the leaderboard and the photo viewer both used <code>.lb</code>, turning the leaderboard into a black overlay.</p></div>
+    <div class="rule"><span class="tag">Measure</span><h3>Probe the rules the spec sets</h3><p>When a spec sets numeric limits (minimum text size, tap height), add an automated check for them on every screen and role, not just a visual review.</p><p class="ex"><b>Calis:</b> the size probe walks all tabs as a member and as the leader and lists any text under 11px or target under 44px.</p></div>
+    <div class="rule"><span class="tag">Fixtures</span><h3>Reference test data by id, not position</h3><p>"The first challenge" breaks the moment a new one is added to the top.</p><p class="ex"><b>Calis:</b> <code>challenges[0]</code> became <code>challenges.find(c =&gt; c.id === 'c1')</code>.</p></div>
+  </div>
+</section>
+
+<!-- 7. Collaboration -->
+<section>
+  <span class="eyebrow">Working agreements</span>
+  <h2>How we work together</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Agreement</th><th>In practice</th></tr></thead>
+      <tbody>
+        <tr><td>Documents in English, chat in Vietnamese</td><td>Specs, knowledge files, code comments and commit messages are English. The app's own UI text stays Vietnamese.</td></tr>
+        <tr><td>Prototype before product</td><td>A single HTML file with sample data, shared as a link and on GitHub Pages, absorbs the review rounds cheaply.</td></tr>
+        <tr><td>Open questions are tracked, not guessed</td><td>Undecided items are written down as <code>status: draft</code> in OKF until the stakeholder decides.</td></tr>
+        <tr><td>Versioned demos</td><td>Each demo release is a commit plus a tag (<code>v3</code>) on the demo repo; pushes go over SSH.</td></tr>
+        <tr><td>Outward actions are confirmed</td><td>Publishing, pushing and sharing happen when asked; real names on a public page are a deliberate choice.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 8. Open decisions -->
+<section>
+  <span class="eyebrow">Still open</span>
+  <h2>Decisions waiting on the leader</h2>
+  <ul class="open">
+    <li><b>Skill level-ups:</b> self-reported, leader approves all, or leader approves only hard stages.</li>
+    <li><b>Commitment challenge penalty:</b> placeholder "buy drinks for the group" until confirmed.</li>
+    <li><b>Members' real levels</b> (Foundation, Intermediate, Advanced).</li>
+    <li><b>Setup choices:</b> two cloud Supabase projects, a private <code>calis-app</code> repo, Vietnamese-only UI.</li>
+  </ul>
+</section>
+
+<footer>Calis Lê Văn Tám · App Building Playbook · Sources: our working sessions, OpenSpec (Fission-AI), Google Cloud's Open Knowledge Format v0.2.</footer>
+</main>
