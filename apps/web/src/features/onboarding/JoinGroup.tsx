@@ -1,3 +1,5 @@
+import { Input } from '@chakra-ui/react';
+import { ActionButton } from '../../shared/ui/ActionButton';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../../shared/api';
@@ -12,10 +14,10 @@ export function JoinGroup({ onJoined }: { onJoined: () => void }) {
   return (
     <div className="screen narrow">
       <h2>Vào nhóm</h2>
-      <label className="field"><span>Mã mời</span><input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="LVT-XXXX" /></label>
-      <label className="field"><span>Tên hiển thị</span><input value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <label className="field"><span>Mã mời</span><Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="LVT-XXXX" /></label>
+      <label className="field"><span>Tên hiển thị</span><Input value={name} onChange={(e) => setName(e.target.value)} /></label>
       {error && <p className="err" role="alert">{error}</p>}
-      <button type="button" className="btn pri" disabled={!code.trim() || !name.trim() || join.isPending} onClick={() => join.mutate()}>Vào nhóm</button>
+      <ActionButton type="button" className="btn pri" disabled={!code.trim() || !name.trim() || join.isPending} onClick={() => join.mutate()}>Vào nhóm</ActionButton>
     </div>
   );
 }

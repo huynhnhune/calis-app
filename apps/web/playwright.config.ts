@@ -19,11 +19,16 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'phone', use: { browserName: 'chromium' } }],
-  webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
+  webServer: [{
+    command: `npx vite --port ${PORT} --strictPort --bypass-lock`,
     env: { VITE_LOCAL_DB: '1' },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-  },
+  }, {
+    command: 'npm run build -w @calis/chakra-prototype && npm exec -w @calis/chakra-prototype -- vite preview --host 127.0.0.1 --port 5183 --strictPort',
+    url: 'http://127.0.0.1:5183/',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+  }],
 });

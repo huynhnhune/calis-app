@@ -7,7 +7,7 @@ The frame around every screen: the tabs, the phone layout rules from the UI spec
 ## Requirements
 
 ### Requirement: Navigation
-The app SHALL have four tabs, Lịch, Tập chung, Nhóm and Tôi, opening on Lịch. The leader SHALL also see Quản lý, marked with a dot while some coming day has no workout assigned.
+The app SHALL have four tabs, Lịch, Tập chung, Nhóm and Tôi, opening on Lịch. The leader SHALL also see Giao bài, marked with a dot while some coming day has no workout assigned.
 
 #### Scenario: Member tabs
 - **WHEN** Leo opens the app
@@ -15,7 +15,7 @@ The app SHALL have four tabs, Lịch, Tập chung, Nhóm and Tôi, opening on L�
 
 #### Scenario: Leader tab
 - **WHEN** Phi Le opens the app
-- **THEN** Phi Le also sees the Quản lý tab
+- **THEN** Phi Le also sees the Giao bài tab
 
 ### Requirement: Mobile layout
 On screens from 360px wide every tab SHALL fit the width without sideways scrolling, every control SHALL be at least 44px tall, and no text SHALL be smaller than 11px.
@@ -31,4 +31,4 @@ A trial build SHALL run the production database rules inside the browser with a 
 #### Scenario: Try without a server
 - **GIVEN** a trial build
 - **WHEN** it opens
-- **THEN** it shows the sample group's calendar signed in as a member, and the trial bar switches to another member
+- **THEN** it shows the sample group's calendar signed in as a member, and the header's member picker switches to another member

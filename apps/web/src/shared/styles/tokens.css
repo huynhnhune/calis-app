@@ -1,27 +1,12 @@
 /* Design tokens — source of truth: docs/ui-spec.md. Use these, never literal sizes or colours. */
 :root {
-  --bg: #EDF0EB; --surface: #FFFFFF; --surface-2: #E2E7E0; --line: #D0D8CF;
-  --fg: #15201B; --muted: #58665F;
-  --accent: #1D6A4F; --accent-soft: #D5E8DD; --on-accent: #FFFFFF;
-  --flame: #A84412; --flame-soft: #FAE2D5; --on-flame: #FFFFFF;
-  --good: #176A40; --good-soft: #D9EEDF; --warn: #7E5609; --warn-soft: #F5E8C8; --danger: #A02C22;
-
-  --font-display: "Montserrat", "Be Vietnam Pro", system-ui, sans-serif;
   --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fs-display: 48px; --lh-display: 52px; --fs-h1: 26px; --lh-h1: 32px; --fs-metric: 28px; --lh-metric: 32px;
-  --fs-h2: 18px; --lh-h2: 24px; --fs-title: 16px; --lh-title: 20px; --fs-body: 15px; --lh-body: 22px;
+  --fs-h2: 18px; --lh-h2: 24px; --fs-title: 16px; --lh-title: 21px; --fs-body: 15px; --lh-body: 22px;
   --fs-small: 13px; --lh-small: 18px; --fs-label: 12px; --lh-label: 16px; --fs-caption: 11px; --lh-caption: 14px;
 
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px;
-  --r-sm: 8px; --r-btn: 12px; --r-card: 14px; --r-pill: 999px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0E1311; --surface: #161D19; --surface-2: #1F2823; --line: #2B3630;
-    --fg: #E5EBE7; --muted: #97A59D;
-    --accent: #5BC598; --accent-soft: #1C3A2D; --on-accent: #07140E;
-    --flame: #FF8A50; --flame-soft: #3B2318; --on-flame: #1F0E05;
-    --good: #5BC598; --good-soft: #1C3A2D; --warn: #E3B04B; --warn-soft: #3A2F14; --danger: #F07468;
-    color-scheme: dark;
-  }
+  /* Icons: 14 beside 11–13px text, 18 beside 15–16px text, 22 for navigation and 38px icon tiles. */
+  --icon-inline: 14px; --icon-row: 18px; --icon-nav: 22px; --icon-control: 22px; --progress-ring: 42px;
+  --r-sm: 8px; --r-btn: 12px; --r-card: 16px; --r-pill: 999px;
 }

@@ -1,3 +1,4 @@
+import { ActionButton } from '../../shared/ui/ActionButton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../../shared/api';
@@ -26,17 +27,17 @@ export function NotificationSettings() {
 
   return (
     <>
-      <button type="button" className="menu-row" aria-label="Thông báo" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span className="grow">Thông báo</span>{s && <span className="val">{VALUE[s]}</span>}<span aria-hidden="true">›</span></button>
+      <ActionButton type="button" className="menu-row" aria-label="Thông báo" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span className="grow">Thông báo</span>{s && <span className="val">{VALUE[s]}</span>}<span className="chev" aria-hidden="true">›</span></ActionButton>
       {open && s && (
         <div className="menu-body">
           {s === 'off' && <>
             <p className="small muted">Nhắc lúc 21:00 nếu chưa tập, khi có người nhắc bạn, khi buổi tập chung bị hủy hoặc anh Phi Le giao bài riêng.</p>
-            <button type="button" className="btn pri" disabled={enable.isPending} onClick={() => enable.mutate()}>Bật thông báo</button>
+            <ActionButton type="button" className="btn pri" disabled={enable.isPending} onClick={() => enable.mutate()}>Bật thông báo</ActionButton>
           </>}
           {s === 'on' && <>
             <p className="small muted">Thiết bị này đang nhận thông báo.</p>
-            <button type="button" className="btn" disabled={disable.isPending} onClick={() => disable.mutate()}>Tắt thông báo</button>
+            <ActionButton type="button" className="btn" disabled={disable.isPending} onClick={() => disable.mutate()}>Tắt thông báo</ActionButton>
           </>}
           {s === 'install' && <p className="small">Trên iPhone, mở app trong Safari, bấm Chia sẻ → Thêm vào MH chính, rồi mở app từ Màn hình chính để bật thông báo.</p>}
           {s === 'denied' && <p className="small">Bạn đã chặn thông báo. Vào Cài đặt của trình duyệt hoặc điện thoại, cho phép thông báo cho app rồi quay lại đây.</p>}

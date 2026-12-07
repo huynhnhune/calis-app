@@ -15,13 +15,14 @@ beforeEach(() => { h.api = fakeApi(phi); });
 async function openLibrary() {
   const user = userEvent.setup();
   renderWithQuery(<AssignScreen />);
-  await user.click(await screen.findByRole('button', { name: 'Thư viện' }));
+  await user.click(await screen.findByRole('tab', { name: 'Thư viện' }));
   return user;
 }
 
 describe('Library', () => {
   it('saves a lesson whose items carry a section', async () => {
     const user = await openLibrary();
+    await user.click(await screen.findByRole('button', { name: 'Mở thư viện giáo án' }));
     await user.click(await screen.findByRole('button', { name: '+ Soạn giáo án' }));
     await user.type(screen.getByLabelText('Tên giáo án'), 'Pull day B');
     await user.selectOptions(screen.getByLabelText('Phần 1'), 'warm');

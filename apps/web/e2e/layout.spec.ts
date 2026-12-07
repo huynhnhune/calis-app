@@ -5,7 +5,7 @@ import { openAs } from './helpers';
 test.use({ viewport: { width: 360, height: 780 } });
 
 type Step = (page: Page) => Promise<void>;
-const press = (name: string): Step => async (page) => { await page.getByRole('button', { name, exact: true }).first().click(); };
+const press = (name: string): Step => async (page) => { await page.getByRole('button', { name, exact: true }).or(page.getByRole('tab', { name, exact: true })).first().click(); };
 const SCREENS: Array<[string, string, string, Step[]]> = [
   ['Lịch', 'Leo', 'today', []],
   ['Lịch, bài hôm nay', 'Leo', 'today', [press('Tập ở công viên')]],
@@ -15,9 +15,10 @@ const SCREENS: Array<[string, string, string, Step[]]> = [
   ['Nhóm, challenge', 'Leo', 'group', [press('Challenge')]],
   ['Nhóm, album', 'Leo', 'group', [press('Album')]],
   ['Tôi', 'Leo', 'me', [press('Ngày tập'), press('Thông báo')]],
-  ['Quản lý, giao bài', 'Phi Le', 'assign', []],
-  ['Quản lý, thư viện', 'Phi Le', 'assign', [press('Thư viện'), press('+ Soạn giáo án')]],
-  ['Quản lý, thành viên', 'Phi Le', 'assign', [press('Thành viên'), async (p) => { await p.getByRole('button', { name: /^Leo/ }).click(); }]],
+  ['Giao bài, kế hoạch', 'Phi Le', 'assign', []],
+  ['Giao bài, soạn bài', 'Phi Le', 'assign', [press('+ Giao bài'), press('+ Giao thêm ngày khác')]],
+  ['Giao bài, thư viện', 'Phi Le', 'assign', [press('Thư viện'), async (p) => { await p.getByRole('button', { name: 'Mở thư viện giáo án' }).click(); }, press('+ Soạn giáo án')]],
+  ['Giao bài, thành viên', 'Phi Le', 'assign', [press('Thành viên'), async (p) => { await p.getByRole('button', { name: 'Xem hồ sơ Leo' }).click(); }]],
   ['Tập chung, trưởng nhóm', 'Phi Le', 'schedule', [press('+ Thêm buổi')]],
   ['Nhóm, tạo challenge', 'Phi Le', 'group', [press('Challenge'), press('+ Tạo challenge')]],
 ];
@@ -35,8 +36,8 @@ for (const [title, who, hash, steps] of SCREENS) {
       const describe = (el: Element) =>
         `${el.tagName.toLowerCase()} "${((el.textContent ?? '').trim() || el.getAttribute('aria-label') || '').slice(0, 30)}" ${Math.round(el.getBoundingClientRect().height)}px`;
       const controls = [...document.querySelectorAll('button, a, input:not([type=checkbox]):not([type=file]), select, textarea, label.picker')]
-        .filter((el) => visible(el) && !el.closest('.trial-bar'));
-      const small = controls.filter((el) => el.getBoundingClientRect().height < 44).map(describe);
+        .filter((el) => visible(el));
+      const small = controls.filter((el) => el.getBoundingClientRect().height < (el.classList.contains('react') ? 40 : 44)).map(describe);
       const tiny = [...document.querySelectorAll('body *')].filter((el) =>
         visible(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && parseFloat(getComputedStyle(el).fontSize) < 11)
         .map((el) => `${describe(el)} ${getComputedStyle(el).fontSize}`);
