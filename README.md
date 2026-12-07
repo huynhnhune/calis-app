@@ -31,7 +31,7 @@ Use Node from `.nvmrc`. Set `OPENSPEC_TELEMETRY=0` to keep OpenSpec usage stats 
 
 ## Trial mode and end-to-end tests
 
-`npm run dev:local -w @calis/web` starts the app without Supabase: the real migrations run in the browser (PGlite) with a sample group, and the bar at the top switches member. Data is lost on reload. `npm run e2e -w @calis/web` runs the Playwright journeys and phone-layout checks against it (first time: `npx playwright install chromium`). See `knowledge/decisions/e2e-trial-mode.md`.
+`npm run dev:local -w @calis/web` starts the app without Supabase: the real migrations run in the browser (PGlite) with a sample group, and the “Đang xem với tư cách” picker in the header switches member. Data is lost on reload. `npm run e2e -w @calis/web` runs the Playwright journeys and phone-layout checks against it (first time: `npx playwright install chromium`). See `knowledge/decisions/e2e-trial-mode.md`.
 
 ## Connecting to Supabase
 

@@ -1,15 +1,20 @@
+import { Checkbox, Input } from '@chakra-ui/react';
+import { ActionButton } from '../../shared/ui/ActionButton';
+import { Panel } from '../../shared/ui/Panel';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { comboText, dose } from '@calis/domain';
 import { useState } from 'react';
 import { api } from '../../shared/api';
 import type { Assignment, DayEntry } from '../../shared/api/types';
 import { errorText } from '../../shared/labels';
+import { useExerciseNames } from '../../shared/useExerciseNames';
 
 const QUICK_REASONS = ['Đau hoặc chấn thương', 'Thiếu dụng cụ', 'Hết thời gian', 'Quá sức, chưa làm được'];
 
 /** Today's workout: tick or skip (with a reason) every exercise, then complete. */
-export function WorkoutCard({ assignment, entry }: { assignment: Assignment; entry: DayEntry | null }) {
+export function WorkoutCard({ assignment, entry }: { assignment: Pick<Assignment, 'items' | 'note'>; entry: DayEntry | null }) {
   const qc = useQueryClient();
+  const names = useExerciseNames();
   const [skipping, setSkipping] = useState<number | null>(null);
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
@@ -30,6 +35,7 @@ export function WorkoutCard({ assignment, entry }: { assignment: Assignment; ent
     mutationFn: (v: { i: number; reason: string }) => api.skip(v.i, v.reason),
     onSuccess: () => { setSkipping(null); setReason(''); return refresh(); }, onError,
   });
+  const undo = useMutation({ mutationFn: (i: number) => api.undoSkip(i), onSuccess: refresh, onError });
   const complete = useMutation({ mutationFn: () => api.completeDay(), onSuccess: refresh, onError });
 
   const progress = (entry?.progress ?? []).map((p, i) => (i in pending ? { done: pending[i]!, skip: null } : p));
@@ -40,33 +46,34 @@ export function WorkoutCard({ assignment, entry }: { assignment: Assignment; ent
   const all = handled === assignment.items.length;
 
   return (
-    <section className="card" aria-labelledby="workout-title">
+    <Panel as="section" className="card" aria-labelledby="workout-title">
       <h3 id="workout-title">Bài hôm nay</h3>
       <ul className="ex-list">
         {assignment.items.map((it, i) => {
           const p = progress[i];
           return (
             <li key={it.position} className={`ex ${p?.done ? 'done' : ''} ${p?.skip ? 'skipped' : ''}`}>
-              <label className="ex-main">
-                <input type="checkbox" checked={Boolean(p?.done)} disabled={done || Boolean(p?.skip)}
-                  aria-label={`Đã tập ${it.name}`} onChange={(e) => { const done = e.target.checked; setPending((p) => ({ ...p, [i]: done })); tick.mutate({ i, done }); }} />
-                <span className="ex-name">{it.name}{it.parts && <small>{comboText(it.parts, {})}</small>}</span>
+              <Checkbox.Root className="ex-main" checked={Boolean(p?.done)} disabled={done || Boolean(p?.skip)}
+                onCheckedChange={(e) => { const checked = e.checked === true; setPending((p) => ({ ...p, [i]: checked })); tick.mutate({ i, done: checked }); }}>
+                <Checkbox.HiddenInput aria-label={`Đã tập ${it.name}`} />
+                <Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>
+                <Checkbox.Label className="ex-name">{it.name}{it.parts && <small>{comboText(it.parts, names)}</small>}</Checkbox.Label>
                 <span className="dose">{dose(it)}</span>
-              </label>
+              </Checkbox.Root>
               {!done && !p?.done && !p?.skip && skipping !== i &&
-                <button type="button" className="skip-btn" aria-label={`Bỏ qua ${it.name}`} onClick={() => setSkipping(i)}>Bỏ qua</button>}
-              {p?.skip && <p className="skip-note">Bỏ qua · {p.skip}</p>}
+                <ActionButton type="button" className="skip-btn" aria-label={`Bỏ qua ${it.name}`} onClick={() => setSkipping(i)}>Bỏ qua</ActionButton>}
+              {p?.skip && <div className="skip-note row"><span>Bỏ qua · {p.skip}</span>{!done && <ActionButton className="btn sm ghost" loading={undo.isPending} onClick={() => undo.mutate(i)}>Hoàn tác</ActionButton>}</div>}
               {skipping === i && (
                 <div className="skip-ed">
                   <div className="chips">
-                    {QUICK_REASONS.map((r) => <button key={r} type="button" className="chip" onClick={() => setReason(r)}>{r}</button>)}
+                    {QUICK_REASONS.map((r) => <ActionButton key={r} type="button" className="chip" onClick={() => setReason(r)}>{r}</ActionButton>)}
                   </div>
                   <label className="field"><span>Lý do bỏ qua</span>
-                    <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Lý do khác…" />
+                    <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Lý do khác…" />
                   </label>
                   <div className="row">
-                    <button type="button" className="btn pri" disabled={!reason.trim()} onClick={() => skip.mutate({ i, reason: reason.trim() })}>Lưu lý do</button>
-                    <button type="button" className="btn" onClick={() => { setSkipping(null); setReason(''); }}>Hủy</button>
+                    <ActionButton type="button" className="btn pri" disabled={!reason.trim()} onClick={() => skip.mutate({ i, reason: reason.trim() })}>Lưu lý do</ActionButton>
+                    <ActionButton type="button" className="btn" onClick={() => { setSkipping(null); setReason(''); }}>Hủy</ActionButton>
                   </div>
                 </div>
               )}
@@ -79,10 +86,10 @@ export function WorkoutCard({ assignment, entry }: { assignment: Assignment; ent
       )}
       {error && <p className="err" role="alert">{error}</p>}
       {!done && (
-        <button type="button" className="btn pri block" disabled={!all || complete.isPending} onClick={() => complete.mutate()}>
+        <ActionButton type="button" className="btn pri block" disabled={!all || complete.isPending} onClick={() => complete.mutate()}>
           {all ? (skipped ? `Hoàn thành (bỏ qua ${skipped} bài)` : 'Hoàn thành buổi tập') : `Hoàn thành · ${handled}/${assignment.items.length}`}
-        </button>
+        </ActionButton>
       )}
-    </section>
+    </Panel>
   );
 }

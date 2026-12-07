@@ -2,7 +2,7 @@
 // Business rules run in the same SQL functions as production; reads mirror supabaseApi's mapping.
 import { vnToday } from '@calis/domain';
 import { resizePhoto } from '../../photos';
-import type { Api, Assignment, BodyRow, Challenge, Item, Level, Me, Photo, RosterRow, Session, TestRow } from '../types';
+import type { Api, Assignment, BodyRow, Challenge, Item, Level, Me, MemberSchedule, Photo, ProfileData, RosterRow, Session, TestRow } from '../types';
 import type { LocalDb, Row, Tx } from './localDb';
 
 let state: Promise<{ db: LocalDb; ids: Record<string, string> }> | null = null;
@@ -22,9 +22,9 @@ function boot() {
 }
 
 /** Trial bar: the sample members, and switching who is signed in. */
-export async function trialMembers(): Promise<{ current: string; members: Array<{ id: string; name: string }> }> {
+export async function trialMembers(): Promise<{ current: string; members: Array<{ id: string; name: string; leader: boolean }> }> {
   const { ids } = await boot();
-  return { current, members: Object.entries(ids).map(([name, id]) => ({ id, name })) };
+  return { current, members: Object.entries(ids).map(([name, id]) => ({ id, name, leader: id === ids['Phi Le'] })) };
 }
 export function switchTrialUser(id: string): void { current = id; }
 
@@ -53,19 +53,41 @@ async function rpc<T = unknown>(fn: string, args: Record<string, unknown> = {}):
 const toItems = (raw: unknown): Item[] => (raw as Item[] | null) ?? [];
 
 export const localApi: Api = {
+  incomingPokes(day) { return rpc('incoming_pokes', { p_day: day }); },
+  dayLog(userId, day) { return rpc('day_log', { p_user: userId, p_day: day }); },
+  myTrainingHistory(from, to) { return rpc('my_training_history', { p_from: from, p_to: to }); },
+  async undoSkip(index) { await rpc('undo_skip', { p_index: index }); },
+  async completeExtraDay() { await rpc('complete_extra_day'); },
+  sessionResults(sessionId) { return rpc('session_results', { p_session: sessionId }); },
+  async daySkips(day) {
+    const rows = await rpc<Array<{ user_id: string; display_name: string; exercise_name: string; reason: string }>>('day_skips', { p_day: day });
+    return rows.map((row) => ({ userId: row.user_id, name: row.display_name, exerciseName: row.exercise_name, reason: row.reason }));
+  },
+  async leaveChallenge(id) { await rpc('leave_challenge', { p_id: id }); },
+  challengeParticipantPhotos(id) { return rpc('challenge_participant_photos', { p_id: id }); },
+  async resetMyTrainingDays() { await rpc('reset_my_training_days'); },
+  activeInvite() { return rpc('active_invite'); },
+  async setStreakGoal(days) { await q('update profiles set streak_goal = $1 where id = auth.uid()', [days]); },
+  async deleteGroupPhoto(id) {
+    const path = await rpc<string>('group_photo_delete_target', { p_id: id });
+    await rpc('delete_group_photo', { p_id: id });
+    const url = files.get(path);
+    if (url) URL.revokeObjectURL(url);
+    files.delete(path);
+  },
   today: () => vnToday(),
   async signIn() {}, async verifyCode() {}, async signOut() {},
 
   async me(): Promise<Me | null> {
     await boot();
-    const [m] = await q<{ role: Me['role']; level: Level; group_id: string; display_name: string; privacy: Me['privacy'] }>(
-      `select m.role, m.level, m.group_id, p.display_name, p.privacy from memberships m join profiles p on p.id = m.user_id where m.user_id = auth.uid()`);
+    const [m] = await q<{ role: Me['role']; level: Level; group_id: string; display_name: string; privacy: Me['privacy']; streak_goal: number | null }>(
+      `select m.role, m.level, m.group_id, p.display_name, p.privacy, p.streak_goal from memberships m join profiles p on p.id = m.user_id where m.user_id = auth.uid()`);
     if (!m) return null;
     const today = vnToday();
     const planDays = await rpc<number[]>('plan_days', { p_user: current, p_day: today });
     const [pending] = await q<{ weekdays: number[]; to_default: boolean; effective_from: string }>(
       `select weekdays, to_default, effective_from from member_plans where user_id = auth.uid() and effective_from > $1::date order by effective_from desc limit 1`, [today]);
-    return { id: current, name: m.display_name, privacy: m.privacy, role: m.role, level: m.level, groupId: m.group_id, planDays,
+    return { id: current, name: m.display_name, privacy: m.privacy, streakGoal: m.streak_goal, role: m.role, level: m.level, groupId: m.group_id, planDays,
       pendingPlan: pending ? { days: pending.to_default ? null : pending.weekdays, from: pending.effective_from } : null };
   },
   async createInvite() { return rpc<string>('create_invite'); },
@@ -96,15 +118,18 @@ export const localApi: Api = {
 
   async sessions(from, to): Promise<Session[]> {
     const rows = await q<{ id: string; day: string; start_time: string; title: string; plan: string | null; place: string | null; kind: Session['kind'];
-      cancelled_reason: string | null; going: Session['going']; my_answer: boolean | null; checked_in: boolean }>(`
+      cancelled_reason: string | null; going: Session['going']; checked_in_members: Session['going']; declined_count: number; my_answer: boolean | null; checked_in: boolean }>(`
       select s.id, s.day, to_char(s.start_time, 'HH24:MI') as start_time, s.title, s.plan, s.place, s.kind, s.cancelled_reason,
              coalesce((select json_agg(json_build_object('userId', r.user_id, 'name', p.display_name) order by p.display_name)
                          from rsvps r join profiles p on p.id = r.user_id where r.session_id = s.id and r.going), '[]') as going,
+             coalesce((select json_agg(json_build_object('userId', c.user_id, 'name', p.display_name) order by p.display_name)
+                         from checkins c join profiles p on p.id = c.user_id where c.session_id = s.id), '[]') as checked_in_members,
+             (select count(*)::int from rsvps r where r.session_id = s.id and not r.going) as declined_count,
              (select r.going from rsvps r where r.session_id = s.id and r.user_id = auth.uid()) as my_answer,
              exists (select 1 from checkins c where c.session_id = s.id and c.user_id = auth.uid()) as checked_in
         from sessions s where s.day between $1::date and $2::date order by s.day, s.start_time`, [from, to]);
     return rows.map((s) => ({ id: s.id, day: s.day, startTime: s.start_time, title: s.title, plan: s.plan, place: s.place, kind: s.kind,
-      cancelledReason: s.cancelled_reason, going: s.going, myAnswer: s.my_answer, checkedIn: s.checked_in }));
+      cancelledReason: s.cancelled_reason, going: s.going, checkedInMembers: s.checked_in_members, declinedCount: s.declined_count, myAnswer: s.my_answer, checkedIn: s.checked_in }));
   },
   async answerSession(id, going) { await rpc('answer_session', { p_session: id, p_going: going }); },
   async checkIn(id) { await rpc('check_in', { p_session: id }); },
@@ -126,18 +151,19 @@ export const localApi: Api = {
     });
   },
   async toggleReaction(eventId, emoji) { await rpc('toggle_reaction', { p_event: eventId, p_emoji: emoji }); },
+  async addComment(eventId, body) { await q('insert into comments (event_id, user_id, body) values ($1, auth.uid(), $2)', [eventId, body]); },
   async poke(userId) { await rpc('poke', { p_user: userId }); },
 
   async challenges(): Promise<Challenge[]> {
     const today = vnToday();
-    const rows = await q<{ id: string; name: string; type: Challenge['type']; start_day: string; end_day: string; penalty: string | null; target: number | null;
+    const rows = await q<{ id: string; name: string; type: Challenge['type']; start_day: string; end_day: string; penalty: string | null; target: number | null; team_target: number | null; min_rate: number | null; lesson_id: string | null; description: string | null; reward: string | null;
       participants: number; joined: boolean; before: string | null; after: string | null; checked: boolean }>(`
-      select c.id, c.name, c.type, c.start_day, c.end_day, c.penalty, c.target,
-             (select count(*)::int from challenge_members m where m.challenge_id = c.id) as participants,
+      select c.id, c.name, c.type, c.start_day, c.end_day, c.penalty, c.target, c.team_target, c.min_rate, c.lesson_id, c.description, c.reward,
+             (select count(*)::int from challenge_members m where m.challenge_id = c.id and m.left_at is null) as participants,
              me.user_id is not null as joined,
              (select path from photos where id = me.before_photo) as before, (select path from photos where id = me.after_photo) as after,
              exists (select 1 from challenge_entries e where e.challenge_id = c.id and e.user_id = auth.uid() and e.day = $1::date) as checked
-        from challenges c left join challenge_members me on me.challenge_id = c.id and me.user_id = auth.uid()
+        from challenges c left join challenge_members me on me.challenge_id = c.id and me.user_id = auth.uid() and me.left_at is null
        order by c.start_day desc`, [today]);
     return Promise.all(rows.map(async (c) => {
       let progress: Challenge['progress'] = null;
@@ -145,15 +171,21 @@ export const localApi: Api = {
         const [p] = await rpc<Array<{ total: number; need: number; done: number; days_left: number; possible: boolean; passed: boolean; penalised: boolean }>>('commit_progress', { p_id: c.id, p_user: current });
         if (p) progress = { total: p.total, need: p.need, done: p.done, daysLeft: p.days_left, possible: p.possible, passed: p.passed, penalised: p.penalised };
       }
-      const ranking = c.joined ? await rpc<Array<{ user_id: string; rank: number }>>('challenge_ranking', { p_id: c.id }) : [];
-      return { id: c.id, name: c.name, type: c.type, startDay: c.start_day, endDay: c.end_day, joined: c.joined, penalty: c.penalty, progress,
+      const ranking = c.joined || c.team_target ? await rpc<Array<{ user_id: string; rank: number; value: number | null }>>('challenge_ranking', { p_id: c.id }) : [];
+      return { id: c.id, name: c.name, type: c.type, startDay: c.start_day, endDay: c.end_day, joined: c.joined, teamTarget: c.team_target, teamTotal: ranking.reduce((sum, row) => sum + Number(row.value ?? 0), 0), penalty: c.penalty, progress,
         myRank: ranking.find((r) => r.user_id === current)?.rank ?? null, participants: c.participants, target: c.target,
-        checkedToday: c.checked, myBeforePhoto: c.before, myAfterPhoto: c.after };
+        minRate: c.min_rate === null ? null : Number(c.min_rate),
+        lessonId: c.lesson_id, description: c.description, reward: c.reward, checkedToday: c.checked, myBeforePhoto: c.before, myAfterPhoto: c.after };
     }));
+  },
+  async challengeRanking(id) {
+    const rows = await rpc<Array<{ user_id: string; value: number | null; pct: number | null; rank: number }>>('challenge_ranking', { p_id: id });
+    return rows.map((r) => ({ userId: r.user_id, value: r.value === null ? null : Number(r.value),
+      percent: r.pct === null ? null : Number(r.pct), rank: r.rank }));
   },
   async createChallenge(c) {
     return rpc<string>('create_challenge', { p: { name: c.name, type: c.type, start_day: c.startDay, end_day: c.endDay, min_rate: c.minRate,
-      penalty: c.penalty || null, target: c.target, exercise_id: c.exerciseId } });
+      penalty: c.penalty || null, target: c.target, team_target: c.teamTarget ?? null, exercise_id: c.exerciseId, lesson_id: c.lessonId, description: c.description || null, reward: c.reward || null } });
   },
   async joinChallenge(id, beforePhoto) { await rpc('join_challenge', { p_id: id, p_before_photo: beforePhoto }); },
   async logChallenge(id, value) { await rpc('log_challenge', { p_id: id, p_value: value }); },
@@ -178,13 +210,44 @@ export const localApi: Api = {
         from public.album() a join profiles p on p.id = a.owner limit 60`);
     return rows.map((p) => ({ id: p.id, kind: p.kind, path: p.path, caption: p.caption, ownerName: p.name, createdAt: p.created_at, sessionId: p.session_id }));
   },
+  async groupCover(): Promise<Photo | null> {
+    const [p] = await q<{ id: string; kind: Photo['kind']; path: string; caption: string | null; created_at: string; session_id: string | null; name: string }>(`
+      select p.id, p.kind, p.path, p.caption, p.created_at, p.session_id, pr.display_name as name
+        from photos p join profiles pr on pr.id = p.owner where p.kind = 'cover' order by p.created_at desc limit 1`);
+    return p ? { id: p.id, kind: p.kind, path: p.path, caption: p.caption, ownerName: p.name, createdAt: p.created_at, sessionId: p.session_id } : null;
+  },
   async subscribePush(endpoint, p256dh, auth) { await rpc('subscribe_push', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth }); },
   async unsubscribePush(endpoint) { await rpc('unsubscribe_push', { p_endpoint: endpoint }); },
 
+  async avatar(userId) {
+    const [row] = await q<{ path: string }>("select path from photos where owner = $1 and kind = 'avatar' order by created_at desc limit 1", [userId]);
+    return row?.path ?? null;
+  },
+  async profileData() {
+    return as(async (tx) => {
+      const tests = await tx.query<ProfileData['tests'][number]>(
+        'select test, value, measured_on as day from fitness_tests where user_id = auth.uid() order by measured_on, id');
+      const body = await tx.query<ProfileData['body'][number]>(
+        'select metric, value, measured_on as day from body_metrics where user_id = auth.uid() order by measured_on, id');
+      const skills = await tx.query<ProfileData['skills'][number]>(
+        'select skill, stage, best, achieved_on from skill_progress where user_id = auth.uid()');
+      return { tests: tests.rows, body: body.rows, skills: skills.rows };
+    });
+  },
+  async recordTest(test, value) { await rpc('record_test', { p_test: test, p_value: value }); },
+  async recordBodyMetric(metric, value) { await rpc('record_body_metric', { p_metric: metric, p_value: value }); },
+  async advanceSkill(skill) { await rpc('record_skill_stage', { p_skill: skill, p_best: null }); },
+  async setPrivacy(privacy) { await q('update profiles set privacy = $1 where id = auth.uid()', [privacy]); },
   async testSummary(userId) { return rpc<TestRow[]>('test_summary', { p_user: userId }); },
   async strengths(userId) { return rpc('strengths', { p_user: userId }); },
   async setMyTrainingDays(days) { await rpc('set_my_training_days', { p_days: days }); },
 
+  async assignmentOverview(from, to) {
+    const rows = await rpc<Array<{ day: string; id: string; target_level: Level | null; target_user: string | null; note: string | null; items: unknown }>>(
+      'assignment_overview', { p_from: from, p_to: to });
+    return rows.map((a) => ({ day: a.day, id: a.id, targetLevel: a.target_level, targetUser: a.target_user, note: a.note, items: toItems(a.items) }));
+  },
+  async deleteAssignment(id) { await rpc('delete_assignment', { p_id: id }); },
   async planOverview() { return rpc('plan_overview'); },
   async lessons() {
     const rows = await q<{ id: string; name: string; note: string | null; items: Item[] | null }>(`
@@ -209,6 +272,7 @@ export const localApi: Api = {
   async saveCombo(id, code, parts) { return rpc<string>('save_combo', { p_id: id, p_code: code, p_parts: parts }); },
   async deleteCombo(id) { await rpc('delete_combo', { p_id: id }); },
 
+  async memberSchedules() { return rpc<MemberSchedule[]>('member_schedule_overview'); },
   async memberDetail(userId) {
     const today = vnToday();
     const att = await rpc<Array<{ done: number; planned: number }>>('attendance', { p_user: userId, p_days: 28 });

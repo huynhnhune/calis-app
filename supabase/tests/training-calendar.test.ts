@@ -42,6 +42,20 @@ describe('Requirement: Self-chosen training days take effect tomorrow', () => {
 });
 
 describe('Requirement: Leader override', () => {
+  it('Shows effective schedules and pending changes to the leader', async () => {
+    const dong = await g.member('Đông', 'mid');
+    const becky = await g.member('Becky', 'mid');
+    await g.db.as(g.leader, `select public.leader_set_training_days($1, '{1,4,6}')`, [dong]);
+    await g.db.as(becky, `select public.set_my_training_days('{1,3,5}')`);
+    const overview = 'select user_id, days, own_plan, pending_from::text from public.member_schedule_overview()';
+    const rows = await g.db.as(g.leader, overview);
+    expect(rows).toEqual(expect.arrayContaining([
+      { user_id: dong, days: [1, 4, 6], own_plan: true, pending_from: null },
+      { user_id: becky, days: [1, 2, 4, 5, 6], own_plan: false, pending_from: '2026-11-27' },
+    ]));
+    await rejects(g.db.as(becky, overview), 'only the leader');
+  });
+
   it('Override for an injured member', async () => {
     const dong = await g.member('Đông', 'mid');
     await g.db.as(g.leader, `select public.leader_set_training_days($1, '{1,4,6}')`, [dong]);

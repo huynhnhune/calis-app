@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => {
   // Trial mode (knowledge/decisions/e2e-trial-mode.md) is a build-time switch; without it the
   // PGlite-backed API is replaced by a stub so the database engine is not bundled.
-  const trial = Boolean(process.env.VITE_LOCAL_DB || loadEnv(mode, process.cwd(), 'VITE_').VITE_LOCAL_DB);
+  const trial = (process.env.VITE_LOCAL_DB ?? loadEnv(mode, process.cwd(), 'VITE_').VITE_LOCAL_DB) === '1';
   return {
     plugins: [react()],
     // PGlite ships its own WASM; pre-bundling breaks it.

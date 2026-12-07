@@ -8,26 +8,27 @@ tags: [design-system, css, accessibility]
 
 # UI spec
 
-Applied to `prototype/index.html` on 2026-11-28. The production web app (`apps/web/src/shared/styles/tokens.css`) must use these tokens and nothing else.
+The four member tabs use the same scale in the prototype and app. The web app defines the type and icon scale in `tokens.css` and the palette in the Chakra theme.
 
 ## 1. Type scale
 
-One scale for the whole app. Montserrat (M) for headings and numbers, Be Vietnam Pro (B) for running text. **The smallest text is 11px.**
+One scale for the whole app. Be Vietnam Pro for headings, numbers and running text. Use tabular figures where numbers change. **The smallest text is 11px.**
 
-| Token | Size / line height | Weight · font | Used for | Example |
+| Token | Size / line height | Weight | Used for | Example |
 |---|---|---|---|---|
-| `--fs-display` | 48 / 52 | 800 · M | One hero number per screen | Strength score `1,16`, streak `23` |
-| `--fs-h1` | 26 / 32 | 800 · M | Screen title | `Chào Leo` |
-| `--fs-metric` | 28 / 32 | 800 · M | Metric values | `41 rep`, `69,2 kg` |
-| `--fs-h2` | 18 / 24 | 800 · M | Card title, sentence case | `Bài hôm nay` |
-| `--fs-title` | 16 / 20 | 800 · M | Row title, session line, doses | `18:00 · Tập chung`, `4 × 12s` |
-| `--fs-body` | 15 / 22 | 400–600 · B | Body text, exercise names | `Muscle-up negative` |
-| `--fs-small` | 13 / 18 | 400–600 · B | Secondary lines, notes | `4 công viên · 2 tự tập` |
-| `--fs-label` | 12 / 16 | 700 · B · UPPERCASE | Section labels, field labels | `NHÓM NÂNG CAO` |
-| `--fs-caption` | 11 / 14 | 700 · B | Weekday letters, nav labels, badges (minimum) | `T2 · NAY · THÊM` |
+| `--fs-display` | 48 / 52 | 800 | One hero number per screen | Strength score `1,16`, streak `23` |
+| `--fs-h1` | 26 / 32 | 800 | Screen title | `Chào Leo` |
+| `--fs-metric` | 28 / 32 | 800 | Metric values | `41 rep`, `69,2 kg` |
+| `--fs-h2` | 18 / 24 | 800 | Card title, sentence case | `Bài hôm nay` |
+| `--fs-title` | 16 / 21 | 800 | Row title, session line, doses | `18:00 · Tập chung`, `4 × 12s` |
+| `--fs-body` | 15 / 22 | 400–600 | Body text, exercise names | `Muscle-up negative` |
+| `--fs-small` | 13 / 18 | 400–600 | Secondary lines, notes | `4 công viên · 2 tự tập` |
+| `--fs-label` | 12 / 16 | 600–700 | Navigation, section and field labels | `NHÓM NÂNG CAO` |
+| `--fs-caption` | 11 / 14 | 700 | Weekday letters and badges (minimum) | `T2 · NAY · THÊM` |
 
 Rules:
 - Every `font-size` uses a token; no `rem`/`px` literals, no inline `style="font-size:…"`, no per-element heading overrides.
+- Numbers (`.num`) are 700 by default; metric and display values are 800. Be Vietnam Pro has a 400 weight, which Montserrat (600–800 only) did not, so a number without a weight would render thin.
 - Values below 11px (`.55rem`, `.6rem`, …) are not allowed anywhere, including the bottom navigation on screens under 380px.
 
 ## 2. Colour tokens (light · dark)
@@ -44,12 +45,27 @@ Rules:
 | `--accent-soft` | `#D5E8DD` | `#1C3A2D` | Selected backgrounds |
 | `--flame` | `#A84412` | `#FF8A50` | Needs attention: streak, reminders, unassigned days, check-in |
 | `--flame-soft` | `#FAE2D5` | `#3B2318` | Attention backgrounds |
-| `--good` | `#176A40` | `#5BC598` | Done, passed |
-| `--danger` | `#A02C22` | `#F07468` | Destructive, failed |
+| `--good` | `#1D6A4F` | `#5BC598` | Done, passed |
+| `--danger` | `#A02C22` | `#FF9A91` | Destructive, failed |
 
-Colour encodes state, never role. Orange appears only when something needs attention.
+Colour encodes state, never role. Orange appears only when something needs attention. The streak is flame everywhere it appears: the `Chuỗi` pill, the streak under the weekly ring, and the whole streak tile on Tôi (background, number, done days, today ring, link).
 
-## 3. Touch targets
+## 3. Icons and touch targets
+
+Icons come from one set, Lucide through `react-icons/lu`, listed once in `apps/web/src/shared/icons.tsx`. The app renders them with `<Icon name>`; the prototype gets the same SVG as a generated `ICON` block (`npm run icons:sync -w @calis/web`), and `icons.test.tsx` fails when the two differ. No icon is drawn by hand on either side. Icons are 2px outline strokes, except the solid streak flame. Three sizes, each matched to the text beside it (about 1.2–1.4 × the text size); navigation is the exception because its icon is the main signifier.
+
+| Token | Size | Beside | Used for |
+|---|---|---|---|
+| `--icon-inline` | 14px | 11–13px text | Flame in the streak line and pills |
+| `--icon-row` | 18px | 15–16px text | Trophy in records, row icons in 36px tiles |
+| `--icon-nav` | 22px | 12px label | Bottom navigation (icon : label 1.83) |
+| `--icon-control` | 22px | 16px title | Session icon in its 38px tile |
+| `--progress-ring` | 42px | 16 + 11 + 11px lines | Weekly ring |
+
+- Chevrons are the `›` glyph at `--fs-metric` (28px), muted, the same size on every row; it reads as a 22px icon. `−` replaces it when a row is open.
+- Nav labels are 12px at every width, including five tabs on a 360px screen. A selected tab uses the accent for icon and label.
+- Primary buttons use mint `#5BC598` with dark text `#0C231A` in both modes. Disabled, they turn `--surface-2` with `--muted` text at full opacity, so the label (e.g. `Hoàn thành · 1/5`) stays readable.
+- The header member picker keeps 32px on the right for its arrow and cuts long names with an ellipsis.
 
 | Element | Minimum height | Radius |
 |---|---|---|
@@ -75,14 +91,17 @@ Colour encodes state, never role. Orange appears only when something needs atten
 | `--sp-6` | 24px | Between large sections |
 | `--r-sm` | 8px | Small elements |
 | `--r-btn` | 12px | Buttons |
-| `--r-card` | 14px | Cards |
+| `--r-card` | 16px | Cards |
 | `--r-pill` | 999px | Pills, chips, avatars |
 
 ## 5. Content rules
 
 - **Metric names are English** (Body Weight, Waist, Max Pull-ups, Max Push-ups, Max Dips, Plank, Dead Hang, Chest, Arm, Resting HR, Waist-to-Height, Strength Score). Descriptions and interface labels stay Vietnamese.
 - **Group cover** is an 88px strip: at most 5 avatars plus `+n`, member count, one small button.
-- **Profile tab** ends with a list of 56px rows (`Ngày tập`, `Tất cả chỉ số`, `Huy hiệu`, `Quyền riêng tư và cài đặt`) that expand in place.
+- **Profile tab** ends with a list of 56px rows (`Ngày tập`, `Chỉ số khác`, `Huy hiệu`, `Quyền riêng tư và cài đặt`) that expand in place. `Chỉ số khác` lists only the metrics that have no tile above it.
+- **Say it once per screen.** A fact appears in one place on a screen: a summary may stand above its detail only when the detail is folded away (the hero avatars above the folded "Cả nhóm" card). Examples kept out: who goes to the park in the day details (it is in "Cả nhóm"), the default title "Buổi tập chung" on session cards (the tab says it), a feed post's kind under a sentence that already names it, a challenge's minimum in its kind pill (it is under "Yêu cầu"), the streak pill in the profile header (the habit tile shows it), the "Kỹ năng cao nhất" tile (the skills card lists every ladder), a member's level both under their name and in the level picker.
+
+- **Giao bài (leader) keeps one editor and says why.** The editor opens only from a plan cell, `Sửa`, `+ Giao bài`, a lesson (`Giao bài này`) or a member (`Giao bài riêng`); its heading is `Bài mới` or `Sửa bài`. A new workout starts from the target's last one (a member: what their group does that day) and names it (`Đang dùng …, sửa nếu cần.`). One day by default, more days one tap away; the button names the result (`Giao bài`, `Giao bài cho n ngày`, `Lưu thay đổi`) and, when it is disabled, the reason sits under it. Days that already have a workout are listed in the warning colour before they are replaced. Looking at another day never changes the workout being written; opening another one over unsaved changes asks first (`Bỏ bài đang soạn?`). Deleting asks inline (`Xác nhận xóa` / `Thôi`).
 
 ## 6. Verification
 

@@ -1,11 +1,13 @@
 {
   "name": "calis-app",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "workspaces": [
     "apps/*",
     "packages/*",
-    "supabase"
+    "supabase",
+    "prototype/chakra"
   ],
   "engines": {
     "node": ">=22"

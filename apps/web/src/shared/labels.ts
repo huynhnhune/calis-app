@@ -8,20 +8,38 @@ export const TEST_NAME: Record<TestName, string> = {
 export const SKILL_NAME: Record<string, string> = {
   front_lever: 'Front lever', planche: 'Planche', handstand: 'Handstand', muscle_up: 'Muscle-up',
 };
+/** A park session's own name, or null for the default "Buổi tập chung" (the screen already says it is one). */
+export const sessionName = (title: string) => (title === 'Buổi tập chung' ? null : title);
 export const WEEKDAY_FULL = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 export const EMOJI = { fire: '🔥', muscle: '💪', clap: '👏', wow: '😮' } as const;
 
-export function feedSentence(e: FeedEvent): string {
+/** What happened, without the actor's name (the feed shows the name in bold before it). */
+export function feedText(e: FeedEvent): string {
   const p = e.payload as Record<string, string | number>;
   switch (e.kind) {
-    case 'pr': return `${e.actorName} phá kỷ lục ${TEST_NAME[p.test as TestName] ?? p.test}: ${p.value} (cũ ${p.previous})`;
-    case 'skill': return `${e.actorName} lên bậc ${p.stage} ${SKILL_NAME[p.skill as string] ?? p.skill}`;
-    case 'streak': return `${e.actorName} đạt chuỗi ${p.days} ngày tập liên tục`;
-    case 'challenge_rank': return `${e.actorName} lên hạng ${p.rank} trong challenge`;
-    case 'checkin': return `${e.actorName} đã check-in buổi tập chung`;
-    case 'session_cancelled': return `${e.actorName} hủy buổi tập chung ${dayLabel(String(p.day))}: ${p.reason}`;
-    default: return `${e.actorName} có cập nhật mới`;
+    case 'photo': return 'đã đăng ảnh tập luyện';
+    case 'pr': return `phá kỷ lục ${TEST_NAME[p.test as TestName] ?? p.test}: ${p.value} (cũ ${p.previous})`;
+    case 'skill': return `lên bậc ${p.stage} ${SKILL_NAME[p.skill as string] ?? p.skill}`;
+    case 'streak': return `đạt chuỗi ${p.days} ngày tập liên tục`;
+    case 'challenge_rank': return `lên hạng ${p.rank} trong challenge`;
+    case 'checkin': return 'đã check-in buổi tập chung';
+    case 'session_cancelled': return `hủy buổi tập chung ${dayLabel(String(p.day))}: ${p.reason}`;
+    default: return 'có cập nhật mới';
   }
+}
+
+export function feedSentence(e: FeedEvent): string {
+  return `${e.actorName} ${feedText(e)}`;
+}
+
+/** The small label under a feed event, as in the prototype ("Kỷ lục · 2 giờ trước"). */
+/** "vừa xong", "5 phút trước", "2 giờ trước", "3 ngày trước". */
+export function ago(iso: string, now = Date.now()): string {
+  const min = Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000));
+  if (min < 1) return 'vừa xong';
+  if (min < 60) return `${min} phút trước`;
+  if (min < 24 * 60) return `${Math.floor(min / 60)} giờ trước`;
+  return `${Math.floor(min / (24 * 60))} ngày trước`;
 }
 
 /** Maps database error messages to Vietnamese. */
@@ -46,7 +64,8 @@ export const BODY_METRIC: Record<BodyMetric, { name: string; unit: string }> = {
   arm: { name: 'Arm', unit: 'cm' }, rhr: { name: 'Resting HR', unit: 'bpm' },
 };
 export const LEVEL_NAME: Record<Level, string> = { base: 'Nền tảng', mid: 'Trung cấp', adv: 'Nâng cao' };
-export const SECTION_NAME: Record<Section, string> = { warm: 'Khởi động', skill: 'Kỹ năng', main: 'Bài chính', acc: 'Bổ trợ', cool: 'Giãn cơ' };
+export const SECTION_NAME: Record<Section, string> = { warm: 'Khởi động', skill: 'Kỹ năng', main: 'Sức mạnh chính', acc: 'Phụ trợ, core', cool: 'Giãn cơ' };
+export const SECTION_ORDER: Section[] = ['warm', 'skill', 'main', 'acc', 'cool'];
 
 /** Signed percent with a Vietnamese decimal comma, e.g. -2,7%. */
 export function pct(n: number): string {

@@ -1,3 +1,5 @@
+import { Input } from '@chakra-ui/react';
+import { ActionButton } from '../../shared/ui/ActionButton';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../../shared/api';
@@ -13,13 +15,13 @@ export function SignIn({ onSignedIn }: { onSignedIn?: () => void }) {
   return (
     <div className="screen narrow">
       <h2>Calis Lê Văn Tám</h2>
-      <label className="field"><span>Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
+      <label className="field"><span>Email</span><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
       {!sent ? (
-        <button type="button" className="btn pri" disabled={!email.includes('@')} onClick={() => send.mutate()}>Gửi mã đăng nhập</button>
+        <ActionButton type="button" className="btn pri" disabled={!email.includes('@')} onClick={() => send.mutate()}>Gửi mã đăng nhập</ActionButton>
       ) : (
         <>
-          <label className="field"><span>Mã 6 số trong email</span><input inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} /></label>
-          <button type="button" className="btn pri" disabled={code.trim().length < 6} onClick={() => verify.mutate()}>Đăng nhập</button>
+          <label className="field"><span>Mã 6 số trong email</span><Input inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} /></label>
+          <ActionButton type="button" className="btn pri" disabled={code.trim().length < 6} onClick={() => verify.mutate()}>Đăng nhập</ActionButton>
         </>
       )}
       {error && <p className="err" role="alert">{error}</p>}

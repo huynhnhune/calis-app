@@ -16,40 +16,46 @@ img{max-width:100%}
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: one phone-width app column — sticky header, scrolling view, fixed bottom tab bar. Palette: chalk + park iron, flame for streaks. */
-:root{
-  --bg:#EDF0EB; --surface:#FFFFFF; --surface-2:#E2E7E0; --line:#D0D8CF;
-  --fg:#15201B; --muted:#58665F;
-  --accent:#1D6A4F; --accent-soft:#D5E8DD; --on-accent:#FFFFFF;
-  --flame:#A84412;--bronze:#A8662C;--on-flame:#FFFFFF; --flame-soft:#FAE2D5;
-  --good:#176A40; --good-soft:#D9EEDF; --warn:#7E5609; --warn-soft:#F5E8C8; --danger:#A02C22;
-  --font-display:"Montserrat","Be Vietnam Pro",system-ui,sans-serif;
+/* Shared theme for the training dashboard. */
+:root {
+  color-scheme:light;
+  --bg:#edf0eb; --surface:#fff; --surface-2:#e2e7e0; --line:#d0d8cf;
+  --fg:#15201b; --muted:#58665f;
+  --accent:#1d6a4f; --accent-soft:#d5e8dd; --on-accent:#fff;
+  --good:#1d6a4f; --good-soft:#d5e8dd; --flame:#a84412; --flame-soft:#fae2d5; --on-flame:#fff;
+  --warn:#765000; --warn-soft:#faedce; --danger:#a02c22; --bronze:#985014;
+  --action:#5bc598; --action-hover:#4ab388; --on-action:#0c231a;
+  --font-display:"Be Vietnam Pro",system-ui,sans-serif;
   --font-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --r:14px;
-  /* type scale: size / line-height */
-  --fs-display:48px;--lh-display:52px; --fs-h1:26px;--lh-h1:32px; --fs-metric:28px;--lh-metric:32px;
-  --fs-h2:18px;--lh-h2:24px; --fs-title:16px;--lh-title:20px; --fs-body:15px;--lh-body:22px;
-  --fs-small:13px;--lh-small:18px; --fs-label:12px;--lh-label:16px; --fs-caption:11px;--lh-caption:14px;
-  /* spacing and radius */
-  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-6:24px;
-  --r-sm:8px;--r-btn:12px;--r-card:14px;--r-pill:999px;
+  --font-numeric:"Be Vietnam Pro",system-ui,sans-serif;
+  --fs-display:48px; --lh-display:52px; --fs-h1:26px; --lh-h1:32px;
+  --fs-metric:28px; --lh-metric:32px; --fs-h2:18px; --lh-h2:24px;
+  --fs-title:16px; --lh-title:21px; --fs-body:15px; --lh-body:22px;
+  --fs-small:13px; --lh-small:18px; --fs-label:12px; --lh-label:16px; --fs-caption:11px; --lh-caption:14px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-6:24px;
+  --icon-inline:14px; --icon-row:18px; --icon-nav:22px; --icon-control:22px; --progress-ring:42px;
+  --r:16px; --r-sm:8px; --r-btn:12px; --r-card:16px; --r-pill:999px;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0E1311; --surface:#161D19; --surface-2:#1F2823; --line:#2B3630;
-  --fg:#E5EBE7; --muted:#97A59D;
-  --accent:#5BC598; --accent-soft:#1C3A2D; --on-accent:#07140E;
-  --flame:#FF8A50;--bronze:#E3A46E;--on-flame:#1F0E05; --flame-soft:#3B2318;
-  --good:#5BC598; --good-soft:#1C3A2D; --warn:#E3B04B; --warn-soft:#3A2F14; --danger:#F07468;
-  color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0E1311; --surface:#161D19; --surface-2:#1F2823; --line:#2B3630;
-  --fg:#E5EBE7; --muted:#97A59D;
-  --accent:#5BC598; --accent-soft:#1C3A2D; --on-accent:#07140E;
-  --flame:#FF8A50;--bronze:#E3A46E;--on-flame:#1F0E05; --flame-soft:#3B2318;
-  --good:#5BC598; --good-soft:#1C3A2D; --warn:#E3B04B; --warn-soft:#3A2F14; --danger:#F07468;
-  color-scheme:dark}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme:dark;
+    --bg:#0e1311; --surface:#161d19; --surface-2:#1f2823; --line:#2b3630;
+    --fg:#e5ebe7; --muted:#97a59d;
+    --accent:#5bc598; --accent-soft:#1c3a2d; --on-accent:#0c231a;
+    --good:#5bc598; --good-soft:#1c3a2d; --flame:#ff8a50; --flame-soft:#3b2318; --on-flame:#291408;
+    --warn:#f0c765; --warn-soft:#3e321b; --danger:#ff9a91; --bronze:#eca979;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#0e1311; --surface:#161d19; --surface-2:#1f2823; --line:#2b3630;
+  --fg:#e5ebe7; --muted:#97a59d;
+  --accent:#5bc598; --accent-soft:#1c3a2d; --on-accent:#0c231a;
+  --good:#5bc598; --good-soft:#1c3a2d; --flame:#ff8a50; --flame-soft:#3b2318; --on-flame:#291408;
+  --warn:#f0c765; --warn-soft:#3e321b; --danger:#ff9a91; --bronze:#eca979;
+}
 
 body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);line-height:1.5}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
@@ -60,7 +66,7 @@ h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:.01em;te
 h2{font-size:var(--fs-h1);line-height:var(--lh-h1);text-transform:uppercase}
 h3{font-size:var(--fs-h2);line-height:var(--lh-h2);text-transform:uppercase;letter-spacing:.03em}
 p{margin:0}
-.num{font-family:var(--font-display);font-variant-numeric:tabular-nums}
+.num{font-family:var(--font-display);font-weight:700;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
 .small{font-size:var(--fs-small);line-height:var(--lh-small)}
 
@@ -209,6 +215,7 @@ textarea{resize:vertical;min-height:60px}
 .hl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:12px;display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
 .hl .lab{text-transform:none;letter-spacing:0;font-size:var(--fs-small);line-height:var(--lh-small)}
 .hl-v{display:flex;align-items:baseline;gap:var(--sp-1)}
+.hl-v small{margin-left:auto;font-size:var(--fs-label);line-height:var(--lh-label);font-weight:700}
 .hl .big{font-size:var(--fs-metric);line-height:var(--lh-metric);font-weight:700;line-height:1}
 .hl .unit{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted)}
 .hl-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-2);margin-top:auto}
@@ -219,6 +226,7 @@ textarea{resize:vertical;min-height:60px}
 .steps i{height:8px;border-radius:var(--r-pill);background:var(--surface-2)}
 .steps i.on{background:var(--accent)}
 .pr-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-btn);background:var(--accent-soft);color:var(--accent);flex:none}
+.pr-ic svg{width:var(--icon-row);height:var(--icon-row)}
 .pr-v{font-size:var(--fs-h2);line-height:var(--lh-h2);font-weight:700;color:var(--accent);white-space:nowrap}
 details.card summary{cursor:pointer;list-style-position:inside}
 
@@ -268,7 +276,7 @@ img.av{object-fit:cover;padding:0}
 .sc-m{display:flex;justify-content:space-between;gap:var(--sp-2);margin-bottom:6px;font-weight:600}
 .sc-bar{height:6px}
 .sc-bar i{background:var(--flame)}
-.sc-foot .pill svg{width:13px;height:13px}
+.sc-foot .pill svg{width:var(--icon-inline);height:var(--icon-inline)}
 .sc-toggle{align-self:center}
 .cal{display:flex;flex-direction:column;gap:var(--sp-3);padding-top:12px;border-top:1px solid var(--line)}
 .cal-h{display:flex;align-items:center;justify-content:space-between}
@@ -521,7 +529,7 @@ button.tile:hover,a.tile:hover{border-color:var(--accent)}
 .hero-line{display:flex;align-items:center;gap:var(--sp-3)}
 .hero-line .grow{display:flex;flex-direction:column;min-width:0}
 .hp-ic.sm{width:38px;height:38px;border-radius:var(--r-btn)}
-.hp-ic.sm svg{width:22px;height:22px}
+.hp-ic.sm svg{width:var(--icon-control);height:var(--icon-control)}
 .hero-line.none .hp-ic{background:var(--surface-2);color:var(--muted)}
 .hero-line.cx .hp-ic{background:var(--warn-soft);color:var(--warn)}
 .hero-line.cx .hp-t{text-decoration:line-through;color:var(--muted)}
@@ -568,7 +576,7 @@ button.link-card{width:100%;font:inherit;text-align:left;cursor:pointer}
 .link-card{flex-direction:row;align-items:center;text-decoration:none;color:var(--fg);gap:var(--sp-1)}
 .link-card b{display:block;font-size:var(--fs-title);line-height:var(--lh-title)}
 .link-card:hover{border-color:var(--accent)}
-.chev{font-size:var(--fs-metric);line-height:var(--lh-metric);color:var(--muted);line-height:1}
+.chev{font-size:var(--fs-metric);line-height:var(--lh-metric);color:var(--muted);line-height:1;font-weight:400}
 .ch{width:100%;text-align:left;cursor:pointer;gap:var(--sp-2);color:var(--fg);font:inherit}
 .ch:hover{border-color:var(--accent)}
 .ch-n{font-size:var(--fs-title);line-height:var(--lh-title)}
@@ -611,10 +619,21 @@ select{-webkit-appearance:none;appearance:none;min-height:44px;padding-right:32p
   background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
   background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .x{min-width:44px}
-.drow{grid-template-columns:1fr 58px 64px 44px}
+.drow{grid-template-columns:minmax(0,1fr) 46px 46px 32px}
+/* Narrow number boxes (no spinners: numbers are typed) leave the exercise name room to be read on a phone. */
+.drow input{text-align:center;padding-inline:var(--sp-2);-moz-appearance:textfield;appearance:textfield}
+.drow input::-webkit-inner-spin-button,.drow input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.drow select{padding-left:var(--sp-2);padding-right:22px;text-overflow:ellipsis;background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%}
+.drow>*{min-width:0}
+.modal-bg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:var(--sp-4);background:rgba(0,0,0,.45)}
+.modal{width:100%;max-width:380px}
 .crow{grid-template-columns:1fr 70px 44px}
 .reacts,.chips,.daypick,.dategrid,.cal-row,.pgrid,.thumbs,.album,.crew,.confirm-btns{gap:var(--sp-2)}
 .pgrid{grid-template-columns:64px repeat(7,minmax(0,1fr))}
+.pg-h{white-space:nowrap}
+.plan-head{flex-wrap:wrap;column-gap:var(--sp-2)}
+.plan-head>span{white-space:nowrap}
+@media (max-width:380px){.pgrid{gap:var(--sp-1)}}
 .pg{aspect-ratio:auto}
 
 /* ===== Group cover: an 88px strip ===== */
@@ -625,10 +644,45 @@ select{-webkit-appearance:none;appearance:none;min-height:44px;padding-right:32p
 .menu-row{display:flex;align-items:center;gap:var(--sp-3);min-height:56px;width:100%;padding:0 var(--sp-4);background:transparent;border:0;border-top:1px solid var(--line);font:inherit;color:var(--fg);text-align:left;cursor:pointer}
 .menu-row:first-child{border-top:0}
 .menu-row .grow{font-weight:600}
-.menu-row .val{color:var(--muted);font-size:var(--fs-small)}
+.menu-row .val{color:var(--muted);font-size:var(--fs-small);line-height:var(--lh-small)}
 .menu-body{padding:0 var(--sp-4) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3)}
 .menu-body>.card{border:0;padding:0;background:transparent}
 .menu-body .sec-h>h3{display:none}
+/* Outline cards, segmented controls, subtle badges and progress use the same component rules on every tab. */
+.app{padding-top:var(--sp-4)}
+.top-in{min-height:68px}
+.brand b{letter-spacing:.04em;text-transform:uppercase}
+.who select{width:170px;padding-right:32px;border-radius:var(--r-pill);text-overflow:ellipsis}
+.card,.tile,.hl{border-radius:var(--r-card)}
+.card{padding:var(--sp-4)}
+.cover,.menu{padding:0}
+.btn{border-radius:var(--r-btn);font-weight:700}
+.btn.pri{background:var(--action);border-color:var(--action);color:var(--on-action)}
+.btn.pri:hover{background:var(--action-hover);border-color:var(--action-hover);filter:none}
+.btn.ghost:not(.danger):hover{background:var(--accent-soft);border-color:transparent}
+.btn.pri:disabled{background:var(--surface-2);border-color:var(--surface-2);color:var(--muted);opacity:1}
+.seg{padding:4px;gap:4px}
+.seg button[aria-pressed="true"]{box-shadow:none;outline:1px solid var(--line);font-weight:700}
+.cal-card{padding-bottom:10px}
+.cal-top b{text-transform:uppercase;letter-spacing:.03em}
+.cal-d.sel,.dc[aria-pressed="true"],.dp[aria-pressed="true"]{background:var(--action);border-color:var(--action);color:var(--on-action)}
+.cal-d.sel b,.cal-d.sel small,.dc[aria-pressed="true"] small,.dc[aria-pressed="true"] i{color:var(--on-action)}
+.cal-d.sel .mk.park:not(.cx){background:var(--on-action)}
+.bar{height:7px}
+.bar i,.steps i.on{background:var(--accent)}
+.pill{font-weight:700}
+.hero.is-park{border:1.5px solid var(--good)}
+.assignment-alert{background:var(--warn-soft);border-color:transparent;border-left:3px solid var(--warn)}
+.assignment-alert .muted{color:var(--fg)}
+.num,.t-big,.hl .big,.when .num{font-family:var(--font-numeric);font-variant-numeric:tabular-nums}
+.nav a{gap:3px;padding-block:8px 9px;font-size:var(--fs-label);line-height:var(--lh-label)}
+.nav a svg{width:var(--icon-nav);height:var(--icon-nav)}
+.nav-dot{top:6px;left:calc(50% + 7px)}
+.training-summary{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-width:0}
+.training-summary h2{overflow-wrap:anywhere}
+.training-date{color:var(--muted);font-size:var(--fs-small);line-height:var(--lh-small)}
+.training-summary .wring{width:var(--progress-ring);height:var(--progress-ring)}
+.wr-streak svg,.pill svg{width:var(--icon-inline);height:var(--icon-inline);flex:none}
 </style>
 
 </head>
@@ -777,8 +831,13 @@ function seed(){
     {id:'a1',date:TODAY,target:{type:'level',id:'base'},items:[{ex:'arow',sets:3,reps:10},{ex:'incline',sets:3,reps:10},{ex:'squat',sets:3,reps:15},{ex:'plank',sets:3,reps:30}],note:'Tập chậm, xuống 3 giây ở mỗi rep. Ưu tiên đúng form hơn số rep.'},
     {id:'a2',date:TODAY,target:{type:'level',id:'mid'},items:[{ex:'pullup',sets:4,reps:6},{ex:'dips',sets:4,reps:8},{ex:'pike',sets:3,reps:8},{ex:'hollow',sets:3,reps:30}],note:'Nghỉ 2 phút giữa các hiệp pull-up và dips.'},
     {id:'a3',date:TODAY,target:{type:'level',id:'adv'},items:[{ex:'combo:5md',sets:10,reps:1},{ex:'mu_neg',sets:4,reps:3},{ex:'tfl',sets:4,reps:12},{ex:'pistol',sets:3,reps:5},{ex:'lsit',sets:4,reps:15}],note:'Muscle-up negative: hạ người 5 giây, kiểm soát đoạn chuyển qua xà.'},
-    {id:'a4',date:TODAY,target:{type:'member',id:'dong'},items:[{ex:'pullup',sets:4,reps:6},{ex:'band_pull',sets:3,reps:15},{ex:'squat',sets:4,reps:15},{ex:'hollow',sets:3,reps:30}],note:'Vai trái còn hơi đau nên hôm nay bỏ dips và pike. Nếu đau tăng thì dừng và báo anh.'}
+    {id:'a4',date:TODAY,target:{type:'member',id:'dong'},items:[{ex:'pullup',sets:4,reps:6},{ex:'band_pull',sets:3,reps:15},{ex:'squat',sets:4,reps:15},{ex:'hollow',sets:3,reps:30}],note:'Vai trái còn hơi đau nên bỏ dips và pike. Nếu đau tăng thì dừng và báo anh.'}
   ];
+  // Planned ahead, as in the app's trial data: Nâng cao tomorrow (Push day A) and Nền tảng on its next training day.
+  {const nb=[1,2,3,4,5,6,7].map(off).find(ds=>[1,3,5].includes(parse(ds).getDay()));
+    assignments.push(
+      {id:'af1',date:off(1),target:{type:'level',id:'adv'},items:[{ex:'wrist',sets:1,reps:120},{ex:'hs',sets:5,reps:30},{ex:'pushup',sets:4,reps:12},{ex:'dips',sets:4,reps:8},{ex:'stretch',sets:1,reps:300}],note:'Khởi động cổ tay kỹ trước handstand.'},
+      {id:'af2',date:nb,target:{type:'level',id:'base'},items:[{ex:'arow',sets:3,reps:10},{ex:'incline',sets:3,reps:12},{ex:'squat',sets:3,reps:20},{ex:'hollow',sets:3,reps:20}],note:'Incline tăng lên 12 rep, vẫn giữ nhịp chậm.'})}
 
   const feed=[
     {id:'f1',who:'dong',kind:'pr',text:'phá kỷ lục Dips: <b>15 rep</b> (cũ 13)',ts:now-2*H,re:{'🔥':['phi','nhu','becky'],'💪':['leo']},cm:[{who:'phi',t:'Form chuẩn rồi, tuần sau thử dips đeo tạ nhé'}]},
@@ -791,19 +850,19 @@ function seed(){
   const daily={};daily[TODAY]={phi:{checked:[1,1,1,1],status:'done'},dong:{mode:'self',checked:[1,1,0,1],skips:{2:'Đau gối, hôm nay để gối nghỉ'},status:'done'},nhu:{checked:[1,1,1,1],status:'done'},nhat:{mode:'self',checked:[1,1,1,1],status:'done'},dai:{mode:'self',checked:[1,1,1,1],status:'done'},phat:{checked:[],status:'rest'},leo:{checked:[1],status:null}};
   {const pd=off(lastTue);
     assignments.push(
-      {id:'ap1',date:pd,target:{type:'level',id:'base'},items:[{ex:'incline',sets:3,reps:10},{ex:'squat',sets:3,reps:15},{ex:'plank',sets:3,reps:30}],note:''},
-      {id:'ap2',date:pd,target:{type:'level',id:'mid'},items:[{ex:'pushup',sets:4,reps:12},{ex:'dips',sets:4,reps:8},{ex:'pike',sets:3,reps:8}],note:''},
-      {id:'ap3',date:pd,target:{type:'level',id:'adv'},items:[{ex:'pushup',sets:4,reps:15},{ex:'dips',sets:4,reps:10},{ex:'hs',sets:5,reps:30}],note:''});
+      {id:'ap1',date:pd,target:{type:'level',id:'base'},items:[{ex:'incline',sets:3,reps:10},{ex:'squat',sets:3,reps:15},{ex:'plank',sets:3,reps:30}],note:'Giữ hông thẳng khi plank.'},
+      {id:'ap2',date:pd,target:{type:'level',id:'mid'},items:[{ex:'pushup',sets:4,reps:12},{ex:'dips',sets:4,reps:8},{ex:'pike',sets:3,reps:8}],note:'Khóa khuỷu tay ở trên mỗi rep.'},
+      {id:'ap3',date:pd,target:{type:'level',id:'adv'},items:[{ex:'pushup',sets:4,reps:15},{ex:'dips',sets:4,reps:10},{ex:'hs',sets:5,reps:30}],note:'Handstand tựa tường: siết bụng, mắt nhìn giữa hai tay.'});
     const ok={mode:'park',checked:[1,1,1],status:'done'};
     daily[pd]={phi:{...ok},leo:{...ok},nhat:{...ok},dai:{...ok},phat:{...ok,checked:[1,1,0],skips:{2:'Hết giờ, trời tối'}},nhu:{...ok},dong:{...ok,checked:[1,0,1],skips:{1:'Vai trái còn đau'}}};}
   const pokes={};pokes[TODAY]={'phi>leo':1};
-  return{ver:10,seedDate:TODAY,me:'leo',members,challenges,sessions,assignments,feed,daily,pokes,groupStreak:4,groupDone:null};
+  return{ver:11,seedDate:TODAY,me:'leo',members,challenges,sessions,assignments,feed,daily,pokes,groupStreak:4,groupDone:null};
 }
 
 /* ---------- state ---------- */
 const KEY='calis-lvt-proto-v2';
 let S,old=null;
-try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.ver===10&&s.seedDate===TODAY)S=s;else old=s}}catch(e){}
+try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.ver===11&&s.seedDate===TODAY)S=s;else old=s}}catch(e){}
 if(!S){S=seed();if(old){if(old.media)S.media=old.media;if(old.combos)S.combos=old.combos;if(old.lessons)S.lessons=old.lessons;if(old.recurring)S.recurring=old.recurring;if(old.invite)S.invite=old.invite;if(old.plans)S.plans=old.plans}}
 S.media=S.media||{cover:null,avatars:{},album:[]};
 S.combos=S.combos||[{id:'5md',code:'5md',parts:[{ex:'pullup',reps:5},{ex:'pushup',reps:10}]}];
@@ -824,7 +883,8 @@ for(const id in S.plans.member){const p=S.plans.member[id];if(p.next&&p.next.fro
 let warned=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=true;setTimeout(()=>toast('Bộ nhớ trình duyệt đã đầy, ảnh mới có thể không được lưu'),0)}}};
 const ui={streakOpen:false,calOff:0,openCm:{},sub:'feed',metricForm:false,pending:null,view:null,tab:'today',chal:null,lb:null,newChal:false,newSess:false,confirmCancel:null,confirmReset:false,err:'',
-  draft:{target:'level:mid',date:TODAY,dates:[TODAY],items:[{ex:'pullup',sets:4,reps:6},{ex:'dips',sets:4,reps:8}],note:''}};
+  draft:{open:false,editing:null,from:null,more:false,msg:'',target:'level:mid',date:TODAY,dates:[TODAY],items:[{ex:'pullup',sets:4,reps:6},{ex:'dips',sets:4,reps:8}],note:''},
+  draftSnap:'',pendingDraft:null,lessonName:null,confirmDel:null};
 
 const M=id=>S.members.find(m=>m.id===id);
 const me=()=>M(S.me);
@@ -898,15 +958,22 @@ function ranking(c,mode){mode=mode||defMode(c);return c.participants.map(id=>({i
 const unitOf=c=>c.type==='consistency'||c.type==='commit'?'ngày':(EX[c.ex].u==='s'?'giây':'rep');
 
 /* ---------- icons ---------- */
-const I={group:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>',
- me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
- today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>',
- feed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
- challenge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>',
- schedule:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
- profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
- assign:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>'
+/* icons:start, generated from apps/web/src/shared/icons.tsx by npm run icons:sync -w @calis/web */
+const ICON={
+  calendar:'<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>',
+  park:'<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M8 19a4 4 0 0 1-2.24-7.32A3.5 3.5 0 0 1 9 6.03V6a3 3 0 1 1 6 0v.04a3.5 3.5 0 0 1 3.24 5.65A4 4 0 0 1 16 19Z"></path><path d="M12 19v3"></path></svg>',
+  group:'<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+  me:'<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>',
+  assign:'<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>',
+  home:'<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>',
+  flame:'<svg stroke="currentColor" fill="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>',
+  check:'<svg stroke="currentColor" fill="none" stroke-width="3" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 9 17l-5-5"></path></svg>',
+  rest:'<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><line x1="2" x2="22" y1="12" y2="12"></line><line x1="12" x2="12" y1="2" y2="22"></line><path d="m20 16-4-4 4-4"></path><path d="m4 8 4 4-4 4"></path><path d="m16 4-4 4-4-4"></path><path d="m8 20 4-4 4 4"></path></svg>',
+  trophy:'<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>',
+  levelUp:'<svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="m18 15-6-6-6 6"></path></svg>'
 };
+/* icons:end */
+const I={today:ICON.calendar,schedule:ICON.park,group:ICON.group,me:ICON.me,assign:ICON.assign};
 
 /* ---------- views ---------- */
 function hash01(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return((h>>>0)%1000)/1000}
@@ -971,9 +1038,9 @@ function habitCard(){
   const m=me(),d=day(m.id),a=assignmentFor(m.id);
   const pokers=S.members.filter(x=>(S.pokes[TODAY]||{})[x.id+'>'+m.id]);
   const before=d.status==='done'?m.streak-1:m.streak;
-  const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.6 2.2c.5 3 2.4 4.6 3.9 6.3 1.4 1.6 2.5 3.3 2.5 5.8A7 7 0 0 1 5 14.3c0-2.6 1.2-4.4 2.7-5.8.1 1.6.8 2.8 2 3.4-.3-3.6.9-6.9 2.9-9.7z"/></svg>';
-  const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const SNOW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/></svg>';
+  const FLAME=ICON.flame;
+  const CHECK=ICON.check;
+  const SNOW=ICON.rest;
   const MS=[7,14,30,50,100,200,365],nextM=MS.find(x=>x>m.streak)||m.streak+100,prevM=[0,...MS].filter(x=>x<=m.streak).pop();
   const ts=statusOf(m),lit=ts==='done',goal=m.goal||nextM,goalDone=m.streak>=goal;
   let week='';
@@ -1062,9 +1129,9 @@ function modeOf(id,ds){const d=(S.daily[ds]||{})[id];if(d&&d.mode)return d.mode;
 function weekCount(m){const mon=off(-((T0.getDay()+6)%7));let p=0,dn=0;
   for(let i=0;i<7;i++){const ds=iso(parse(mon).getTime()+i*DAY);if(!isPlanRest(m,ds))p++;if(weekState(m,ds)==='done')dn++}return[dn,p]}
 const MODE_LABEL={park:'Tập ở công viên',self:'Tự tập',rest:'Nghỉ'};
-const TREE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-6M8 16h8a4 4 0 0 0 1-7.9A5 5 0 0 0 7.1 7 4.5 4.5 0 0 0 8 16z"/></svg>';
-const HOUSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>';
-const FLAME_S='<svg viewBox="0 0 24 24" aria-hidden="true" width="13" height="13"><path fill="currentColor" d="M12.6 2.2c.5 3 2.4 4.6 3.9 6.3 1.4 1.6 2.5 3.3 2.5 5.8A7 7 0 0 1 5 14.3c0-2.6 1.2-4.4 2.7-5.8.1 1.6.8 2.8 2 3.4-.3-3.6.9-6.9 2.9-9.7z"/></svg>';
+const TREE=ICON.park;
+const HOUSE=ICON.home;
+const FLAME_S=ICON.flame;
 
 // Full-screen celebration after finishing a workout or a challenge check-in.
 function celebrate(title,sub,share){
@@ -1103,7 +1170,7 @@ function pastCard(s){
     return`<div class="log-m"><b>${esc(x.name)}</b><span class="small ${sk.length?'warn-t':'muted'}">${n-sk.length}/${n} bài${sk.length?' · bỏ qua '+sk.map(([i,r])=>esc(exI(l.items[i].ex).n)+' ('+esc(r)+')').join(', '):''}</span></div>`}).join('');
   return`<div class="card">
     <button class="sr-main" data-act="openpast" data-id="${s.id}" aria-expanded="${open}"><span class="sr-d"><b class="num">${d0.getDate()}</b><small>${WD[d0.getDay()]}</small></span>
-      <span class="grow"><b>${esc(s.title)}</b><span class="small muted">${s.cancelled?'Đã hủy':s.checkins.length+' người tham gia'}${mine?' · bạn đã tập':''}</span></span><span class="chev">${open?'−':'›'}</span></button>
+      <span class="grow"><b>${sessName(s.title)?esc(s.title):s.time}</b><span class="small muted">${s.cancelled?'Đã hủy':s.checkins.length+' người tham gia'}${mine?' · bạn đã tập':''}</span></span><span class="chev">${open?'−':'›'}</span></button>
     ${open?`${s.plan?`<p class="small">${esc(s.plan)}</p>`:''}
       ${mine?`<div><span class="lab">Bài của bạn</span>${logHTML(mine)}</div>`:''}
       <div><span class="lab">Kết quả từng người</span>${rows||'<p class="small muted">Không có ai check-in.</p>'}</div>
@@ -1120,7 +1187,7 @@ function vToday(){
   // ---- primary: the session on the selected day
   const DEF='Buổi tập chung';
   const stackOf=list=>`<span class="stack">${list.slice(0,4).map(x=>av(x,'sm')).join('')}${list.length>4?`<span class="av sm more">+${list.length-4}</span>`:''}</span>`;
-  const head=park?`<div class="hero-line"><span class="hp-ic sm">${TREE}</span><div class="grow"><b class="hp-t">${se.time} · Tập chung</b>${se.title!==DEF?`<span class="small muted">${esc(se.title)}</span>`:''}</div>${going.length?stackOf(going):''}</div>`
+  const head=park?`<div class="hero-line"><span class="hp-ic sm">${TREE}</span><div class="grow"><b class="hp-t">${se.time} · Tập chung</b>${se.title!==DEF?`<span class="small muted">${esc(se.title)}</span>`:''}${se.place&&se.place!=='Công viên Lê Văn Tám'?`<span class="small muted">${esc(se.place)}</span>`:''}</div>${going.length?stackOf(going):''}</div>`
    :se?`<div class="hero-line cx"><span class="hp-ic sm">${TREE}</span><div class="grow"><b class="hp-t">${se.time} · Buổi công viên đã hủy</b><span class="small">${esc(se.cancelled.reason)}</span></div></div>`
    :`<div class="hero-line none"><span class="hp-ic sm">${HOUSE}</span><div class="grow"><b class="hp-t">Không có buổi ở công viên</b></div></div>`;
   let confirm;
@@ -1134,12 +1201,14 @@ function vToday(){
   const active=myMode==='park'||myMode==='self'||done;
   const open=ui.showContent===ds;
   const a=assignmentFor(m.id,ds);
-  const content=isT&&active?todayWork():'';
-  const hasDetails=park||!(isT&&active);
+  const remindAssign=isT&&!isLeader()&&!a&&(active||(!myMode&&!isPlanRest(m,ds)));
+  const content=remindAssign
+    ?`<section class="card assignment-alert" aria-label="Bài hôm nay"><h3>Bài hôm nay</h3><p class="muted">Anh Phi Le chưa giao bài cho hôm nay. Bạn có thể nhắn anh Phi Le để được giao bài.</p></section>`
+    :isT&&active?todayWork():'';
+  const hasDetails=past||!!(park&&se.plan)||!(isT&&active);
   const details=open?`<div class="hero-more">
-      ${park?`<div><span class="lab">${past?'Đã tham gia':'Ai sẽ tập'} · ${going.length}</span><p class="small">${going.length?going.map(x=>x.id===m.id?'Bạn':esc(x.name)).join(', '):'Chưa có ai'}</p></div>
-      ${se.place&&se.place!=='Công viên Lê Văn Tám'?`<div><span class="lab">Địa điểm</span><p class="small">${esc(se.place)}</p></div>`:''}
-      ${se.plan?`<div><span class="lab">Kế hoạch buổi chung</span><p class="small">${esc(se.plan)}</p></div>`:''}`:''}
+      ${park&&past?`<div><span class="lab">Đã check-in · ${going.length}</span><p class="small">${going.length?going.map(x=>x.id===m.id?'Bạn':esc(x.name)).join(', '):'Không có ai'}</p></div>`:''}
+      ${park&&se.plan?`<div><span class="lab">Kế hoạch buổi chung</span><p class="small">${esc(se.plan)}</p></div>`:''}
       ${past?(()=>{const l=logOf(m.id,ds);return`<div><span class="lab">Bạn đã tập</span>${l?logHTML(l):'<p class="small muted">Không có ghi nhận buổi tập.</p>'}</div>`})()
         :!(isT&&active)?`<div><span class="lab">Bài tập${a?' · '+a.items.length+' bài':''}</span>${a?lessonSections(a.items):'<p class="small muted">Chưa có bài cho ngày này.</p>'}</div>`:''}
     </div>`:'';
@@ -1153,10 +1222,10 @@ function vToday(){
     return`<button class="crew-i poke" data-act="poke" data-id="${x.id}" ${poked?'disabled':''} title="${poked?'Đã nhắc':'Nhắc'} ${esc(x.name)}"><span class="ring todo">${av(x)}</span><span class="crew-n">${esc(x.name)}</span><span class="poke-b">${poked?'Đã nhắc':'Nhắc'}</span></button>`}).join('');
   const grp=(k,lab,html)=>G[k].length?`<div class="who-g"><span class="lab">${lab} · ${G[k].length}</span><div class="crew">${html}</div></div>`:'';
   return`
-  <div class="row"><div class="grow"><p class="small muted">${WDL[T0.getDay()]}, ${fmtS(TODAY)}</p><h2>Chào ${esc(m.name)}</h2></div>
+  <section class="training-summary" aria-label="Tổng quan tập luyện"><div class="grow"><p class="training-date">${WDL[T0.getDay()]}, ${fmtS(TODAY)}</p><h2>Chào ${esc(m.name)}</h2></div>
     ${(()=>{const R=19,C=2*Math.PI*R,pr=Math.min(1,wd/Math.max(1,wp));
       return`<a class="ring-link" href="#me" title="Xem tiến độ trong tab Tôi"><svg class="wring ${wd>=wp?'full':''}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="${R}" class="wr-track"/><circle cx="24" cy="24" r="${R}" class="wr-val" stroke-dasharray="${(C*pr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 24 24)"/></svg>
-        <span class="wr-txt"><b>${wd}/${wp}</b><small>buổi tuần này</small>${isDaily(m)?`<small class="wr-streak">${FLAME_S} ${m.streak} ngày</small>`:''}</span></a>`})()}</div>
+        <span class="wr-txt"><b>${wd}/${wp}</b><small>buổi tuần này</small>${isDaily(m)?`<small class="wr-streak">${FLAME_S} ${m.streak} ngày</small>`:''}</span></a>`})()}</section>
   ${isT&&pokers.length&&!statusOf(m)&&!myMode?`<div class="banner">${av(pokers[0],'sm')}<span><b>${esc(pokers.map(x=>x.name).join(', '))}</b> nhắc bạn xác nhận buổi tập hôm nay</span></div>`:''}
   ${calWeek(m,ds)}
   <div class="card hero ${park?'is-park':''}">
@@ -1171,8 +1240,12 @@ function vToday(){
       <span class="small muted">${[G.park.length?G.park.length+' công viên':'',G.self.length?G.self.length+' tự tập':'',G.none.length?G.none.length+' chưa xác nhận':''].filter(Boolean).join(' · ')||'Chưa ai xác nhận'}</span></div><span class="chev">${ui.crewOpen?'−':'›'}</span></button>
     ${ui.crewOpen?`${grp('park','Ở công viên',ppl(G.park))}${grp('self','Tự tập',ppl(G.self))}${grp('none',isT?'Chưa xác nhận · bấm để nhắc':'Chưa xác nhận',pokeList)}${grp('rest','Nghỉ',ppl(G.rest))}`:''}
   </div>
-  ${isLeader()&&!past?(()=>{const n=S.assignments.filter(x=>x.date===ds).length,day=isT?'hôm nay':fmtD(ds);
-    return`<button class="card link-card lead-card ${n?'':'missing'}" data-act="leadgive" data-v="${ds}"><div class="grow"><span class="lab">Trưởng nhóm · Giao bài</span><b>${n?'Đã giao '+n+' bài · '+day:'Chưa giao bài · '+day}</b></div><span class="chev">›</span></button>`})():''}`;
+  ${isLeader()&&!past&&ds<=off(13)?(()=>{const dayTxt=isT?'hôm nay':fmtD(ds),inPlan=ds<=off(6);
+    const lv=Object.entries(LEVELS).map(([k,l])=>{const ids=S.members.filter(x=>x.level===k).map(x=>x.id);
+      return{l,rest:!ids.length||ids.every(id=>restingOn(id,ds)),done:S.assignments.some(a=>a.date===ds&&a.target.type==='level'&&a.target.id===k)}});
+    const open=lv.filter(x=>!x.rest&&!x.done).map(x=>x.l);
+    const status=!inPlan?'':open.length?'Chưa giao: '+open.join(', '):lv.some(x=>x.done)?'Đã giao đủ':'Cả nhóm nghỉ';
+    return`<button class="card link-card lead-card ${open.length?'missing':''}" data-act="leadgive" data-v="${ds}"><div class="grow"><span class="lab">Trưởng nhóm</span><b>Giao bài · ${dayTxt}</b>${status?`<span class="small muted">${status}</span>`:''}</div><span class="chev">›</span></button>`})():''}`;
 }
 
 function coverCard(){
@@ -1196,7 +1269,7 @@ function vFeed(){
     <div class="row"><button class="btn pri">Đăng</button><button type="button" class="btn" data-act="cancelph">Hủy</button></div></form>`
     :`<label class="btn block" for="up-post">+ Đăng ảnh</label><input type="file" accept="image/*" id="up-post" hidden>`}
   ${S.feed.map(p=>{const w=M(p.who),ph=p.img&&al.find(x=>x.id===p.img),open=ui.openCm[p.id];return`<article class="card post">
-    <div class="row">${av(w)}<div class="grow"><p class="txt"><b>${esc(w.name)}</b> ${p.text}</p><p class="small muted">${KIND[p.kind]} · ${ago(p.ts)}</p></div></div>
+    <div class="row">${av(w)}<div class="grow"><p class="txt"><b>${esc(w.name)}</b> ${p.text}</p><p class="small muted">${ago(p.ts)}</p></div></div>
     ${ph?`<button class="post-img" data-act="view" data-id="${ph.id}" aria-label="Xem ảnh lớn"><img src="${ph.url}" alt="${esc(ph.cap||'Ảnh của '+w.name)}"></button>${ph.cap?`<p>${esc(ph.cap)}</p>`:''}`:''}
     <div class="reacts">${REACTS.map(r=>{const l=p.re[r]||[];const on=l.includes(m.id);return`<button class="react" data-act="react" data-id="${p.id}" data-r="${r}" aria-pressed="${on}" aria-label="${r} ${l.length}">${r} ${l.length||''}</button>`}).join('')}<button class="react" data-act="cm" data-id="${p.id}" aria-expanded="${!!open}">Bình luận${p.cm.length?' '+p.cm.length:''}</button></div>
     ${open?`${p.cm.map(c=>`<div class="cm"><b>${esc(M(c.who).name)}</b> ${esc(c.t)}</div>`).join('')}
@@ -1277,8 +1350,8 @@ function vCommit(c){
   const ph=(id,k)=>{const u=cp[id]&&cp[id][k];return u?`<img src="${u}" alt="Ảnh ${k==='before'?'trước':'sau'} của ${esc(M(id).name)}">`:(c.progress[id]||{})[k]==='sample'?'<span class="ph-sample">Ảnh mẫu</span>':''};
   const afterFrom=iso(parse(c.end).getTime()-2*DAY),afterOpen=TODAY>=afterFrom;
   const head=`<button class="btn ghost" data-act="backc" style="align-self:flex-start">← Tất cả challenge</button>
-  <div class="sec"><span class="pill ${st==='live'?'good':''}" style="align-self:flex-start">${CTYPE[c.type]} · cần ≥ ${pct}% số ngày</span><h2>${esc(c.name)}</h2>
-  <p class="muted small">${fmtD(c.start)} → ${fmtD(c.end)} · ${info.total} ngày · tạo bởi ${esc(M(c.by).name)}</p></div>`;
+  <div class="sec"><span class="pill ${st==='live'?'good':''}" style="align-self:flex-start">${CTYPE[c.type]}</span><h2>${esc(c.name)}</h2>
+  <p class="muted small">${fmtD(c.start)} – ${fmtD(c.end)}</p></div>`;
   const rules=`<div class="card">
     ${c.desc?`<p>${esc(c.desc)}</p>`:''}
     <div class="rules">
@@ -1302,7 +1375,7 @@ function vCommit(c){
         <div class="ba-i"><span class="lab">Ảnh sau</span><div class="ba-ph">${ph(m.id,'after')||(afterOpen?`<label class="btn sm" for="up-ca-${c.id}">Nộp ảnh sau</label><input type="file" accept="image/*" id="up-ca-${c.id}" hidden>`:`<span class="ph-sample">Mở từ ${fmtD(afterFrom)}</span>`)}</div></div>
       </div>
       <p class="small muted">Ảnh chỉ bạn và anh Phi Le xem được.</p></div>`;
-  const prog=`<div class="card"><div class="sec-h"><h3>Bài tập của challenge</h3><span class="small muted">Anh Phi Le soạn</span></div>
+  const prog=`<div class="card"><div class="sec-h"><h3>Bài tập của challenge</h3>${L&&L.name!==c.name?`<span class="small muted">${esc(L.name)}</span>`:''}</div>
     ${L?lessonSections(L.items)+(L.note?`<div class="note">${esc(L.note)}</div>`:''):'<p class="muted small">Chưa chọn bài tập.</p>'}
     ${isLeader()?'<a class="btn ghost sm" href="#lessons" style="align-self:flex-start">Sửa bài trong Thư viện</a>':''}</div>`;
   const rows=c.participants.map(id=>[id,commitInfo(c,id)]).sort((x,y)=>y[1].rate-x[1].rate||y[1].done-x[1].done).map(([id,ci])=>{const x=M(id),pp=c.progress[id]||{};
@@ -1328,7 +1401,7 @@ function vChallenge(c){
       ${c.type==='progress'&&mp?`<p class="small muted">Mốc đầu kỳ của bạn: ${mp.b?mp.b+' '+u:'chưa có, lần ghi đầu tiên sẽ là mốc'} · Hiện tại: ${mp.v} ${u}</p>`:''}`;
   return`<button class="btn ghost" data-act="backc" style="align-self:flex-start">← Tất cả challenge</button>
   <div class="sec"><span class="pill ${st==='live'?'good':''}" style="align-self:flex-start">${CTYPE[c.type]}${c.ex?' · '+EX[c.ex].n:''}</span><h2>${esc(c.name)}</h2>
-  <p class="muted small">${fmtD(c.start)} → ${fmtD(c.end)} · tạo bởi ${esc(M(c.by).name)}</p></div>
+  <p class="muted small">${fmtD(c.start)} – ${fmtD(c.end)}</p></div>
   <div class="card">
     ${c.desc?`<p>${esc(c.desc)}</p>`:''}
     ${c.reward?`<div class="note"><b>Phần thưởng:</b> ${esc(c.reward)}</div>`:''}
@@ -1337,7 +1410,7 @@ function vChallenge(c){
     ${st!=='done'?`<button class="btn ${joined?'':'pri'}" data-act="joinc" data-id="${c.id}">${joined?'Rời challenge':'Tham gia challenge'}</button>`:''}
   </div>
   <div class="card lb">
-    <div class="sec-h"><h3>Bảng xếp hạng</h3></div>
+    <div class="sec-h"><h3>Bảng xếp hạng · ${c.participants.length}</h3></div>
     <div class="seg" role="group" aria-label="Cách xếp hạng"><button data-act="lb" data-v="abs" aria-pressed="${mode==='abs'}">${c.type==='consistency'?'Số ngày':'Số tuyệt đối'}</button><button data-act="lb" data-v="pct" aria-pressed="${mode==='pct'}">${c.type==='progress'?'% tiến bộ':c.type==='total'?'% mục tiêu cá nhân':'% số ngày'}</button></div>
     <div class="list">${rk.map((r,i)=>{const x=M(r.id);const pr=c.prevRank[r.id];const mv=pr&&mode===defMode(c)?pr-(i+1):0;
       return`<div class="item ${r.id===m.id?'me':''}"><span class="rank r${i+1}">${i+1}</span>${av(x,'sm')}<div class="grow"><div class="row" style="gap:6px"><b>${esc(x.name)}</b>${mv>0?`<span class="mv up">▲${mv}</span>`:mv<0?`<span class="mv dn">▼${-mv}</span>`:''}</div><div class="bar" style="height:5px;margin-top:4px"><i style="width:${Math.max(0,r[mode])/maxV*100}%"></i></div></div><span class="num" style="font-size:var(--fs-h2);white-space:nowrap">${fmtV(r)}</span></div>`}).join('')||'<p class="muted">Chưa có ai tham gia.</p>'}</div>
@@ -1354,23 +1427,25 @@ function formSession(){
     <button class="btn pri">Thêm buổi và báo cả nhóm</button></form>`;
 }
 
-function sessRow(x){const m=me(),mine=x.rsvp[m.id]||'',yes=Object.values(x.rsvp).filter(v=>v==='yes').length,d0=parse(x.date);
+/** A session's own name, or null for the default one (the screen already says it is a park session), as in the app. */
+const sessName=t=>t==='Buổi tập chung'?null:t;
+function sessRow(x){const m=me(),mine=x.rsvp[m.id]||'',yes=Object.values(x.rsvp).filter(v=>v==='yes').length,d0=parse(x.date),nm=sessName(x.title);
   return`<div class="card sess-row ${x.cancelled?'is-cx':''}">
     <button class="sr-main" data-act="sessopen" data-id="${x.id}" aria-label="Xem chi tiết ${esc(x.title)}"><span class="sr-d"><b class="num">${d0.getDate()}</b><small>${WD[d0.getDay()]}</small></span>
-      <span class="grow"><b>${esc(x.title)}</b><span class="small muted">${x.time} · ${x.cancelled?'Đã hủy: '+esc(x.cancelled.reason):yes?yes+' người sẽ đến':'Chưa ai đăng ký'}${x.repeat==='Buổi thêm'?' · buổi thêm':''}</span></span></button>
+      <span class="grow"><b>${nm?esc(nm):x.time}</b><span class="small muted">${[nm?x.time:'',x.cancelled?esc(x.cancelled.reason):yes?yes+' người sẽ đến':'Chưa ai đăng ký',x.repeat==='Buổi thêm'?'buổi thêm':''].filter(Boolean).join(' · ')}</span></span></button>
     ${x.cancelled?'<span class="pill warn">Đã hủy</span>':`<button class="btn sm ${mine==='yes'?'pri':''}" data-act="rsvp" data-id="${x.id}" data-v="${mine==='yes'?'no':'yes'}" aria-pressed="${mine==='yes'}">${mine==='yes'?'Đã tham gia':'Tham gia'}</button>`}
   </div>`}
 const CANCEL_REASONS=['Trời mưa','Công viên đóng cửa do có sự kiện','Trưởng nhóm bận đột xuất','Ngày lễ'];
 function sessCard(s,big){
   if(s.cancelled)return`<div class="card cancelled"><div class="when"><span class="num">${s.time}</span><span class="muted">${s.date===TODAY?'Hôm nay':fmtD(s.date)}</span><span class="pill warn">Đã hủy</span></div>
-    <h3 style="text-transform:none;font-size:var(--fs-h2)">${esc(s.title)}</h3><p class="small"><b>Lý do:</b> ${esc(s.cancelled.reason)}</p>
+    ${sessName(s.title)?`<h3 style="text-transform:none;font-size:var(--fs-h2)">${esc(s.title)}</h3>`:''}<p class="small"><b>Lý do:</b> ${esc(s.cancelled.reason)}</p>
     ${isLeader()?`<button class="btn sm" data-act="restores" data-id="${s.id}" style="align-self:flex-start">Khôi phục buổi</button>`:''}</div>`;
   const m=me(),mine=s.rsvp[m.id]||'';
   const yes=S.members.filter(x=>s.rsvp[x.id]==='yes'),no=S.members.filter(x=>s.rsvp[x.id]==='no');
   const isToday=s.date===TODAY,inn=s.checkins.includes(m.id);
   return`<div class="card">
     <div class="when"><span class="num">${s.time}</span><span class="muted">${isToday?'Hôm nay':fmtD(s.date)}</span>${s.repeat?`<span class="pill">${esc(s.repeat)}</span>`:''}</div>
-    <h3 style="text-transform:none;font-size:var(--fs-h2)">${esc(s.title)}</h3>
+    ${sessName(s.title)?`<h3 style="text-transform:none;font-size:var(--fs-h2)">${esc(s.title)}</h3>`:''}
     ${s.place&&s.place!=='Công viên Lê Văn Tám'?`<div class="place"><span>${esc(s.place)}</span></div>`:''}
     ${big&&s.plan?`<p class="small">${esc(s.plan)}</p>`:''}
     <div class="row"><div class="stack">${yes.map(x=>av(x,'sm')).join('')}</div><span class="small muted">${yes.length} sẽ đến${no.length?' · '+no.length+' không đến':''}${s.checkins.length?' · '+s.checkins.length+' đã check-in':''}</span></div>
@@ -1424,10 +1499,10 @@ function prList(m){const out=[];
   return out.sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4)}
 function deltaTag(d,dir,n,unit){if(!+d.toFixed(n))return'<span class="delta flat">không đổi</span>';
   const good=dir===0?null:(d>0)===(dir>0);return`<span class="delta ${good===null?'flat':good?'good':'bad'}">${d>0?'▲ +':'▼ −'}${dec(Math.abs(d),n)}${unit?' '+unit:''}</span>`}
-function hl(lab,v,unit,d,dir,series,n,foot){
-  return`<div class="hl"><span class="lab">${lab}</span><div class="hl-v"><span class="num big">${dec(v,n)}</span><span class="unit">${unit}</span></div><div class="hl-foot">${foot||deltaTag(d,dir,n,unit)}${series?spark(series,24):''}</div></div>`}
-const TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" width="18" height="18"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>';
-const LOCKUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><path d="M5 15l7-7 7 7"/></svg>';
+function hl(lab,v,unit,d,dir,series,n,foot,best){
+  return`<div class="hl"><span class="lab">${lab}</span><div class="hl-v"><span class="num big">${dec(v,n)}</span><span class="unit">${unit}</span>${best>v?`<small class="muted">PR ${best}</small>`:''}</div><div class="hl-foot">${foot||deltaTag(d,dir,n,unit)}${series?spark(series,24):''}</div></div>`}
+const TROPHY=ICON.trophy;
+const LOCKUP=ICON.levelUp;
 
 function selfPlanCard(m){
   const own=S.plans.member[m.id],eff=planOf(m),saved=(own&&own.next?own.next.days:eff.days).slice().sort();
@@ -1461,7 +1536,6 @@ function bento(m,ro){
   const t=k=>last(m.tests[k]).v;
   const cats=[['Kéo',(t('pullup')/20+t('hang')/120)/2],['Đẩy',(t('pushup')/50+t('dips')/30)/2],['Core',t('plank')/180]].map(([n,v])=>[n,Math.min(1,v)]);
   const top=cats.slice().sort((x,y)=>y[1]-x[1]);
-  const sk=Object.entries(SKILLS).map(([k,d])=>({d,s:m.skills[k].s})).sort((x,y)=>y.s-x.s)[0];
   const ch=S.challenges.filter(c=>c.participants.includes(m.id)&&cStatus(c)!=='done'),c0=ch[0];
   const mon=off(-((T0.getDay()+6)%7));
   const strip=Array.from({length:7},(_,i)=>{const ds=iso(parse(mon).getTime()+i*DAY);return`<i class="bs ${weekState(m,ds)}${ds===TODAY?' today':''}"></i>`}).join('');
@@ -1475,9 +1549,8 @@ function bento(m,ro){
     <div class="tile"><span class="lab">Thế mạnh</span><span class="t-mid">${top[0][1]-top[2][1]<.05?'Cân bằng':top[0][0]}</span>
       <span class="minibars">${cats.map(([n,v])=>`<span><i style="height:${Math.max(8,Math.round(v*100))}%"></i><small>${n}</small></span>`).join('')}</span></div>
     <div class="tile"><span class="lab">Strength Score</span><span class="t-mid">${dec(sNow,2)}</span>${deltaTag(sNow-s4,1,2,'')}${spark(sv,26)}</div>
-    <div class="tile"><span class="lab">Kỹ năng cao nhất</span><span class="t-mid">${sk.d.n}</span><span class="small muted">${esc(sk.d.st[sk.s])}</span><span class="steps">${sk.d.st.map((_,i)=>`<i class="${i<=sk.s?'on':''}"></i>`).join('')}</span></div>
-    ${c0?`<button class="tile" data-act="gochal" data-id="${c0.id}"><span class="lab">Challenge${ch.length>1?' · '+ch.length:''}</span><span class="t-mid">${chMain}</span><span class="small muted t-clip">${esc(c0.name)}</span></button>`
-        :`<a class="tile" href="#challenge"><span class="lab">Challenge</span><span class="t-mid">Chưa tham gia</span><span class="small muted">Xem các challenge ›</span></a>`}
+    ${c0?`<button class="tile t-wide" data-act="gochal" data-id="${c0.id}"><span class="lab">Challenge${ch.length>1?' · '+ch.length:''}</span><span class="t-mid">${chMain}</span><span class="small muted t-clip">${esc(c0.name)}</span></button>`
+        :`<a class="tile t-wide" href="#challenge"><span class="lab">Challenge</span><span class="t-mid">Chưa tham gia</span><span class="small muted">Xem các challenge ›</span></a>`}
   </div>${!ro&&ui.habitOpen?habitCard():''}`;
 }
 function vProfile(){
@@ -1499,14 +1572,14 @@ function vProfile(){
   const badges=[['7 ngày','Chuỗi 7 ngày',m.streak>=7],['30 ngày','Chuỗi 30 ngày',m.streak>=30],['100 ngày','Chuỗi 100 ngày',m.streak>=100],['Công viên','Đi tập chung 5 buổi',m.attended>=5],['Top 3','Top 3 một challenge',S.challenges.some(c=>ranking(c).slice(0,3).some(r=>r.id===m.id))],['Kỷ lục','Phá PR trong tháng',Object.values(m.tests).some(s=>last(s).v>Math.max(...s.slice(0,-1).map(x=>x.v)))]];
   const opts=Object.entries(TESTS).map(([k,l])=>`<option value="t:${k}">${l}</option>`).join('')+Object.entries(BODY).map(([k,[l,u]])=>`<option value="b:${k}">${l} (${u})</option>`).join('');
   return`<div class="row"><label for="up-avatar" class="avedit">${av(m,'lg')}<span>Đổi ảnh</span></label><input type="file" accept="image/*" id="up-avatar" hidden>
-    <div class="grow"><h2>${esc(m.name)}</h2><p class="lvl">${m.role==='leader'?'Trưởng nhóm · ':''}Nhóm ${LEVELS[m.level]}</p></div>${isDaily(m)?`<span class="pill flame">Chuỗi ${m.streak} ngày</span>`:`<span class="pill">${planLabel(planOf(m))}</span>`}</div>
+    <div class="grow"><h2>${esc(m.name)}</h2><p class="lvl">${m.role==='leader'?'Trưởng nhóm · ':''}Nhóm ${LEVELS[m.level]}</p></div></div>
   ${bento(m)}
 
   <div class="hlgrid">
     ${hl('Body Weight (7-day avg)',last(wv),'kg',last(wv)-back(wv,4),0,wv.slice(-5),1)}
     ${hl('Waist',last(wav),'cm',last(wav)-back(wav,2),-1,wav,1)}
-    ${hl('Max Pull-ups',last(t('pullup')),'rep',last(t('pullup'))-back(t('pullup'),2),1,t('pullup'),0)}
-    ${hl('Max Push-ups',last(t('pushup')),'rep',last(t('pushup'))-back(t('pushup'),2),1,t('pushup'),0)}
+    ${hl('Max Pull-ups',last(t('pullup')),'rep',last(t('pullup'))-back(t('pullup'),2),1,t('pullup'),0,'',Math.max(...t('pullup')))}
+    ${hl('Max Push-ups',last(t('pushup')),'rep',last(t('pushup'))-back(t('pushup'),2),1,t('pushup'),0,'',Math.max(...t('pushup')))}
   </div>
   ${ui.metricForm?`<form class="card" data-form="metric"><h3>Ghi chỉ số mới</h3>
     <div class="grid2"><label class="field"><span>Chỉ số</span><select id="mf-key">${opts}</select></label><label class="field"><span>Giá trị hôm nay</span><input type="number" step="0.1" min="0" id="mf-val" placeholder="VD: 16"></label></div>
@@ -1517,7 +1590,7 @@ function vProfile(){
   <div class="card"><h3>Kỹ năng</h3><div>${skills}</div></div>
   <div class="card"><h3>Kỷ lục gần đây</h3><div class="list">${prs||'<p class="muted">Chưa có kỷ lục nào.</p>'}</div></div>
   <div class="card menu">
-    ${[['days','Ngày tập',planLabel(planOf(m))],['stats','Tất cả chỉ số',''],['badges','Huy hiệu',badges.filter(b=>b[2]).length+'/'+badges.length],['privacy','Quyền riêng tư và cài đặt','']].map(([k,l,v])=>`<button class="menu-row" data-act="meopen" data-id="${k}" aria-expanded="${ui.meOpen===k}"><span class="grow">${l}</span>${v?`<span class="val">${v}</span>`:''}<span class="chev">${ui.meOpen===k?'−':'›'}</span></button>`+(ui.meOpen!==k?'':`<div class="menu-body">${k==='days'?selfPlanCard(m):k==='stats'?`<div class="list">${allRows}</div>`:k==='badges'?`<div class="badges">${badges.map(([tt,d,on])=>`<div class="badge ${on?'on':''}"><b>${tt}</b>${d}</div>`).join('')}</div>`:`
+    ${[['days','Ngày tập',planLabel(planOf(m))],['stats','Chỉ số khác',''],['badges','Huy hiệu',badges.filter(b=>b[2]).length+'/'+badges.length],['privacy','Quyền riêng tư và cài đặt','']].map(([k,l,v])=>`<button class="menu-row" data-act="meopen" data-id="${k}" aria-expanded="${ui.meOpen===k}"><span class="grow">${l}</span>${v?`<span class="val">${v}</span>`:''}<span class="chev">${ui.meOpen===k?'−':'›'}</span></button>`+(ui.meOpen!==k?'':`<div class="menu-body">${k==='days'?selfPlanCard(m):k==='stats'?`<div class="list">${allRows}</div>`:k==='badges'?`<div class="badges">${badges.map(([tt,d,on])=>`<div class="badge ${on?'on':''}"><b>${tt}</b>${d}</div>`).join('')}</div>`:`
     <label class="field"><span>Nhóm thấy chỉ số cơ thể của bạn</span><select id="pf-privacy"><option value="private" ${m.privacy==='private'?'selected':''}>Ẩn hoàn toàn</option><option value="pct" ${m.privacy==='pct'?'selected':''}>Chỉ % thay đổi</option><option value="public" ${m.privacy==='public'?'selected':''}>Số liệu đầy đủ</option></select></label>
     <p class="small muted">${m.privacy==='private'?'Bạn bè không thấy chỉ số cơ thể của bạn.':m.privacy==='pct'?`Bạn bè thấy: cân nặng ${sumPct('weight')}%, vòng eo ${sumPct('waist')}% so với đầu kỳ.`:`Bạn bè thấy: ${dec(last(wv),1)} kg, eo ${dec(last(wav),1)} cm.`} Chỉ số tập luyện và kỹ năng luôn hiện cho cả nhóm.</p>
     ${ui.confirmReset?`<div class="row"><span class="grow small">Xóa mọi thay đổi và nạp lại dữ liệu mẫu?</span><button class="btn sm danger" data-act="reset">Khôi phục</button><button class="btn sm" data-act="resetno">Thôi</button></div>`:`<button class="btn sm" data-act="resetask" style="align-self:flex-start">Khôi phục dữ liệu mẫu</button>`}
@@ -1587,7 +1660,7 @@ function vMember(m){
     :m.privacy==='pct'?`<div class="mgrid"><div class="metric"><span class="lab">Body Weight</span><span class="num">${pctOf('weight')}%</span><span class="small muted">so với đầu kỳ</span></div><div class="metric"><span class="lab">Waist</span><span class="num">${pctOf('waist')}%</span><span class="small muted">so với đầu kỳ</span></div></div><p class="small muted">${esc(m.name)} chỉ chia sẻ % thay đổi.</p>`
     :`<div class="mgrid"><div class="metric"><span class="lab">Body Weight</span><span class="num">${dec(last(m.body.weight).v,1)} kg</span>${deltaTag(last(m.body.weight).v-m.body.weight[0].v,0,1,'kg')}</div><div class="metric"><span class="lab">Waist</span><span class="num">${dec(last(m.body.waist).v,1)} cm</span>${deltaTag(last(m.body.waist).v-m.body.waist[0].v,-1,1,'cm')}</div></div><p class="small muted">${esc(m.name)} chia sẻ số liệu đầy đủ.</p>`;
   return`<button class="btn ghost" data-act="backmem" style="align-self:flex-start">← Thành viên</button>
-  <div class="row">${av(m,'lg')}<div class="grow"><h2>${esc(m.name)}</h2><p class="lvl">Nhóm ${LEVELS[m.level]} · ${planLabel(planOf(m))} (${own?(own.self?'tự chọn':'lịch riêng'):'theo nhóm'})</p></div></div>
+  <div class="row">${av(m,'lg')}<div class="grow"><h2>${esc(m.name)}</h2><p class="lvl">${planLabel(planOf(m))}${own?' ('+(own.self?'tự chọn':'lịch riêng')+')':''}</p></div></div>
   <div class="card"><div class="row" style="flex-wrap:wrap;align-items:flex-end">
     <label class="field grow" style="min-width:140px"><span>Level</span><select id="lv-${m.id}">${Object.entries(LEVELS).map(([k,l])=>`<option value="${k}" ${m.level===k?'selected':''}>${l}</option>`).join('')}</select></label>
     <button class="btn pri" data-act="memassign" data-id="${m.id}">Giao bài riêng</button></div></div>
@@ -1609,39 +1682,29 @@ function unassignedDays(){let n=0;
   return n}
 function vAssign(){
   if(ui.viewMember&&M(ui.viewMember))return vMember(M(ui.viewMember));
-  const dr=ui.draft;
+  const dr=ui.draft,N7=next14().slice(0,7),isT=dr.date===TODAY;
   const rest=S.members.filter(m=>restingOn(m.id,dr.date)),train=S.members.filter(m=>!restingOn(m.id,dr.date));
-  const lvTrain=k=>S.members.filter(m=>m.level===k&&!restingOn(m.id,dr.date)).length,lvAll=k=>S.members.filter(m=>m.level===k).length;
-  const tOpts=`<optgroup label="Theo nhóm level">${Object.entries(LEVELS).map(([k,l])=>`<option value="level:${k}" ${dr.target==='level:'+k?'selected':''}>Nhóm ${l}</option>`).join('')}</optgroup><optgroup label="Từng thành viên">${S.members.map(m=>`<option value="member:${m.id}" ${dr.target==='member:'+m.id?'selected':''}>${esc(m.name)} · ${LEVELS[m.level]}${restingOn(m.id,dr.date)?' · nghỉ':''}</option>`).join('')}</optgroup>`;
-  const[tt,tid]=dr.target.split(':');
-  const tIds=tt==='level'?S.members.filter(m=>m.level===tid).map(m=>m.id):[tid];
-  const tTrain=tIds.filter(id=>!restingOn(id,dr.date));
-  const N14=Array.from({length:14},(_,i)=>off(i)),N7=N14.slice(0,7);
-  const allRest=ds=>tIds.every(id=>restingOn(id,ds));
-  const hasA=ds=>S.assignments.some(a=>a.date===ds&&a.target.type===tt&&a.target.id===tid);
-  const validDates=dr.dates.filter(ds=>!allRest(ds));
-  const tWarn=`<div class="field"><span>Áp dụng cho các ngày</span>
-    <div class="chips"><button type="button" class="chip" data-act="dq" data-v="7">Mọi ngày tập 7 ngày tới</button><button type="button" class="chip" data-act="dq" data-v="14">14 ngày tới</button><button type="button" class="chip" data-act="dq" data-v="0">Bỏ chọn</button></div>
-    <div class="dategrid">${N14.map(ds=>{const r=allRest(ds),sel=dr.dates.includes(ds)&&!r,h=hasA(ds),d0=parse(ds);
-      return`<button type="button" class="dc ${r?'rest':''}" data-act="dsel" data-v="${ds}" aria-pressed="${sel}" ${r?'disabled':''} title="${fmtD(ds)}${r?': nghỉ':h?': đã có bài':''}"><small>${ds===TODAY?'Nay':WD[d0.getDay()]}</small><b>${d0.getDate()}</b><i>${r?'nghỉ':h?'có bài':''}</i></button>`}).join('')}</div>
-    <p class="small muted">${validDates.length?validDates.length+' ngày được chọn.':'Chưa chọn ngày nào.'}${validDates.some(hasA)?' Ngày đã có bài sẽ được thay bằng bài mới.':''} Ai nghỉ theo lịch vào ngày nào sẽ không nhận bài ngày đó.</p></div>`;
-  let missing=0;
-  const planGrid=`<div class="card"><div class="sec-h"><h3>Kế hoạch 7 ngày tới</h3><span class="small muted" id="pg-miss"></span></div>
-    <div class="pgrid"><span></span>${N7.map(ds=>`<button type="button" class="pg-h ${ds===dr.date?'sel':''}" data-act="pgday" data-v="${ds}" aria-pressed="${ds===dr.date}">${ds===TODAY?'Nay':WD[parse(ds).getDay()]}<br>${parse(ds).getDate()}</button>`).join('')}
+  const missing=unassignedDays();
+  const planGrid=`<div class="card"><div class="sec-h plan-head"><h3>Kế hoạch 7 ngày tới</h3><span class="small muted">${missing?'Còn '+missing+' ngày chưa giao':'Đã giao đủ'}</span></div>
+    <div class="pgrid" role="group" aria-label="Kế hoạch"><span></span>${N7.map(ds=>`<button type="button" class="pg-h ${ds===dr.date?'sel':''}" data-act="pgday" data-v="${ds}" aria-pressed="${ds===dr.date}" aria-label="${fmtD(ds)}">${ds===TODAY?'Nay':WD[parse(ds).getDay()]}<br>${parse(ds).getDate()}</button>`).join('')}
     ${Object.entries(LEVELS).map(([k,l])=>`<span class="pg-l">${l}</span>${N7.map(ds=>{const ids=S.members.filter(m=>m.level===k).map(m=>m.id);
-      const r=!ids.length||ids.every(id=>restingOn(id,ds)),h=S.assignments.some(a=>a.date===ds&&a.target.type==='level'&&a.target.id===k),st=r?'rest':h?'ok':'miss';if(st==='miss')missing++;
-      return`<button type="button" class="pg ${st}" data-act="plancell" data-k="${k}" data-v="${ds}" title="Nhóm ${l}, ${fmtD(ds)}: ${r?'nghỉ':h?'đã giao bài':'chưa giao bài'}" ${r?'disabled':''}>${r?'–':h?'✓':'+'}</button>`}).join('')}`).join('')}</div>
-    <p class="small muted">✓ đã giao · + chưa giao, bấm để giao · – cả nhóm nghỉ</p>
-    <div class="day-rest"><b>${dr.date===TODAY?'Hôm nay':fmtD(dr.date)}</b> · ${train.length} tập · Nghỉ: ${rest.length?rest.map(x=>esc(x.name)+(restingOn(x.id,dr.date)==='rest'?' (đột xuất)':'')).join(', '):'không ai'}</div></div>`.replace('<span class="small muted" id="pg-miss"></span>',`<span class="small muted">${missing?'Còn '+missing+' ngày chưa giao':'Đã giao đủ'}</span>`);
-  const who=(m,cls)=>`<span class="pill who-pill ${cls}">${av(m,'sm')}${esc(m.name)}${restingOn(m.id,dr.date)==='rest'?' · đột xuất':''}</span>`;
-  const exOpts=k=>(S.combos.length?`<optgroup label="Combo">${S.combos.map(c=>`<option value="combo:${c.id}" ${'combo:'+c.id===k?'selected':''}>${esc(c.code)} (${esc(c.parts.map(partTxt).join(' + '))})</option>`).join('')}</optgroup>`:'')+`<optgroup label="Bài lẻ">${Object.entries(EX).map(([id,v])=>`<option value="${id}" ${id===k?'selected':''}>${esc(v.n)}</option>`).join('')}</optgroup>`;
+      const r=!ids.length||ids.every(id=>restingOn(id,ds)),h=S.assignments.some(a=>a.date===ds&&a.target.type==='level'&&a.target.id===k),st=r?'rest':h?'ok':'miss',lab=`Nhóm ${l}, ${fmtD(ds)} · ${r?'nghỉ':h?'đã giao bài':'chưa giao bài'}`;
+      return`<button type="button" class="pg ${st}" data-act="plancell" data-k="${k}" data-v="${ds}" title="${lab}" aria-label="${lab}" ${r?'disabled':''}>${r?'–':h?'✓':'+'}</button>`}).join('')}`).join('')}</div>
+    <p class="small muted">Bấm ô để giao hoặc sửa · ✓ đã giao · + chưa giao · – nghỉ</p></div>`;
+  // The day card: what is assigned that day, who it covers and, for today, how far people got.
   const onDate=S.assignments.filter(a=>a.date===dr.date);
-  const tpl=S.assignments.filter((a,i,arr)=>arr.findIndex(b=>JSON.stringify(b.items)===JSON.stringify(a.items))===i);
+  const dayCard=`<section class="card" aria-label="Bài trong ngày"><div><h3>${isT?'Hôm nay':fmtD(dr.date)}</h3><p class="small muted">${train.length?train.length+' người tập'+(rest.length?' · nghỉ: '+rest.map(x=>esc(x.name)+(restingOn(x.id,dr.date)==='rest'?' (đột xuất)':'')).join(', '):''):'Cả nhóm nghỉ'}</p></div>
+    ${dr.msg&&dr.msgAt==='day'?`<p class="small" role="status">${esc(dr.msg)}</p>`:''}
+    ${onDate.length?`<div class="list">${onDate.map(a=>{const ids=coveredBy(a),resting=!ids.length,done=ids.filter(id=>isT&&day(id).status==='done').length,name=esc(targetLabel(a.target));
+      const tags=[a.target.type==='member'?'bài riêng':'',resting?'nghỉ ngày này':a.target.type==='level'&&!isT?ids.map(id=>esc(M(id).name)).join(', '):''].filter(Boolean).map(x=>'· '+x).join(' ');
+      return`<div class="item asg-item"><div class="grow"><b>${name}</b> <span class="small muted">${tags}</span><p class="small muted">${a.items.map(it=>exI(it.ex).n+' '+dose(it)).join(' · ')}</p>${isT&&!resting?skipNotes(a,ids):''}</div>${isT&&!resting?`<span class="pill ${done===ids.length?'good':''}">${done}/${ids.length} xong</span>`:''}${ui.confirmDel===a.id?`<button class="btn sm danger" data-act="delok" data-id="${a.id}">Xác nhận xóa</button><button class="btn sm" data-act="delno">Thôi</button>`:`<button class="btn sm" data-act="dedit" data-id="${a.id}" aria-label="Sửa bài của ${name}">Sửa</button><button class="btn sm ghost danger" data-act="dela" data-id="${a.id}" aria-label="Xóa bài của ${name}">Xóa</button>`}</div>`}).join('')}</div>`:'<p class="muted">Chưa giao bài nào.</p>'}
+    ${!dr.open&&train.length?`<button class="btn sm" data-act="dnew" style="align-self:flex-start">+ Giao bài</button>`:''}
+  </section>`;
   const asub=ui.asub||'give';
   const head=`<a class="btn ghost" href="#today" style="align-self:flex-start">← Lịch</a><h2>Giao bài</h2>
   <div class="seg" role="group" aria-label="Mục">${[['give','Giao bài'],['lib','Thư viện'],['team','Thành viên']].map(([k,l])=>`<button data-act="asub" data-v="${k}" aria-pressed="${asub===k}">${l}</button>`).join('')}</div>`;
   if(asub==='lib')return head+`
-  <a class="card link-card" href="#lessons"><div class="grow"><span class="lab">Thư viện</span><b>Giáo án</b><p class="small muted">${S.lessons.length} giáo án · soạn một lần, giao nhiều lần</p></div><span class="chev">›</span></a>
+  <a class="card link-card" href="#lessons"><div class="grow"><b>Giáo án</b><p class="small muted">${S.lessons.length} giáo án · soạn một lần, giao nhiều lần</p></div><span class="chev">›</span></a>
   ${comboCard()}`;
   if(asub==='team')return head+`
   <div class="card"><h3>Ngày tập mặc định của nhóm</h3>
@@ -1656,47 +1719,134 @@ function vAssign(){
       <button class="btn ghost sm" data-act="newinv" style="align-self:flex-start">Tạo mã mới (mã cũ hết hiệu lực)</button>`
     :`<p class="small muted">Tạo mã mời để gửi cho bạn mới. Mã dùng được 7 ngày.</p><button class="btn pri" data-act="newinv" style="align-self:flex-start">Tạo mã mời</button>`}
   </div>`;
+  const pend=ui.pendingDraft,st=dr.open?draftState(dr):null;
   return head+`
   ${planGrid}
-  <div class="card"><div class="sec-h"><h3>Đã giao ${dr.date===TODAY?'hôm nay':'ngày '+fmtS(dr.date)}</h3></div>
-    ${onDate.length?`<div class="list">${onDate.map(a=>{const ids=coveredBy(a);const done=ids.filter(id=>dr.date===TODAY&&day(id).status==='done').length;
-      return`<div class="item asg-item"><div class="grow"><b>${esc(targetLabel(a.target))}</b> <span class="small muted">${a.target.type==='member'?'· bài riêng':'· '+ids.map(id=>M(id).name).join(', ')}</span><p class="small muted">${a.items.map(it=>exI(it.ex).n+' '+dose(it)).join(' · ')}</p>${dr.date===TODAY?skipNotes(a,ids):''}</div>${dr.date===TODAY?`<span class="pill ${done===ids.length&&ids.length?'good':''}">${done}/${ids.length} xong</span>`:''}<button class="btn sm" data-act="dela" data-id="${a.id}" aria-label="Xóa bài">Xóa</button></div>`}).join('')}</div>`:'<p class="muted">Chưa giao bài nào cho ngày này.</p>'}
-    <p class="proto">Bài riêng cho một thành viên sẽ thay bài của nhóm level người đó trong ngày.</p>
-  </div>
-  <form class="card" data-form="assign"><h3>Giao bài mới</h3>
-    <label class="field"><span>Giao cho</span><select id="dr-target">${tOpts}</select></label>
-    ${tWarn}
-    <label class="field"><span>Chép từ giáo án hoặc bài đã giao</span><select id="dr-tpl"><option value="">Chọn giáo án hoặc bài đã giao…</option><optgroup label="Giáo án">${S.lessons.map(l=>`<option value="ls:${l.id}">${esc(l.name)} · ${l.items.length} bài</option>`).join('')}</optgroup>${tpl.length?`<optgroup label="Bài đã giao gần đây">${tpl.map(a=>`<option value="${a.id}">${esc(a.items.slice(0,3).map(it=>exI(it.ex).n).join(', '))}${a.items.length>3?'…':''} (${esc(targetLabel(a.target))})</option>`).join('')}</optgroup>`:''}</select></label>
-    <div class="field"><span>Bài tập · hiệp (hoặc vòng) · rep hoặc giây</span>
-      ${dr.items.map((it,i)=>`<div class="drow"><select id="dr-ex-${i}" aria-label="Bài tập ${i+1}">${exOpts(it.ex)}</select><input type="number" min="1" id="dr-sets-${i}" value="${it.sets}" aria-label="Số hiệp">${exI(it.ex).combo?'<span class="small muted">vòng</span>':`<input type="number" min="1" id="dr-reps-${i}" value="${it.reps}" aria-label="${exI(it.ex).u==='s'?'Số giây':'Số rep'}">`}<button type="button" class="x" data-act="delrow" data-i="${i}" aria-label="Xóa dòng">×</button></div>`).join('')}
-      <button type="button" class="btn sm" data-act="addrow" style="align-self:flex-start">+ Thêm bài</button></div>
-    ${ui.savingLesson?`<div class="row save-ls"><input type="text" id="ls-name" placeholder="Tên giáo án, VD: Pull day B" aria-label="Tên giáo án"><button type="button" class="btn sm pri" data-act="lsconfirm">Lưu</button><button type="button" class="btn sm" data-act="lscancel">Hủy</button></div>`:`<button type="button" class="btn ghost sm" data-act="savelesson" style="align-self:flex-start">Lưu bài này thành giáo án</button>`}
-    <label class="field"><span>Ghi chú cho người tập</span><textarea id="dr-note" placeholder="Tempo, thời gian nghỉ, lưu ý chấn thương…">${esc(dr.note)}</textarea></label>
-    ${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}
-    <button class="btn pri" ${validDates.length?'':'disabled'}>${validDates.length?'Giao bài cho '+validDates.length+' ngày':'Chọn ngày để giao bài'}</button></form>
+  ${dayCard}
+  ${dr.open?assignForm(dr,st):''}
+  ${pend&&dr.open?`<div class="modal-bg"><div class="card modal" role="dialog" aria-modal="true" aria-label="Bỏ bài đang soạn?"><h3>Bỏ bài đang soạn?</h3>
+    <p>Bài cho ${esc(st.who)}${st.validDates.length?' · '+st.validDates.map(dayShort).join(', '):''} chưa được lưu.</p>
+    <div class="row"><button class="btn ghost grow" data-act="pdno">Hủy</button><button class="btn danger grow" data-act="pdok">Bỏ bài này</button></div></div></div>`:''}
 `;
 }
+const next14=()=>Array.from({length:14},(_,i)=>off(i));
+/** "T6 27/11", or "Nay 26/11" for today. */
+const dayShort=ds=>{const d=parse(ds);return(ds===TODAY?'Nay':WD[d.getDay()])+' '+d.getDate()+'/'+(d.getMonth()+1)};
+const copyItems=items=>items.map(x=>({ex:x.ex,sets:x.sets,reps:x.reps}));
+const whole=n=>Number.isInteger(n)&&n>0;
+/** Everything the editor derives from the draft: valid days, what it replaces, and why it cannot be sent yet. */
+function draftState(dr){const[tt,tid]=dr.target.split(':'),N14=next14();
+  const tIds=tt==='level'?S.members.filter(m=>m.level===tid).map(m=>m.id):[tid];
+  const trains=ds=>tIds.some(id=>!restingOn(id,ds));
+  const validDates=N14.filter(ds=>trains(ds)&&dr.dates.includes(ds));
+  const ed=dr.editing&&S.assignments.find(a=>a.id===dr.editing);
+  const isEdit=!!ed&&ed.target.type===tt&&ed.target.id===tid;
+  const hasA=ds=>S.assignments.some(a=>a.date===ds&&a.target.type===tt&&a.target.id===tid);
+  const replaced=validDates.filter(ds=>hasA(ds)&&!(isEdit&&ds===ed.date));
+  const items=dr.items.filter(it=>it.ex);
+  const validItems=items.length>0&&items.every(it=>whole(it.sets)&&((exI(it.ex)||{}).combo||whole(it.reps)));
+  const who=targetLabel({type:tt,id:tid});
+  const blocker=!items.length?'Chọn ít nhất một bài.':!validItems?'Số hiệp, số rep hoặc giây phải là số nguyên lớn hơn 0.'
+    :validDates.length?null:dr.dates.length?who+' nghỉ vào ngày đã chọn, chọn ngày khác.':'Chọn ít nhất một ngày.';
+  const sameEdit=isEdit&&validDates.length===1&&validDates[0]===ed.date;
+  const lessonTaken=ui.lessonName!=null&&S.lessons.some(l=>l.name.trim().toLowerCase()===ui.lessonName.trim().toLowerCase());
+  return{tt,tid,trains,validDates,ed,isEdit,hasA,replaced,items,validItems,who,blocker,sameEdit,lessonTaken}}
+function assignForm(dr,st){const N14=next14(),d0=dr.dates[0]||dr.date;
+  const tOpts=`<optgroup label="Theo nhóm level">${Object.entries(LEVELS).map(([k,l])=>`<option value="level:${k}" ${dr.target==='level:'+k?'selected':''}>Nhóm ${l}</option>`).join('')}</optgroup><optgroup label="Từng thành viên">${S.members.map(m=>`<option value="member:${m.id}" ${dr.target==='member:'+m.id?'selected':''}>${esc(m.name)} · ${LEVELS[m.level]}${restingOn(m.id,d0)?' · nghỉ':''}</option>`).join('')}</optgroup>`;
+  const dOpts=k=>`<option value="" ${k?'':'selected'}>Chọn bài…</option>`+(S.combos.length?`<optgroup label="Combo">${S.combos.map(c=>`<option value="combo:${c.id}" ${'combo:'+c.id===k?'selected':''}>${esc(c.code)}</option>`).join('')}</optgroup>`:'')+`<optgroup label="Bài lẻ">${Object.entries(EX).map(([id,v])=>`<option value="${id}" ${id===k?'selected':''}>${esc(v.n)}</option>`).join('')}</optgroup>`;
+  // Earlier workouts to copy, newest first, each distinct workout once.
+  const recent=S.assignments.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)
+    .filter((a,i,arr)=>arr.findIndex(b=>JSON.stringify([copyItems(b.items),b.note||''])===JSON.stringify([copyItems(a.items),a.note||'']))===i);
+  return`<form class="card assign-form" data-form="assign" aria-label="Soạn bài"><h3>${st.isEdit?'Sửa bài':'Bài mới'}</h3>
+    <label class="field"><span>Giao cho</span><select id="dr-target">${tOpts}</select></label>
+    ${st.ed&&!st.isEdit?`<p class="small muted">Bài của ${esc(targetLabel(st.ed.target))} vẫn giữ nguyên; đây sẽ là bài mới cho ${esc(st.who)}.</p>`:''}
+    ${st.tt==='member'?'<p class="small muted">Bài riêng thay bài của nhóm level người này trong ngày.</p>':''}
+    <label class="field"><span>Chép từ giáo án hoặc bài đã giao</span><select id="dr-tpl" aria-label="Giáo án hoặc bài đã giao"><option value="">Chọn giáo án hoặc bài đã giao…</option><optgroup label="Giáo án">${S.lessons.map(l=>`<option value="ls:${l.id}">${esc(l.name)} · ${l.items.length} bài</option>`).join('')}</optgroup>${recent.length?`<optgroup label="Bài đã giao gần đây">${recent.map(a=>`<option value="${a.id}">${esc(a.items.slice(0,3).map(it=>exI(it.ex).n).join(', '))}${a.items.length>3?'…':''} (${esc(targetLabel(a.target))} · ${fmtD(a.date)})</option>`).join('')}</optgroup>`:''}</select></label>
+    ${dr.from?`<p class="small muted">Đang dùng ${esc(dr.from)}, sửa nếu cần.</p>`:''}
+    <div class="field"><span>Bài tập · hiệp (hoặc vòng) · rep hoặc giây</span>
+      ${dr.items.map((it,i)=>{const x=exI(it.ex)||{};return`<div class="drow"><select id="dr-ex-${i}" aria-label="Bài tập ${i+1}">${dOpts(it.ex)}</select><input type="number" inputmode="numeric" min="1" step="1" id="dr-sets-${i}" value="${it.sets||''}" aria-label="${x.combo?'Số vòng':'Số hiệp'}">${x.combo?'<span class="small muted">vòng</span>':`<input type="number" inputmode="numeric" min="1" step="1" id="dr-reps-${i}" value="${it.reps||''}" aria-label="${x.u==='s'?'Số giây':'Số rep'}">`}<button type="button" class="x" data-act="delrow" data-i="${i}" aria-label="Xóa dòng ${i+1}">×</button></div>`}).join('')}
+      <button type="button" class="btn sm" data-act="addrow" style="align-self:flex-start">+ Thêm bài</button></div>
+    <label class="field"><span>Ghi chú cho người tập</span><textarea id="dr-note" placeholder="Tempo, thời gian nghỉ, lưu ý chấn thương…">${esc(dr.note)}</textarea></label>
+    <div class="field"><span>Ngày</span>
+      <p class="small">${st.validDates.length?st.validDates.map(dayShort).join(', '):'Chưa có ngày nào.'}</p>
+      ${st.replaced.length?`<p class="small warn-t">${st.replaced.map(dayShort).join(', ')} đã có bài, bài mới sẽ thay bài cũ.</p>`:''}
+      ${dr.more?`<div class="chips"><button type="button" class="chip" data-act="dq" data-v="7">Mọi ngày tập 7 ngày tới</button><button type="button" class="chip" data-act="dq" data-v="14">14 ngày tới</button></div>
+      <div class="dategrid">${N14.map(ds=>{const r=!st.trains(ds),sel=st.validDates.includes(ds),status=r?'nghỉ':st.hasA(ds)?'có bài':'',d=parse(ds);
+        return`<button type="button" class="dc ${r?'rest':''}" data-act="dsel" data-v="${ds}" aria-pressed="${sel}" ${r?'disabled':''} aria-label="${WD[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}${status?' · '+status:''}"><small>${ds===TODAY?'Nay':WD[d.getDay()]}</small><b>${d.getDate()}</b><i>${status}</i></button>`}).join('')}</div>`
+      :`<button type="button" class="btn ghost sm" data-act="dmore" style="align-self:flex-start">${st.validDates.length?'+ Giao thêm ngày khác':'Chọn ngày'}</button>`}</div>
+    ${dr.msg&&dr.msgAt==='form'?`<p class="small" role="status">${esc(dr.msg)}</p>`:''}
+    <p class="small muted" id="assign-blocker" ${st.blocker?'':'hidden'}>${st.blocker||''}</p>
+    <div class="row"><button class="btn pri grow" id="assign-submit" ${st.blocker?'disabled':''}>${submitLabel(st)}</button><button type="button" class="btn" data-act="dclose">Hủy</button></div>
+    ${ui.lessonName==null?`<button type="button" class="btn ghost sm" id="ls-open" data-act="savelesson" style="align-self:flex-start" ${st.validItems?'':'disabled'}>Lưu bài này thành giáo án</button>`
+    :`<div class="field"><div class="row save-ls"><input type="text" id="ls-name" value="${esc(ui.lessonName)}" placeholder="Tên giáo án, VD: Pull day B" aria-label="Tên giáo án"><button type="button" class="btn sm pri" id="ls-save" data-act="lsconfirm" ${lessonReady(st)?'':'disabled'}>Lưu</button><button type="button" class="btn sm" data-act="lscancel">Thôi</button></div>
+      <p class="small warn-t" id="ls-taken" ${st.lessonTaken?'':'hidden'}>Thư viện đã có giáo án tên này.</p></div>`}
+  </form>`}
+const submitLabel=st=>st.sameEdit?'Lưu thay đổi':st.validDates.length>1?'Giao bài cho '+st.validDates.length+' ngày':'Giao bài';
+const lessonReady=st=>st.validItems&&ui.lessonName!=null&&!!ui.lessonName.trim()&&!st.lessonTaken;
+/** Typing changes no layout: refresh only the reason, the buttons and the lesson-name warning. */
+function syncAssignForm(){const dr=ui.draft;if(!dr.open)return;const st=draftState(dr),q=id=>document.getElementById(id);
+  const b=q('assign-blocker');if(b){b.textContent=st.blocker||'';b.hidden=!st.blocker}
+  const sub=q('assign-submit');if(sub){sub.disabled=!!st.blocker;sub.textContent=submitLabel(st)}
+  const lo=q('ls-open');if(lo)lo.disabled=!st.validItems;
+  const ls=q('ls-save');if(ls)ls.disabled=!lessonReady(st);
+  const lt=q('ls-taken');if(lt)lt.hidden=!st.lessonTaken}
+/**
+ * Where a new workout starts. For one member: what their group does that day, else their own last workout, else their
+ * group's last one. For a group: its last workout. The label tells the leader which one it was (same rules as the app).
+ */
+function startFrom(target,ds){const[tt,tid]=target.split(':');
+  const lastBefore=f=>S.assignments.filter(a=>f(a)&&a.date<ds).sort((a,b)=>a.date<b.date?1:-1)[0];
+  const own=lastBefore(a=>a.target.type===tt&&a.target.id===tid);
+  const lv=tt==='member'&&M(tid)?M(tid).level:null;
+  if(lv){const g=S.assignments.find(a=>a.date===ds&&a.target.type==='level'&&a.target.id===lv);
+    if(g)return{src:g,label:'bài của Nhóm '+LEVELS[lv]+' '+(ds===TODAY?'hôm nay':'· '+fmtD(ds))};
+    const gl=own?null:lastBefore(a=>a.target.type==='level'&&a.target.id===lv);
+    if(gl)return{src:gl,label:'bài của Nhóm '+LEVELS[lv]+' · '+fmtD(gl.date)}}
+  return own?{src:own,label:'bài đã giao '+fmtD(own.date)}:{src:null,label:null}}
+function draftFor(target,ds,o={}){const base={open:true,target,date:ds,dates:[ds],more:false,msg:''};
+  if(o.editing)return{...base,items:copyItems(o.editing.items),note:o.editing.note||'',editing:o.editing.id,from:null};
+  if(o.lesson)return{...base,items:copyItems(o.lesson.items),note:o.lesson.note||'',editing:null,from:'giáo án '+o.lesson.name};
+  const s=startFrom(target,ds);
+  return{...base,items:s.src?copyItems(s.src.items):[{ex:'',sets:3,reps:10}],note:s.src?s.src.note||'':'',editing:null,from:s.label}}
+/** The level to suggest for a day: one that trains and has no workout yet, else one that trains. */
+function defaultTarget(ds){const tr=Object.keys(LEVELS).filter(k=>S.members.some(m=>m.level===k&&!restingOn(m.id,ds)));
+  const open=tr.find(k=>!S.assignments.some(a=>a.date===ds&&a.target.type==='level'&&a.target.id===k));
+  return'level:'+(open||tr[0]||'mid')}
+const snapshot=d=>JSON.stringify([d.target,[...d.dates].sort(),d.items.map(x=>[x.ex,x.sets,x.reps]),d.note.trim()]);
+function showDraft(next){const N7=next14().slice(0,7);
+  ui.draft={...next,date:N7.includes(next.dates[0])?next.dates[0]:ui.draft.date};ui.draftSnap=snapshot(ui.draft);
+  ui.pendingDraft=null;ui.lessonName=null;ui.confirmDel=null;ui.err='';
+  setTimeout(()=>{const f=document.querySelector('[data-form="assign"]');if(f)f.scrollIntoView({block:'start'})},30)}
+/** Opens a workout; unsaved changes to another one are only dropped after the leader agrees. */
+function requestDraft(next){const dr=ui.draft;
+  if(dr.open&&dr.target===next.target&&(dr.editing||null)===(next.editing||null)&&dr.dates[0]===next.dates[0]){
+    const f=document.querySelector('[data-form="assign"]');if(f)f.scrollIntoView({block:'start'});return}
+  if(dr.open&&snapshot(dr)!==ui.draftSnap){ui.pendingDraft=next;return}
+  showDraft(next)}
+function closeDraft(){Object.assign(ui.draft,{open:false,editing:null,more:false});ui.pendingDraft=null;ui.lessonName=null}
 
 /* ---------- render ---------- */
 const TABS=[['today','Lịch'],['schedule','Tập chung'],['group','Nhóm'],['me','Tôi']];
-I.today=I.schedule;
-I.schedule='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-6M8 16h8a4 4 0 0 0 1-7.9A5 5 0 0 0 7.1 7 4.5 4.5 0 0 0 8 16z"/></svg>';
+function renderRegion(element,html){
+  if(window.renderCalisRegion)window.renderCalisRegion(element,html);
+  else element.innerHTML=html;
+}
 function render(){
   if((ui.tab==='assign'||ui.tab==='lessons')&&!isLeader())ui.tab='today';
   const sel=document.getElementById('me-select');
   sel.innerHTML=S.members.map(m=>`<option value="${m.id}" ${m.id===S.me?'selected':''}>${esc(m.name)}${m.role==='leader'?' (trưởng nhóm)':''}</option>`).join('');
   const tabs=TABS.concat(isLeader()?[['assign','Giao bài']]:[]);
   const todo=isLeader()?unassignedDays():0;
-  document.getElementById('nav').innerHTML=tabs.map(([k,l])=>{const dot=k==='assign'&&todo;
-    return`<a href="#${k}" ${ui.tab===k?'aria-current="page"':''} ${dot?`aria-label="${l}, còn ${todo} ngày chưa giao bài"`:''}>${I[k]}${dot?'<i class="nav-dot" aria-hidden="true"></i>':''}<span>${l}</span></a>`}).join('');
+  renderRegion(document.getElementById('nav'),tabs.map(([k,l])=>{const dot=k==='assign'&&todo;
+    return`<a href="#${k}" ${ui.tab===k?'aria-current="page"':''} ${dot?`aria-label="${l}, còn ${todo} ngày chưa giao bài"`:''}>${I[k]}${dot?'<i class="nav-dot" aria-hidden="true"></i>':''}<span>${l}</span></a>`}).join(''));
   const v={today:vToday,group:vGroup,schedule:vSchedule,me:vProfile,assign:vAssign,lessons:vLessons}[ui.tab];
-  document.getElementById('view').innerHTML=v();
+  renderRegion(document.getElementById('view'),v());
   const lb=document.getElementById('lb');let lbHtml='';
   if(ui.view){const isCover=ui.view==='cover',ph=isCover?null:S.media.album.find(x=>x.id===ui.view),src=isCover?S.media.cover:ph&&ph.url;
     if(src){const w=ph&&M(ph.who);lbHtml=`<div class="lightbox" data-act="closeview" role="dialog" aria-label="Xem ảnh"><img src="${src}" alt="${esc(ph&&ph.cap||'Ảnh nhóm')}">
       <p class="small">${isCover?'Ảnh nhóm':esc(w.name)+' · '+ago(ph.ts)+(ph.cap?' · '+esc(ph.cap):'')}</p>
       <div class="row">${isCover?'<button class="btn sm" data-act="delcover">Gỡ ảnh nhóm</button>':ph.who===S.me?`<button class="btn sm" data-act="delph" data-id="${ph.id}">Xóa ảnh</button>`:''}<button class="btn sm" data-act="closeview">Đóng</button></div></div>`}else ui.view=null}
-  lb.innerHTML=lbHtml;
+  renderRegion(lb,lbHtml);
   save();
 }
 function go(){let h=location.hash.slice(1);if(h==='feed'||h==='challenge'||h==='album'){ui.sub=h;h='group'}if(h==='profile')h='me';ui.tab=['today','group','schedule','me','assign','lessons'].includes(h)?h:'today';ui.chal=null;ui.err='';render();window.scrollTo(0,0)}
@@ -1761,12 +1911,15 @@ document.addEventListener('click',e=>{
   case 'pown':{const x=M(id);if(S.plans.member[id]){delete S.plans.member[id];toast(x.name+' theo lịch nhóm '+LEVELS[x.level])}
     else{S.plans.member[id]={days:S.plans.level[x.level].days.slice()};toast('Đặt lịch riêng cho '+x.name)}break}
   case 'dsel':{const v=t.dataset.v,a=ui.draft.dates,i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);break}
-  case 'dq':{const n=+t.dataset.v,[tt,tid]=ui.draft.target.split(':');
-    const ids=tt==='level'?S.members.filter(x=>x.level===tid).map(x=>x.id):[tid];
-    ui.draft.dates=n?Array.from({length:n},(_,i)=>off(i)).filter(ds=>ids.some(id=>!restingOn(id,ds))):[];
-    if(n)toast('Đã chọn '+ui.draft.dates.length+' ngày tập');break}
-  case 'plancell':{ui.draft.target='level:'+t.dataset.k;ui.draft.dates=[t.dataset.v];ui.draft.date=t.dataset.v;ui.err='';
-    setTimeout(()=>{const f=document.querySelector('[data-form="assign"]');if(f)f.scrollIntoView({block:'start'})},0);break}
+  case 'dq':{const st=draftState(ui.draft);ui.draft.dates=next14().slice(0,+t.dataset.v).filter(st.trains);break}
+  case 'plancell':{const k=t.dataset.k,v=t.dataset.v,a=S.assignments.find(x=>x.date===v&&x.target.type==='level'&&x.target.id===k);
+    requestDraft(draftFor('level:'+k,v,{editing:a}));break}
+  case 'dnew':requestDraft(draftFor(defaultTarget(ui.draft.date),ui.draft.date));break;
+  case 'dedit':{const a=S.assignments.find(x=>x.id===id);if(a)requestDraft(draftFor(a.target.type+':'+a.target.id,a.date,{editing:a}));break}
+  case 'dclose':closeDraft();break;
+  case 'dmore':ui.draft.more=true;break;
+  case 'pdok':if(ui.pendingDraft)showDraft(ui.pendingDraft);break;
+  case 'pdno':ui.pendingDraft=null;break;
   case 'sday':{const own=S.plans.member[m.id],base=(own&&own.next?own.next.days:planOf(m).days);
     const a=ui.selfDays=(ui.selfDays||base).slice(),dd=+t.dataset.d,i=a.indexOf(dd);
     if(i>=0){if(a.length===1){toast('Cần ít nhất 1 ngày tập trong tuần');break}a.splice(i,1)}else a.push(dd);break}
@@ -1802,13 +1955,16 @@ document.addEventListener('click',e=>{
     const items=ed.items.map(x=>({...x})).sort((x,y)=>SEC_ORDER.indexOf(x.sec)-SEC_ORDER.indexOf(y.sec));
     if(ed.id){const l=S.lessons.find(x=>x.id===ed.id);Object.assign(l,{name,note:ed.note,items})}else S.lessons.unshift({id:'l'+Date.now(),name,note:ed.note,items});
     ui.lessonEdit=null;ui.lessonErr='';toast('Đã lưu giáo án '+name);break}
-  case 'lgive':{const l=S.lessons.find(x=>x.id===id);ui.asub='give';ui.draft.items=l.items.map(x=>({...x}));ui.draft.note=l.note||'';ui.err='';location.hash='#assign';toast('Đã chép '+l.name+' vào form giao bài');
-    setTimeout(()=>{const f=document.querySelector('[data-form="assign"]');if(f)f.scrollIntoView({block:'start'})},50);break}
-  case 'savelesson':ui.savingLesson=true;setTimeout(()=>{const e=document.getElementById('ls-name');if(e)e.focus()},0);break;
-  case 'lscancel':ui.savingLesson=false;break;
-  case 'lsconfirm':{const name=val('ls-name');if(!name){toast('Nhập tên giáo án');break}
-    if(!ui.draft.items.length){toast('Thêm ít nhất 1 bài trước khi lưu');break}
-    S.lessons.unshift({id:'l'+Date.now(),name,note:ui.draft.note,items:ui.draft.items.map(x=>({sec:x.sec||'main',...x}))});ui.savingLesson=false;toast('Đã lưu giáo án '+name);break}
+  // A lesson from the library fills the first group and day in the grid that still needs a workout.
+  case 'lgive':{const l=S.lessons.find(x=>x.id===id);ui.asub='give';location.hash='#assign';
+    const slot=next14().slice(0,7).flatMap(ds=>Object.keys(LEVELS).map(k=>[ds,'level:'+k])).find(([ds,tg])=>{const[,k]=tg.split(':');
+      return S.members.some(m=>m.level===k&&!restingOn(m.id,ds))&&!S.assignments.some(a=>a.date===ds&&a.target.type==='level'&&a.target.id===k)});
+    showDraft(draftFor(slot?slot[1]:defaultTarget(TODAY),slot?slot[0]:TODAY,{lesson:l}));break}
+  case 'savelesson':ui.lessonName='';setTimeout(()=>{const e=document.getElementById('ls-name');if(e)e.focus()},0);break;
+  case 'lscancel':ui.lessonName=null;break;
+  case 'lsconfirm':{const st=draftState(ui.draft),name=(ui.lessonName||'').trim();if(!lessonReady(st))break;
+    S.lessons.unshift({id:'l'+Date.now(),name,note:ui.draft.note.trim(),items:st.items.map(x=>({sec:'main',ex:x.ex,sets:x.sets,reps:x.reps}))});
+    ui.lessonName=null;ui.draft.msg='Đã lưu giáo án '+name+'.';ui.draft.msgAt='form';break}
   case 'skipopen':ui.skipEdit=+t.dataset.i;setTimeout(()=>{const e=document.getElementById('skip-txt-'+t.dataset.i);if(e)e.focus({preventScroll:true})},0);break;
   case 'skipclose':ui.skipEdit=null;break;
   case 'skipr':case 'skipother':{const i=+t.dataset.i,r=a==='skipr'?t.dataset.v:val('skip-txt-'+i);
@@ -1824,7 +1980,7 @@ document.addEventListener('click',e=>{
   case 'newinv':{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='LVT-';for(let k=0;k<4;k++)c+=A[Math.floor(Math.random()*A.length)];S.invite={code:c,exp:off(7)};toast('Đã tạo mã mời '+c);break}
   case 'copyinv':{const c=S.invite&&S.invite.code;if(c&&navigator.clipboard){navigator.clipboard.writeText(c).then(()=>toast('Đã copy mã '+c)).catch(()=>toast('Không copy được, hãy chọn mã và copy tay'))}else toast('Hãy chọn mã và copy tay');break}
   case 'asub':ui.asub=t.dataset.v;ui.err='';window.scrollTo(0,0);break;
-  case 'pgday':ui.draft.date=t.dataset.v;break;
+  case 'pgday':ui.draft.date=t.dataset.v;ui.draft.msg='';ui.confirmDel=null;break; // the workout being written keeps its own days
   case 'selfopen':ui.selfOpen=true;break;
   case 'selfclose':ui.selfOpen=false;ui.selfDays=null;break;
   case 'sessopen':ui.openSess=ui.openSess===id?null:id;break;
@@ -1853,11 +2009,11 @@ document.addEventListener('click',e=>{
   case 'habitopen':ui.habitOpen=!ui.habitOpen;break;
   case 'viewmem':ui.viewMember=id;window.scrollTo(0,0);break;
   case 'backmem':ui.viewMember=null;break;
-  case 'memassign':{ui.draft.target='member:'+id;ui.viewMember=null;ui.asub='give';ui.err='';
-    setTimeout(()=>{const f=document.querySelector('[data-form="assign"]');if(f)f.scrollIntoView({block:'start'})},30);toast('Soạn bài riêng cho '+M(id).name);break}
+  // The member's next training day; a workout of their own already there opens for editing.
+  case 'memassign':{ui.viewMember=null;ui.asub='give';const ds=next14().find(d=>!restingOn(id,d))||TODAY;
+    showDraft(draftFor('member:'+id,ds,{editing:S.assignments.find(a=>a.date===ds&&a.target.type==='member'&&a.target.id===id)}));break}
   case 'crewopen':ui.crewOpen=!ui.crewOpen;break;
-  case 'leadgive':{const v=t.dataset.v;ui.draft.date=v;ui.draft.dates=[v];ui.asub='give';ui.viewMember=null;ui.err='';location.hash='#assign';
-    setTimeout(()=>{const f=document.querySelector('[data-form="assign"]');if(f)f.scrollIntoView({block:'start'})},80);break}
+  case 'leadgive':{const v=t.dataset.v;closeDraft();ui.draft.date=v;ui.draft.msg='';ui.asub='give';ui.viewMember=null;ui.err='';location.hash='#assign';break}
   case 'openpast':ui.openPast=ui.openPast===id?null:id;ui.pastOpen=true;break;
   case 'pasttoggle':ui.pastOpen=!ui.pastOpen;break;
   case 'meopen':ui.meOpen=ui.meOpen===id?null:id;break;
@@ -1868,9 +2024,12 @@ document.addEventListener('click',e=>{
   case 'cancelask':ui.confirmCancel=id;break;
   case 'cancelno':ui.confirmCancel=null;break;
   case 'cancels':{const s=S.sessions.find(x=>x.id===id);S.sessions=S.sessions.filter(x=>x.id!==id);ui.confirmCancel=null;toast('Đã hủy "'+s.title+'" và báo cả nhóm');break}
-  case 'addrow':ui.draft.items.push({ex:'plank',sets:3,reps:30});break;
+  case 'addrow':ui.draft.items.push({ex:'',sets:3,reps:10});break;
   case 'delrow':ui.draft.items.splice(+t.dataset.i,1);break;
-  case 'dela':S.assignments=S.assignments.filter(x=>x.id!==id);toast('Đã xóa bài');break;
+  case 'dela':ui.confirmDel=id;break;
+  case 'delno':ui.confirmDel=null;break;
+  case 'delok':{const dr=ui.draft,wasEdit=dr.open&&draftState(dr).isEdit;S.assignments=S.assignments.filter(x=>x.id!==id);ui.confirmDel=null;
+    if(dr.editing===id){if(wasEdit)closeDraft();else dr.editing=null}dr.msg='Đã xóa bài.';dr.msgAt='day';break}
   case 'resetask':ui.confirmReset=true;break;
   case 'resetno':ui.confirmReset=false;break;
   case 'reset':{const keep=S.me,media=S.media;S=seed();S.me=keep;S.media=media;ui.confirmReset=false;toast('Đã nạp lại dữ liệu mẫu, ảnh vẫn được giữ');break}
@@ -1898,9 +2057,12 @@ document.addEventListener('change',e=>{
   if(id==='pf-privacy'){me().privacy=t.value;render();return}
   if(id.startsWith('lv-')){M(id.slice(3)).level=t.value;toast('Đã chuyển '+M(id.slice(3)).name+' sang nhóm '+LEVELS[t.value]);render();return}
   if(id==='rec-time'){if(t.value){S.recurring.time=t.value;ensureRecurring();ui.recOpen=true;toast('Giờ tập chung: '+t.value);render()}return}
-  if(id==='dr-target'){ui.draft.target=t.value;ui.err='';render();return}
+  if(id==='dr-target'){ui.draft.target=t.value;ui.err='';render();return} // editing stays: another target keeps the original
   if(id==='dr-date'){if(t.value){ui.draft.date=t.value;render()}return}
-  if(id==='dr-tpl'){const a=t.value.startsWith('ls:')?S.lessons.find(x=>x.id===t.value.slice(3)):S.assignments.find(x=>x.id===t.value);if(a){ui.draft.items=a.items.map(x=>({...x}));ui.draft.note=a.note||'';render()}return}
+  if(id==='dr-tpl'){const v=t.value,l=v.startsWith('ls:')&&S.lessons.find(x=>x.id===v.slice(3)),a=!l&&S.assignments.find(x=>x.id===v);
+    if(l)Object.assign(ui.draft,{items:copyItems(l.items),note:l.note||'',from:'giáo án '+l.name});
+    if(a)Object.assign(ui.draft,{items:copyItems(a.items),note:a.note||'',from:'bài của '+targetLabel(a.target)+' · '+fmtD(a.date)});
+    if(l||a)render();return}
   if(id.startsWith('le-sec-')){ui.lessonEdit.items[+id.slice(7)].sec=t.value;return}
   if(id.startsWith('le-ex-')){ui.lessonEdit.items[+id.slice(6)].ex=t.value;render();return}
   if(id.startsWith('cb-ex-')){ui.comboEdit.parts[+id.slice(6)].ex=t.value;return}
@@ -1914,9 +2076,10 @@ document.addEventListener('input',e=>{
   else if(id.startsWith('le-reps-'))ui.lessonEdit.items[+id.slice(8)].reps=Math.max(1,parseInt(v)||1);
   else if(id==='cb-code')ui.comboEdit.code=v;
   else if(id.startsWith('cb-reps-'))ui.comboEdit.parts[+id.slice(8)].reps=Math.max(1,parseInt(v)||1);
-  else if(id.startsWith('dr-sets-'))ui.draft.items[+id.slice(8)].sets=Math.max(1,parseInt(v)||1);
-  else if(id.startsWith('dr-reps-'))ui.draft.items[+id.slice(8)].reps=Math.max(1,parseInt(v)||1);
+  else if(id.startsWith('dr-sets-')){ui.draft.items[+id.slice(8)].sets=v===''?0:Number(v);syncAssignForm()}
+  else if(id.startsWith('dr-reps-')){ui.draft.items[+id.slice(8)].reps=v===''?0:Number(v);syncAssignForm()}
   else if(id==='dr-note')ui.draft.note=v;
+  else if(id==='ls-name'){ui.lessonName=v;syncAssignForm()}
 });
 document.addEventListener('submit',e=>{
   const f=e.target;e.preventDefault();
@@ -1948,14 +2111,13 @@ document.addEventListener('submit',e=>{
       const ex=s.find(x=>x.d===TODAY);ex?ex.v=v:s.push({d:TODAY,v});
       if(g==='t'&&v>prev){const u=k==='plank'||k==='hang'?'s':' rep';post(m.id,'pr','phá kỷ lục '+TESTS[k].replace(/ \(s\)/,'')+': <b>'+v+u+'</b> (cũ '+prev+u+')');toast('Kỷ lục mới! Đã đăng lên bảng tin')}
       else toast('Đã lưu chỉ số')}}
-  else if(kind==='assign'){const dr=ui.draft,[type,tid]=dr.target.split(':');
-    const ds=dr.dates.filter(d=>coveredBy({target:{type,id:tid},date:d}).length).sort();
-    if(!dr.items.length)ui.err='Thêm ít nhất một bài tập.';
-    else if(!ds.length)ui.err='Chọn ít nhất 1 ngày có người tập.';
-    else{ds.forEach((d,k)=>{S.assignments=S.assignments.filter(a=>!(a.date===d&&a.target.type===type&&a.target.id===tid));
-        S.assignments.push({id:'a'+Date.now()+'-'+k,date:d,target:{type,id:tid},items:dr.items.map(x=>({...x})),note:dr.note});
-        if(d===TODAY)coveredBy(last(S.assignments)).forEach(id=>{const dd=day(id);if(!dd.status){dd.checked=[];dd.skips={}}})});
-      toast('Đã giao bài cho '+targetLabel({type,id:tid})+(ds.length>1?' trong '+ds.length+' ngày ('+fmtS(ds[0])+' → '+fmtS(last(ds))+')':' ngày '+fmtS(ds[0])))}}
+  else if(kind==='assign'){const dr=ui.draft,st=draftState(dr);if(st.blocker)return;const type=st.tt,tid=st.tid,ds=st.validDates;
+    ds.forEach((d,k)=>{S.assignments=S.assignments.filter(a=>!(a.date===d&&a.target.type===type&&a.target.id===tid));
+      S.assignments.push({id:'a'+Date.now()+'-'+k,date:d,target:{type,id:tid},items:copyItems(st.items),note:dr.note.trim()});
+      if(d===TODAY)coveredBy(last(S.assignments)).forEach(id=>{const dd=day(id);if(!dd.status){dd.checked=[];dd.skips={}}})});
+    dr.msgAt='day';dr.msg=st.sameEdit?'Đã lưu bài của '+st.who+'.':ds.length===1?'Đã giao bài cho '+st.who+' · '+fmtD(ds[0])+'.':'Đã giao bài cho '+st.who+' · '+ds.length+' ngày.';
+    if(next14().slice(0,7).includes(ds[0]))dr.date=ds[0];
+    closeDraft()}
   render();
 });
 

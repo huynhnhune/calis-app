@@ -7,6 +7,7 @@ okf_version: "0.2"
 Why the app is the way it is. Requirements live in `openspec/specs/`; this bundle holds the reasons, the vocabulary and the decisions behind them.
 
 ## Product
+- [/product/overview.md](/product/overview.md) — one-page summary of features, technology and current state (kept current)
 - [/product/information-architecture.md](/product/information-architecture.md) — primary screen and two levels of detail
 - [/product/roles.md](/product/roles.md) — leader and member
 

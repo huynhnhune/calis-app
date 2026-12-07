@@ -8,7 +8,7 @@ import type { Api } from '../../shared/api/types';
 import { ProfileScreen } from './ProfileScreen';
 
 const h = vi.hoisted(() => ({ api: null as unknown as Api }));
-vi.mock('../../shared/api', () => ({ get api() { return h.api; } }));
+vi.mock('../../shared/api', () => ({ trial: false, get api() { return h.api; } }));
 
 beforeEach(() => { h.api = fakeApi(); });
 
@@ -17,7 +17,7 @@ describe('ProfileScreen', () => {
     vi.mocked(h.api.streak).mockResolvedValue(23);
     renderWithQuery(<ProfileScreen />);
     expect(await screen.findByText('23')).toBeInTheDocument();
-    expect(screen.getByText('ngày liên tục')).toBeInTheDocument();
+    expect(screen.getByText('Chuỗi tập mỗi ngày')).toBeInTheDocument();
   });
 
   it('others see this week instead of a streak', async () => {
@@ -25,7 +25,7 @@ describe('ProfileScreen', () => {
     vi.mocked(h.api.weekCount).mockResolvedValue({ done: 2, planned: 4 });
     renderWithQuery(<ProfileScreen />);
     expect(await screen.findByText('2/4')).toBeInTheDocument();
-    expect(screen.queryByText('ngày liên tục')).not.toBeInTheDocument();
+    expect(screen.queryByText('Chuỗi tập mỗi ngày')).not.toBeInTheDocument();
   });
 
   it('training days need at least one day and apply from tomorrow', async () => {

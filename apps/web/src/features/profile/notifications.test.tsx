@@ -8,7 +8,7 @@ import type { Api } from '../../shared/api/types';
 import { ProfileScreen } from './ProfileScreen';
 
 const h = vi.hoisted(() => ({ api: null as unknown as Api }));
-vi.mock('../../shared/api', () => ({ get api() { return h.api; } }));
+vi.mock('../../shared/api', () => ({ trial: false, get api() { return h.api; } }));
 const push = vi.hoisted(() => ({ pushState: vi.fn(), enablePush: vi.fn(), disablePush: vi.fn() }));
 vi.mock('../../shared/push', () => push);
 

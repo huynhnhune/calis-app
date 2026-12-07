@@ -1,6 +1,12 @@
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ConfirmDialog } from './ui/ConfirmDialog';
+import { ActionButton } from './ui/ActionButton';
+import { useMe } from './useMe';
+import { errorText } from './labels';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
-import type { PhotoKind } from './api/types';
+import type { Photo, PhotoKind } from './api/types';
 
 /** An image behind a one-hour signed link (cached for 50 minutes). */
 export function PhotoImg({ kind, path, alt, className = 'photo' }: { kind: PhotoKind; path: string; alt: string; className?: string }) {
@@ -18,4 +24,25 @@ export function PhotoPicker({ label, onPick, disabled = false, className = 'btn'
         onChange={(e) => { const f = e.target.files?.[0]; if (f) onPick(f); e.target.value = ''; }} />
     </label>
   );
+}
+
+export function PhotoDialog({ photo, onClose }: { photo: Photo; onClose: () => void }) {
+  const me = useMe();
+  const qc = useQueryClient();
+  const [confirm, setConfirm] = useState(false);
+  const remove = useMutation({
+    mutationFn: () => api.deleteGroupPhoto(photo.id),
+    onSuccess: async () => { onClose(); await qc.invalidateQueries(); },
+  });
+  const canDelete = me.data && (photo.kind === 'cover' ? me.data.role === 'leader'
+    : ['album', 'session'].includes(photo.kind) && (photo.ownerId ?? photo.path.split('/')[1]) === me.data.id);
+  return <ConfirmDialog title="Ảnh phóng to" onClose={onClose} loading={remove.isPending}
+    onConfirm={confirm ? () => remove.mutate() : undefined} confirmLabel="Xác nhận xóa">
+    <p className="small">{photo.ownerName}</p>
+    <PhotoImg kind={photo.kind} path={photo.path} alt={photo.caption || `Ảnh của ${photo.ownerName}`} />
+    {photo.caption && <p>{photo.caption}</p>}
+    {canDelete && !confirm && <ActionButton className="btn danger" onClick={() => setConfirm(true)}>{photo.kind === 'cover' ? 'Gỡ ảnh bìa' : 'Xóa ảnh'}</ActionButton>}
+    {confirm && <p>Ảnh sẽ bị gỡ khỏi nhóm.</p>}
+    {remove.error && <p className="err" role="alert">{errorText(remove.error)}</p>}
+  </ConfirmDialog>;
 }

@@ -121,6 +121,20 @@ describe('workout-assignment', () => {
     });
   });
 
+  it('Lists workout details in the requested date range for the leader', async () => {
+    const leo = await g.member('Leo', 'mid');
+    await assign({ level: 'mid' }, ['2026-11-26', '2026-11-27']);
+    await assign({ user: leo }, ['2026-11-26']);
+    const query = "select target_level, target_user, items from public.assignment_overview('2026-11-26', '2026-11-26')";
+    const rows = await g.db.as(g.leader, query);
+    expect(rows).toHaveLength(2);
+    expect(rows).toEqual(expect.arrayContaining([
+      expect.objectContaining({ target_level: 'mid', items: [expect.objectContaining({ exercise: 'pullup', sets: 4, reps: 6 })] }),
+      expect.objectContaining({ target_user: leo }),
+    ]));
+    await rejects(g.db.as(leo, query), 'only the leader');
+  });
+
   describe('Requirement: Only the leader assigns', () => {
     it('Member assigns', async () => {
       const leo = await g.member('Leo', 'mid');

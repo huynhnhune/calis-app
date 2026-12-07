@@ -1,7 +1,9 @@
+import { AppShell } from '../shared/ui/AppShell';
+import { Icon, type IconName } from '../shared/icons';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactElement, useEffect, useState } from 'react';
 import { api, configured, trial } from '../shared/api';
-import { TrialBar } from './TrialBar';
+import { TrialWho } from './TrialBar';
 import { useMe } from '../shared/useMe';
 import { AssignScreen } from '../features/assignments/AssignScreen';
 import { CalendarScreen } from '../features/calendar/CalendarScreen';
@@ -15,10 +17,18 @@ const TABS = [
   { id: 'today', label: 'Lịch' }, { id: 'schedule', label: 'Tập chung' }, { id: 'group', label: 'Nhóm' }, { id: 'me', label: 'Tôi' },
 ] as const;
 
+type TabId = (typeof TABS)[number]['id'] | 'assign';
+
+const NAV_ICON = { today: 'calendar', schedule: 'park', group: 'group', me: 'me', assign: 'assign' } as const satisfies Record<TabId, IconName>;
+
+function NavIcon({ id }: { id: TabId }) {
+  return <Icon name={NAV_ICON[id]} />;
+}
+
 function useHash(): string {
-  const [hash, setHash] = useState(() => location.hash.slice(1) || 'today');
+  const [hash, setHash] = useState(() => location.hash.slice(1).split('/')[0] || 'today');
   useEffect(() => {
-    const on = () => setHash(location.hash.slice(1) || 'today');
+    const on = () => setHash(location.hash.slice(1).split('/')[0] || 'today');
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
@@ -42,20 +52,12 @@ export function App() {
   const screens: Record<string, ReactElement> = {
     today: <CalendarScreen />, schedule: <SessionsScreen />, group: <GroupScreen />, me: <ProfileScreen />, assign: <AssignScreen />,
   };
-  const tabs = leader ? [...TABS, { id: 'assign', label: 'Quản lý' } as const] : TABS;
-  return (
-    <>
-      {trial && <TrialBar />}
-      <main className="app">{screens[tab] ?? screens.today}</main>
-      <nav className="nav" aria-label="Điều hướng"><div className="nav-in">
-        {tabs.map((t) => (
-          <a key={t.id} href={`#${t.id}`} aria-current={tab === t.id ? 'page' : undefined}
-            aria-label={t.id === 'assign' && todo.data ? `${t.label}, còn ${todo.data} ngày chưa giao bài` : undefined}>
-            {t.id === 'assign' && Boolean(todo.data) && <i className="nav-dot" aria-hidden="true" />}
-            <span>{t.label}</span>
-          </a>
-        ))}
-      </div></nav>
-    </>
-  );
+  const tabs = leader ? [...TABS, { id: 'assign', label: 'Giao bài' } as const] : TABS;
+  return <AppShell active={tab} header={<>
+    <div className="brand"><b>Calis Lê Văn Tám</b>{trial && <span title="Dữ liệu thử mất khi tải lại trang">Chế độ thử · dữ liệu mẫu</span>}</div>
+    {trial && <TrialWho />}
+  </>} tabs={tabs.map((t) => ({
+    ...t, icon: <NavIcon id={t.id} />,
+    alert: t.id === 'assign' && todo.data ? `${t.label}, còn ${todo.data} ngày chưa giao bài` : undefined,
+  }))}>{screens[tab] ?? screens.today}</AppShell>;
 }

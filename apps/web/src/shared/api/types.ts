@@ -19,6 +19,7 @@ export interface Me {
   /** A self-chosen plan waiting to take effect (tomorrow), if any. */
   pendingPlan: { days: number[] | null; from: string } | null;
   privacy: 'private' | 'pct' | 'public';
+  streakGoal?: number | null;
 }
 
 export interface Item {
@@ -58,6 +59,16 @@ export interface DayEntry {
   completedAt: string | null;
 }
 
+export interface MemberSchedule {
+  user_id: string;
+  name: string;
+  level: Level;
+  days: number[];
+  own_plan: boolean;
+  self_managed: boolean;
+  pending_from: string | null;
+}
+
 export interface RosterRow {
   userId: string;
   name: string;
@@ -76,6 +87,8 @@ export interface Session {
   kind: 'fixed' | 'extra';
   cancelledReason: string | null;
   going: Array<{ userId: string; name: string }>;
+  checkedInMembers?: Array<{ userId: string; name: string }>;
+  declinedCount?: number;
   myAnswer: boolean | null;
   checkedIn: boolean;
 }
@@ -113,12 +126,21 @@ export interface Challenge {
   myRank: number | null;
   participants: number;
   target: number | null;
+  teamTarget?: number | null;
+  teamTotal?: number | null;
+  /** Commit challenges: the share of days needed, e.g. 0.75. */
+  minRate: number | null;
   /** The signed-in member already logged today. */
   checkedToday: boolean;
   /** Storage paths of the member's own commit-challenge photos. */
   myBeforePhoto: string | null;
   myAfterPhoto: string | null;
+  lessonId?: string | null;
+  description?: string | null;
+  reward?: string | null;
 }
+
+export interface ChallengeRank { userId: string; value: number | null; percent: number | null; rank: number }
 
 export interface NewChallenge {
   name: string;
@@ -128,10 +150,21 @@ export interface NewChallenge {
   minRate: number | null;
   penalty: string;
   target: number | null;
+  teamTarget?: number | null;
+  teamTotal?: number | null;
   exerciseId: string | null;
+  lessonId?: string | null;
+  description?: string;
+  reward?: string;
 }
 
-export interface Photo { id: string; kind: PhotoKind; path: string; caption: string | null; ownerName: string; createdAt: string; sessionId: string | null }
+export interface Photo { id: string; ownerId?: string; kind: PhotoKind; path: string; caption: string | null; ownerName: string; createdAt: string; sessionId: string | null }
+
+export interface ProfileData {
+  tests: Array<{ test: TestName; value: number; day: string }>;
+  body: Array<{ metric: BodyMetric; value: number; day: string }>;
+  skills: Array<{ skill: 'front_lever' | 'planche' | 'handstand' | 'muscle_up'; stage: number; best: string | null; achieved_on: string | null }>;
+}
 
 export interface TestRow { test: TestName; best: number; latest: number; first: number; measurements: number }
 export interface StrengthRow { area: 'pull' | 'push' | 'core'; score: number }
@@ -155,7 +188,28 @@ export interface MemberDetail {
 }
 export interface NewSession { day: string; time: string; title: string; plan: string; place: string }
 
+export interface PokeNotice { fromUserId: string; name: string; day: string }
+export interface WorkoutSnapshot { items: Item[]; progress: Progress[] }
+export type TrainingHistoryDay = Pick<DayEntry, 'day' | 'mode' | 'completedAt'>;
+export interface SessionResult { userId: string; name: string; completedAt: string | null; snapshot: WorkoutSnapshot | null }
+export interface DaySkip { userId: string; name: string; exerciseName: string; reason: string }
+export interface ChallengeParticipantPhoto { userId: string; name: string; before: string | null; after: string | null }
+export interface InviteInfo { code: string; expiresAt: string }
+
 export interface Api {
+  incomingPokes(day: string): Promise<PokeNotice[]>;
+  dayLog(userId: string, day: string): Promise<WorkoutSnapshot | null>;
+  myTrainingHistory(from: string, to: string): Promise<TrainingHistoryDay[]>;
+  undoSkip(index: number): Promise<void>;
+  completeExtraDay(): Promise<void>;
+  sessionResults(sessionId: string): Promise<SessionResult[]>;
+  daySkips(day: string): Promise<DaySkip[]>;
+  leaveChallenge(id: string): Promise<void>;
+  challengeParticipantPhotos(id: string): Promise<ChallengeParticipantPhoto[]>;
+  resetMyTrainingDays(): Promise<void>;
+  setStreakGoal(days: number): Promise<void>;
+  activeInvite(): Promise<InviteInfo | null>;
+  deleteGroupPhoto(id: string): Promise<void>;
   today(): string;
   signIn(email: string): Promise<void>;
   verifyCode(email: string, code: string): Promise<void>;
@@ -184,8 +238,10 @@ export interface Api {
 
   feed(): Promise<FeedEvent[]>;
   toggleReaction(eventId: string, emoji: Emoji): Promise<void>;
+  addComment(eventId: string, body: string): Promise<void>;
   poke(userId: string): Promise<void>;
   challenges(): Promise<Challenge[]>;
+  challengeRanking(id: string): Promise<ChallengeRank[]>;
   /** Leader only. */
   createChallenge(c: NewChallenge): Promise<string>;
   /** A commit challenge needs the id of a before photo from uploadPhoto. */
@@ -200,15 +256,24 @@ export interface Api {
   photoUrl(kind: PhotoKind, path: string): Promise<string>;
   /** Group photos newest first, without challenge photos. */
   album(): Promise<Photo[]>;
+  groupCover(): Promise<Photo | null>;
 
   /** Saves this device's Web Push subscription for the signed-in member. */
   subscribePush(endpoint: string, p256dh: string, auth: string): Promise<void>;
   unsubscribePush(endpoint: string): Promise<void>;
 
+  avatar(userId: string): Promise<string | null>;
+  profileData(): Promise<ProfileData>;
+  recordTest(test: TestName, value: number): Promise<void>;
+  recordBodyMetric(metric: BodyMetric, value: number): Promise<void>;
+  advanceSkill(skill: ProfileData['skills'][number]['skill']): Promise<void>;
+  setPrivacy(privacy: Me['privacy']): Promise<void>;
   testSummary(userId: string): Promise<TestRow[]>;
   strengths(userId: string): Promise<StrengthRow[]>;
   setMyTrainingDays(days: number[]): Promise<void>;
 
+  assignmentOverview(from: string, to: string): Promise<Array<Assignment & { day: string }>>;
+  deleteAssignment(id: string): Promise<void>;
   planOverview(): Promise<PlanCell[]>;
   lessons(): Promise<Lesson[]>;
   assignWorkout(target: { level: Level | null; user: string | null }, days: string[], items: ItemInput[], note: string): Promise<number>;
@@ -224,6 +289,7 @@ export interface Api {
   deleteCombo(id: string): Promise<void>;
 
   // Leader: members
+  memberSchedules(): Promise<MemberSchedule[]>;
   memberDetail(userId: string): Promise<MemberDetail>;
   setLevel(userId: string, level: Level): Promise<void>;
   /** Effective today; null returns the member to the level default. */

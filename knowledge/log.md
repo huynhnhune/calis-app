@@ -1,5 +1,22 @@
 # Log
 
+## 2026-12-08
+- Version 0.5.0 (tag `v0.5.0`), the first numbered version: `package.json` of the repo and `apps/web`.
+- Giao bài simplified for the leader: one editor (`Bài mới` / `Sửa bài`) opened from a plan cell, `Sửa`, `+ Giao bài`, a lesson or a member; it starts from the target's last workout and says which; the reason sits under a disabled button; replaced days are named first; unsaved work is never dropped without asking; looking at another day keeps the draft; deleting asks inline. A lesson from the library fills the first group and day still open; `Giao bài riêng` opens the member's own workout if there is one. See `docs/ui-spec.md` §5.
+- The leader's calendar shortcut reaches only the two weeks Giao bài plans and says which groups are still open that day.
+- Trial data no longer repeats one template: each level has its own workout and note today (the prototype's), the last workout of each level, Nâng cao tomorrow, Nền tảng on its next training day, and Đông's own workout without dips. The prototype seed (v11) matches.
+- Combos read with exercise names ("5 Pull-up + 10 Push-up") in the workout card and lesson lists; they showed ids.
+- The prototype follows "say it once per screen" and the new Giao bài; its Chakra build now shows a textarea's starting text (a workout's note was blank when editing).
+
+## 2026-12-07
+- Trial data: "Core 30 ngày" now starts two days ago so its sample check-ins fall inside it; the ranking showed 200% because they were dated before the start. Real data cannot do this (only `log_challenge` writes entries, one a day, inside the dates).
+- Icons unified: Lucide through react-icons, listed once in the app and generated into the prototype; a test fails when they drift. A hand-copied tree icon had lost part of its path. See `docs/ui-spec.md`.
+- Each screen says a fact once: attendees only in "Cả nhóm", no default session title or repeated cancel label, no feed kind under the sentence, challenge minimum and participant count once, no profile streak pill or top-skill tile, highlighted metrics left out of "Chỉ số khác", level once on a member profile. The leader can now edit an assigned workout, not only delete it. See `docs/ui-spec.md`.
+- Prototype regressions from the Chakra restyle fixed and the app brought in line on Lịch, Tập chung, Nhóm and Tôi: icon scale 14 · 18 · 22px (navigation back to 22px), one chevron size, numbers bold again, a readable disabled primary button, the streak tile flame throughout, the member picker no longer running under its arrow. See `docs/ui-spec.md`.
+
+## 2026-12-02
+- Visual comparison with the prototype fixed (it rendered the prototype at desktop width) and the Group screen brought in line: header with member picker, member colours, compact challenge list with detail view, feed posts with avatar, kind, time and comments. See [/decisions/e2e-trial-mode.md](/decisions/e2e-trial-mode.md).
+
 ## 2026-11-28
 - End-to-end strategy decided: trial mode runs the real migrations in the browser (PGlite) for Playwright. See [/decisions/e2e-trial-mode.md](/decisions/e2e-trial-mode.md).
 - Web Push decided: opt-in after a tap, Home Screen required on iPhone, queue claimed by a per-minute Edge Function. See [/decisions/web-push.md](/decisions/web-push.md).

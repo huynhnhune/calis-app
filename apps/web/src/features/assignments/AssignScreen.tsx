@@ -1,8 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { addDays, dayLabel, WEEKDAY_SHORT, weekday } from '@calis/domain';
-import { useState } from 'react';
+import { Select } from '../../shared/ui/Select';
+import { Input, Textarea } from '@chakra-ui/react';
+import { ViewTabs } from '../../shared/ui/ViewTabs';
+import { DayGrid } from '../../shared/ui/DayGrid';
+import { ActionButton } from '../../shared/ui/ActionButton';
+import { Panel } from '../../shared/ui/Panel';
+import { ConfirmDialog } from '../../shared/ui/ConfirmDialog';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { addDays, dayLabel, dose, WEEKDAY_SHORT, weekday } from '@calis/domain';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { api } from '../../shared/api';
-import type { Level } from '../../shared/api/types';
+import type { Assignment, ItemInput, Lesson, Level } from '../../shared/api/types';
 import { errorText, LEVEL_NAME } from '../../shared/labels';
 import { LibraryPanel } from './LibraryPanel';
 import { MembersPanel } from './MembersPanel';
@@ -17,85 +24,409 @@ const TABS: Array<[Tab, string]> = [['assign', 'Giao bài'], ['library', 'Thư v
 export function AssignScreen() {
   const me = useMe();
   const [tab, setTab] = useState<Tab>('assign');
-  if (me.data && me.data.role !== 'leader') return <div className="screen"><p className="muted">Chỉ trưởng nhóm giao bài.</p></div>;
+  const [showLessons, setShowLessons] = useState(false);
+  const [memberProfile, setMemberProfile] = useState(false);
+  const [preset, setPreset] = useState<{ lesson?: Lesson; member?: string }>({});
+  const openAssign = (value: typeof preset) => {
+    setShowLessons(false);
+    setMemberProfile(false);
+    setPreset(value);
+    setTab('assign');
+  };
+  if (!me.data) return null;
+  if (me.data.role !== 'leader') return <div className="screen"><p className="muted">Chỉ trưởng nhóm giao bài.</p></div>;
   return (
     <div className="screen">
-      <header className="screen-head"><h2>Quản lý</h2></header>
-      <div className="seg" role="group" aria-label="Mục quản lý">
-        {TABS.map(([t, label]) => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{label}</button>)}
-      </div>
-      {tab === 'assign' && <AssignPanel />}
-      {tab === 'library' && <LibraryPanel />}
-      {tab === 'members' && <MembersPanel />}
+      {!showLessons && !memberProfile && <>
+      <a className="btn ghost back" href="#today">← Lịch</a>
+      <h2>Giao bài</h2>
+      </>}
+      <ViewTabs label="Mục quản lý" value={tab} options={TABS} hideList={showLessons || memberProfile}
+        onChange={(next) => { setPreset({}); setTab(next); }}>
+        {tab === 'assign' && <AssignPanel preset={preset} />}
+        {tab === 'library' && <LibraryPanel showLessons={showLessons} onLessons={(open) => {
+          setShowLessons(open); document.body.scrollIntoView?.();
+        }} onAssign={(lesson) => openAssign({ lesson })} />}
+        {tab === 'members' && <MembersPanel onProfileChange={setMemberProfile} onAssign={(member) => openAssign({ member })} />}
+      </ViewTabs>
     </div>
   );
 }
 
-function AssignPanel() {
-  const me = useMe();
+const LEVEL_ORDER = Object.keys(LEVELS) as Level[];
+const STATE_LABEL = { assigned: 'đã giao bài', missing: 'chưa giao bài', rest: 'nghỉ' };
+const blankItem: ItemInput = { section: 'main', exercise: null, combo: null, sets: 3, reps: 10 };
+const itemInput = ({ section, exercise, combo, sets, reps }: ItemInput): ItemInput => ({ section, exercise, combo, sets, reps });
+const assignmentTarget = (a: Assignment) => a.targetLevel ? `level:${a.targetLevel}` : `member:${a.targetUser}`;
+
+type Dated = Assignment & { day: string };
+type Row = ItemInput & { key: number };
+/** What the editor holds: who, which days, the rows, and where the rows came from (shown so the leader knows). */
+type Draft = { target: string; dates: string[]; rows: Row[]; note: string; editing: Dated | null; source: string | null };
+
+const whole = (n: number) => Number.isInteger(n) && n > 0;
+const snapshot = (d: Draft) => JSON.stringify([d.target, [...d.dates].sort(), d.rows.map(itemInput), d.note.trim()]);
+const sameDraft = (a: Draft, b: Draft) => a.target === b.target && a.editing?.id === b.editing?.id && a.dates[0] === b.dates[0];
+
+/**
+ * One flow: the 7-day grid picks a level and day, the day card lists what is assigned, and the editor opens only
+ * when the leader starts a workout (a grid cell, "Sửa", "+ Giao bài", a lesson or a member). A new workout starts
+ * from the target's last one, one day by default; more days are one tap away. The editor keeps its own days, so
+ * looking at another day never changes or drops a workout being written; replacing unsaved work asks first.
+ */
+function AssignPanel({ preset }: { preset: { lesson?: Lesson; member?: string } }) {
   const today = api.today();
+  const next14 = Array.from({ length: 14 }, (_, i) => addDays(today, i));
+  const next7 = next14.slice(0, 7);
   const qc = useQueryClient();
-  const plan = useQuery({ queryKey: ['plan'], queryFn: () => api.planOverview(), enabled: me.data?.role === 'leader' });
-  const lessons = useQuery({ queryKey: ['lessons'], queryFn: () => api.lessons(), enabled: me.data?.role === 'leader' });
-  const roster = useQuery({ queryKey: ['roster', today], queryFn: () => api.roster(today), enabled: me.data?.role === 'leader' });
-  const [target, setTarget] = useState('level:mid');
-  const [lessonId, setLessonId] = useState('');
-  const [dates, setDates] = useState<string[]>([]);
-  const [note, setNote] = useState('');
-  const [message, setMessage] = useState('');
+  const form = useRef<HTMLFormElement>(null);
+  const nextKey = useRef(0);
+  const plan = useQuery({ queryKey: ['plan'], queryFn: () => api.planOverview() });
+  const lessons = useQuery({ queryKey: ['lessons'], queryFn: () => api.lessons() });
+  const exercises = useQuery({ queryKey: ['exercises'], queryFn: () => api.exercises() });
+  const combos = useQuery({ queryKey: ['combos'], queryFn: () => api.combos() });
+  const from = addDays(today, -14);
+  const to = next14[13]!;
+  const assignments = useQuery({ queryKey: ['assignment-overview', from, to], queryFn: () => api.assignmentOverview(from, to) });
+  const rosters = useQueries({ queries: next14.map((day) => ({ queryKey: ['roster', day], queryFn: () => api.roster(day) })) });
+  const [initialDay] = useState(() => {
+    const requested = location.hash.split('/')[1];
+    return typeof requested === 'string' && next14.includes(requested) ? requested : today;
+  });
+  const [day, setDay] = useState(initialDay);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [pristine, setPristine] = useState('');
+  const [pending, setPending] = useState<Draft | null>(null);
+  const [moreDays, setMoreDays] = useState(false);
+  const [lessonName, setLessonName] = useState<string | null>(null);
+  // Where a message belongs: the day card (assigned, deleted) or the editor (lesson saved, errors).
+  const [message, setMessage] = useState<{ text: string; at: 'day' | 'form' } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const openKey = draft ? `${draft.target}|${draft.editing?.id ?? ''}|${draft.dates[0] ?? ''}` : '';
+  useEffect(() => { if (openKey) form.current?.scrollIntoView?.({ block: 'start' }); }, [openKey]);
+
+  const allAssignments = assignments.data ?? [];
+  const rosterOf = (d: string) => rosters[next14.indexOf(d)]?.data;
+  const everyone = rosters.find((r) => r.data)?.data ?? [];
+  const memberName = (userId: string | null) => everyone.find((r) => r.userId === userId)?.name ?? 'Thành viên';
+  const targetLabel = (target: string) => {
+    const [k, v] = target.split(':');
+    return k === 'level' ? `Nhóm ${LEVELS[v as Level]}` : memberName(v ?? null);
+  };
+  const targetName = (a: Assignment) => targetLabel(assignmentTarget(a));
+  const trainsOn = (target: string, d: string) => {
+    const [k, v] = target.split(':');
+    return rosterOf(d)?.some((r) => (k === 'level' ? r.level === v : r.userId === v) && r.status !== 'rest');
+  };
+  const roster = rosterOf(day);
+  const rest = roster?.filter((r) => r.status === 'rest') ?? [];
+  const onDate = allAssignments.filter((a) => a.day === day);
+  const skips = useQuery({ queryKey: ['day-skips', day], queryFn: () => api.daySkips(day), enabled: onDate.length > 0 });
+  const outcomes = useQueries({ queries: (onDate.length ? roster ?? [] : []).map((member) => ({
+    queryKey: ['assignment-outcome', member.userId, day],
+    queryFn: () => api.dayLog(member.userId, day),
+    enabled: member.done,
+  })) });
+  const completed = new Map((roster ?? []).map((member, i) => [member.userId, outcomes[i]?.data]));
+
+  const rowsOf = (source?: Pick<Lesson, 'items'>) =>
+    (source?.items.length ? source.items.map(itemInput) : [blankItem]).map((item) => ({ ...item, key: nextKey.current++ }));
+  /**
+   * Where a new workout starts. For one member: what their group does that day, else their own last workout, else
+   * their group's last one. For a group: its last workout. The label tells the leader which one it was.
+   */
+  const startFrom = (target: string, d: string): { source?: Dated; label: string | null } => {
+    const [k, v] = target.split(':');
+    const lastBefore = (match: (a: Dated) => boolean) =>
+      allAssignments.filter((a) => match(a) && a.day < d).sort((a, b) => b.day.localeCompare(a.day))[0];
+    const own = lastBefore((a) => assignmentTarget(a) === target);
+    const level = k === 'member' ? everyone.find((r) => r.userId === v)?.level : undefined;
+    if (level) {
+      const group = allAssignments.find((a) => a.day === d && a.targetLevel === level);
+      if (group) return { source: group, label: `bài của Nhóm ${LEVELS[level]} ${d === today ? 'hôm nay' : `· ${dayLabel(d)}`}` };
+      const groupLast = own ? undefined : lastBefore((a) => a.targetLevel === level);
+      if (groupLast) return { source: groupLast, label: `bài của Nhóm ${LEVELS[level]} · ${dayLabel(groupLast.day)}` };
+    }
+    return own ? { source: own, label: `bài đã giao ${dayLabel(own.day)}` } : { label: null };
+  };
+  const draftFor = (target: string, d: string, opts: { lesson?: Lesson; editing?: Dated } = {}): Draft => {
+    if (opts.editing) return { target, dates: [d], rows: rowsOf(opts.editing), note: opts.editing.note ?? '', editing: opts.editing, source: null };
+    if (opts.lesson) return { target, dates: [d], rows: rowsOf(opts.lesson), note: opts.lesson.note ?? '', editing: null, source: `giáo án ${opts.lesson.name}` };
+    const start = startFrom(target, d);
+    return { target, dates: [d], rows: rowsOf(start.source), note: start.source?.note ?? '', editing: null, source: start.label };
+  };
+  /** The level to suggest for a day: one that trains and has no workout yet, else one that trains. */
+  const defaultTarget = (d: string) => {
+    const trains = LEVEL_ORDER.filter((level) => trainsOn(`level:${level}`, d));
+    const open = trains.find((level) => !allAssignments.some((a) => a.day === d && a.targetLevel === level));
+    return `level:${open ?? trains[0] ?? 'mid'}`;
+  };
+
+  const show = (next: Draft) => {
+    setDraft(next); setPristine(snapshot(next)); setPending(null);
+    setMoreDays(next.dates.length > 1); setLessonName(null); setMessage(null); setConfirmDelete(null);
+    if (next7.includes(next.dates[0]!)) setDay(next.dates[0]!);
+  };
+  const dirty = Boolean(draft) && snapshot(draft!) !== pristine;
+  /** Opens a workout; unsaved changes to another one are only dropped after the leader agrees. */
+  const request = (next: Draft) => {
+    if (draft && sameDraft(draft, next)) { form.current?.scrollIntoView?.({ block: 'start' }); return; }
+    if (dirty) setPending(next); else show(next);
+  };
+  const close = () => { setDraft(null); setPending(null); setMoreDays(false); setLessonName(null); };
+  const change = (patch: Partial<Draft>) => setDraft((d) => d && { ...d, ...patch });
+  const changeRow = (key: number, patch: Partial<ItemInput>) =>
+    setDraft((d) => d && { ...d, rows: d.rows.map((r) => r.key === key ? { ...r, ...patch } : r) });
+
+  // Lessons and members from the other tabs open the editor once the day's data is in.
+  const [presetDone, setPresetDone] = useState(!(preset.lesson || preset.member));
+  const presetReady = !assignments.isPending && rosters.every((r) => !r.isPending);
+  useEffect(() => {
+    if (presetDone || !presetReady) return;
+    setPresetDone(true);
+    if (preset.member) {
+      // The member's next training day; a personal workout already there opens for editing.
+      const target = `member:${preset.member}`;
+      const d = next14.find((x) => x >= initialDay && trainsOn(target, x)) ?? initialDay;
+      show(draftFor(target, d, { editing: allAssignments.find((a) => a.day === d && a.targetUser === preset.member) }));
+    } else if (preset.lesson) {
+      // The first group and day in the grid that still needs a workout; else the day the leader came from.
+      const slot = next7.filter((x) => x >= initialDay).flatMap((x) => LEVEL_ORDER.map((level) => [x, `level:${level}`] as const))
+        .find(([x, target]) => trainsOn(target, x) && !allAssignments.some((a) => a.day === x && assignmentTarget(a) === target));
+      show(draftFor(slot?.[1] ?? defaultTarget(initialDay), slot?.[0] ?? initialDay, { lesson: preset.lesson }));
+    }
+  }, [presetDone, presetReady]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const [kind, id] = (draft?.target ?? 'level:mid').split(':');
+  const who = draft ? targetLabel(draft.target) : '';
+  const canTrain = (index: number) => Boolean(draft && trainsOn(draft.target, next14[index]!));
+  const availableDays = next14.filter((_, i) => canTrain(i));
+  const validDates = availableDays.filter((d) => draft?.dates.includes(d));
+  const hasWorkout = (d: string) => allAssignments.some((a) => a.day === d && assignmentTarget(a) === draft?.target);
+  // Still editing while the target is the original one; another target makes it a new workout and keeps the original.
+  const isEdit = Boolean(draft?.editing && draft.target === assignmentTarget(draft.editing));
+  const replaced = validDates.filter((d) => hasWorkout(d) && !(isEdit && d === draft?.editing?.day));
+  const items = (draft?.rows ?? []).filter((r) => r.exercise || r.combo).map(itemInput);
+  const validItems = items.length > 0 && items.every((i) => whole(i.sets) && (i.combo || whole(i.reps)));
+  const editingSame = isEdit && validDates.length === 1 && validDates[0] === draft?.editing?.day;
+  const blocker = !draft ? null : !items.length ? 'Chọn ít nhất một bài.'
+    : !validItems ? 'Số hiệp, số rep hoặc giây phải là số nguyên lớn hơn 0.'
+    : validDates.length ? null : draft.dates.length ? `${who} nghỉ vào ngày đã chọn, chọn ngày khác.` : 'Chọn ít nhất một ngày.';
+  const lessonTaken = lessonName !== null && (lessons.data ?? []).some((l) => l.name.trim().toLocaleLowerCase('vi') === lessonName.trim().toLocaleLowerCase('vi'));
+  const lessonReady = (name: string | null): name is string => name !== null && validItems && Boolean(name.trim()) && !lessonTaken;
+
   const assign = useMutation({
-    mutationFn: () => {
-      const [kind, id] = target.split(':') as ['level' | 'member', string];
-      const lesson = lessons.data!.find((l) => l.id === lessonId)!;
-      return api.assignWorkout({ level: kind === 'level' ? (id as Level) : null, user: kind === 'member' ? id : null },
-        [...dates].sort(), lesson.items.map(({ section, exercise, combo, sets, reps }) => ({ section, exercise, combo, sets, reps })), note.trim());
+    mutationFn: (v: { target: string; dates: string[]; items: ItemInput[]; note: string; same: boolean }) => {
+      const [k, value] = v.target.split(':');
+      return api.assignWorkout({ level: k === 'level' ? value as Level : null, user: k === 'member' ? value! : null }, v.dates, v.items, v.note);
     },
-    onSuccess: (n) => { setMessage(`Đã giao bài cho ${n} ngày.`); setDates([]); return qc.invalidateQueries(); },
-    onError: (e) => setMessage(errorText(e)),
+    onSuccess: (n, v) => {
+      const name = targetLabel(v.target);
+      setMessage({ at: 'day', text: v.same ? `Đã lưu bài của ${name}.`
+        : n === 1 ? `Đã giao bài cho ${name} · ${dayLabel(v.dates[0]!)}.` : `Đã giao bài cho ${name} · ${n} ngày.` });
+      if (next7.includes(v.dates[0]!)) setDay(v.dates[0]!);
+      close();
+      return qc.invalidateQueries();
+    },
+    onError: (e) => setMessage({ at: 'form', text: errorText(e) }),
+  });
+  const remove = useMutation({
+    mutationFn: (assignmentId: string) => api.deleteAssignment(assignmentId),
+    onSuccess: (_, assignmentId) => {
+      setConfirmDelete(null);
+      if (draft?.editing?.id === assignmentId) { if (isEdit) close(); else change({ editing: null }); }
+      setMessage({ at: 'day', text: 'Đã xóa bài.' });
+      return qc.invalidateQueries();
+    },
+  });
+  const save = useMutation({
+    mutationFn: (name: string) => api.saveLesson(null, name, draft?.note.trim() ?? '', items),
+    onSuccess: (_, name) => { setLessonName(null); setMessage({ at: 'form', text: `Đã lưu giáo án ${name}.` }); return qc.invalidateQueries({ queryKey: ['lessons'] }); },
+    onError: (e) => setMessage({ at: 'form', text: errorText(e) }),
   });
 
   const missing = new Set((plan.data ?? []).filter((c) => c.state === 'missing').map((c) => c.day)).size;
-  const next14 = Array.from({ length: 14 }, (_, i) => addDays(today, i));
+  const cells = new Map((plan.data ?? []).map((c) => [`${c.level}:${c.day}`, c.state]));
+  const shortDay = (d: string) => d === today ? 'Nay' : WEEKDAY_SHORT[weekday(d)];
+  const number = (d: string) => Number(d.slice(8));
+  const ddmm = (d: string) => `${number(d)}/${Number(d.slice(5, 7))}`;
+  const dayList = (days: string[]) => days.map((d) => `${shortDay(d)} ${ddmm(d)}`).join(', ');
+  const anyoneTrains = roster?.some((r) => r.status !== 'rest');
+  // Recent workouts to copy, newest first, each distinct workout once.
+  const recent = [...allAssignments].sort((a, b) => b.day.localeCompare(a.day))
+    .filter((a, i, list) => list.findIndex((b) => JSON.stringify([b.items.map(itemInput), b.note]) === JSON.stringify([a.items.map(itemInput), a.note])) === i);
 
   return (
     <>
-      <section className="card"><div className="sec-h"><h3>Kế hoạch 7 ngày tới</h3>
-        <span className="small muted">{missing ? `Còn ${missing} ngày chưa giao` : 'Đã giao đủ'}</span></div>
-        <div className="pgrid" role="table" aria-label="Kế hoạch">
-          {(plan.data ?? []).map((c) => (
-            <span key={`${c.day}-${c.level}`} role="cell" className={`pg ${c.state}`} title={`${LEVELS[c.level]} · ${dayLabel(c.day)}`}>
-              {c.state === 'assigned' ? '✓' : c.state === 'missing' ? '+' : '–'}
-            </span>
+      <Panel as="section" className="card">
+        <div className="sec-h plan-head"><h3>Kế hoạch 7 ngày tới</h3>
+          <span className="small muted">{plan.isError ? 'Không tải được' : !plan.data ? 'Đang tải…' : missing ? `Còn ${missing} ngày chưa giao` : 'Đã giao đủ'}</span>
+        </div>
+        <div className="pgrid" role="group" aria-label="Kế hoạch">
+          <span />
+          {next7.map((d) => <ActionButton key={d} type="button" className="pg-h" aria-pressed={d === day}
+            aria-label={dayLabel(d)} onClick={() => { setDay(d); setMessage(null); setConfirmDelete(null); }}>{shortDay(d)}<br />{number(d)}</ActionButton>)}
+          {LEVEL_ORDER.map((level) => (
+            <Fragment key={level}>
+              <span className="pg-l">{LEVELS[level]}</span>
+              {next7.map((d) => {
+                const state = cells.get(`${level}:${d}`);
+                const label = `Nhóm ${LEVELS[level]}, ${dayLabel(d)} · ${state ? STATE_LABEL[state] : 'chưa có dữ liệu'}`;
+                return <ActionButton key={d} type="button" className={`pg ${state ?? 'rest'}`} title={label} aria-label={label}
+                  disabled={!state || state === 'rest'} onClick={() => {
+                    const existing = allAssignments.find((a) => a.day === d && a.targetLevel === level);
+                    request(draftFor(`level:${level}`, d, { editing: existing }));
+                  }}>{state === 'assigned' ? '✓' : state === 'missing' ? '+' : '–'}</ActionButton>;
+              })}
+            </Fragment>
           ))}
         </div>
-      </section>
+        <p className="small muted">Bấm ô để giao hoặc sửa · ✓ đã giao · + chưa giao · – nghỉ</p>
+      </Panel>
 
-      <section className="card"><h3>Giao bài mới</h3>
+      <Panel as="section" className="card" aria-label="Bài trong ngày">
+        <div><h3>{day === today ? 'Hôm nay' : dayLabel(day)}</h3>
+          {roster && <p className="small muted">{anyoneTrains ? `${roster.length - rest.length} người tập` : 'Cả nhóm nghỉ'}{anyoneTrains && rest.length ? ` · nghỉ: ${rest.map((r) => r.name).join(', ')}` : ''}</p>}</div>
+        {message?.at === 'day' && <p className="small" role="status">{message.text}</p>}
+        {assignments.isError ? <p className="err" role="alert">{errorText(assignments.error)}</p>
+          : assignments.isPending ? <p className="small muted">Đang tải…</p>
+          : onDate.length === 0 ? <p className="muted">Chưa giao bài nào.</p>
+          : onDate.map((a) => {
+            const covered = roster?.filter((r) => r.status !== 'rest' && (a.targetUser ? r.userId === a.targetUser
+              : r.level === a.targetLevel && !onDate.some((other) => other.targetUser === r.userId)));
+            const resting = covered?.length === 0;
+            return (
+              <div className="row asg-item" key={a.id}>
+                <div className="grow">
+                  <b>{targetName(a)}</b> <span className="small muted">{[a.targetUser && 'bài riêng', resting ? 'nghỉ ngày này'
+                    : !a.targetUser && covered?.length && day > today && covered.map((r) => r.name).join(', ')].filter(Boolean).map((t) => `· ${t}`).join(' ')}</span>
+                  <p className="small muted">{a.items.map((i) => `${i.name} ${dose(i)}`).join(' · ')}</p>
+                </div>
+                {covered && !resting && day <= today && <span className="pill">{covered.filter((r) => r.done).length}/{covered.length} xong</span>}
+                {covered && !resting && day <= today && <details className="assignment-outcomes">
+                  <summary>Kết quả từng người</summary>
+                  {covered.map((member) => <div key={member.userId}>
+                    <b>{member.name}</b> · {member.done ? 'Đã hoàn thành' : 'Chưa hoàn thành'}
+                    {completed.get(member.userId)?.items.length ? ` · ${completed.get(member.userId)?.items.length} bài` : ''}
+                    {skips.data?.filter((skip) => skip.userId === member.userId).map((skip, i) => <p key={i} className="small muted">{skip.exerciseName}: {skip.reason}</p>)}
+                  </div>)}
+                </details>}
+                {confirmDelete === a.id ? <>
+                  <ActionButton type="button" className="btn sm danger" disabled={remove.isPending} onClick={() => remove.mutate(a.id)}>Xác nhận xóa</ActionButton>
+                  <ActionButton type="button" className="btn sm" disabled={remove.isPending} onClick={() => setConfirmDelete(null)}>Thôi</ActionButton>
+                </> : <>
+                  <ActionButton type="button" className="btn sm" aria-label={`Sửa bài của ${targetName(a)}`}
+                    onClick={() => request(draftFor(assignmentTarget(a), a.day, { editing: a }))}>Sửa</ActionButton>
+                  <ActionButton type="button" className="btn sm ghost danger" aria-label={`Xóa bài của ${targetName(a)}`} onClick={() => setConfirmDelete(a.id)}>Xóa</ActionButton>
+                </>}
+              </div>
+            );
+          })}
+        {remove.isError && <p className="err" role="alert">{errorText(remove.error)}</p>}
+        {!draft && anyoneTrains && <ActionButton type="button" className="btn sm back" onClick={() => request(draftFor(defaultTarget(day), day))}>+ Giao bài</ActionButton>}
+      </Panel>
+
+      {draft && <form ref={form} className="card assign-form" aria-label="Soạn bài" onSubmit={(e) => {
+        e.preventDefault();
+        if (!blocker && !assign.isPending) assign.mutate({ target: draft.target, dates: validDates, items, note: draft.note.trim(), same: editingSame });
+      }}>
+        <h3>{isEdit ? 'Sửa bài' : 'Bài mới'}</h3>
         <label className="field"><span>Giao cho</span>
-          <select value={target} onChange={(e) => setTarget(e.target.value)}>
-            <optgroup label="Theo nhóm level">{(Object.keys(LEVELS) as Level[]).map((l) => <option key={l} value={`level:${l}`}>Nhóm {LEVELS[l]}</option>)}</optgroup>
-            <optgroup label="Từng thành viên">{(roster.data ?? []).map((r) => <option key={r.userId} value={`member:${r.userId}`}>{r.name}</option>)}</optgroup>
-          </select></label>
-        <label className="field"><span>Giáo án</span>
-          <select value={lessonId} onChange={(e) => setLessonId(e.target.value)}>
-            <option value="">Chọn giáo án…</option>
-            {(lessons.data ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-          </select></label>
-        <div className="field"><span>Áp dụng cho các ngày</span>
-          <div className="dategrid">
-            {next14.map((d) => (
-              <button key={d} type="button" className="dc" aria-pressed={dates.includes(d)}
-                onClick={() => setDates((l) => (l.includes(d) ? l.filter((x) => x !== d) : [...l, d]))}>
-                {`${WEEKDAY_SHORT[weekday(d)]} ${Number(d.slice(8))}`}
-              </button>
-            ))}
-          </div></div>
-        <label className="field"><span>Ghi chú cho người tập</span><textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
-        {message && <p className="small" role="status">{message}</p>}
-        <button type="button" className="btn pri" disabled={!lessonId || dates.length === 0 || assign.isPending} onClick={() => assign.mutate()}>
-          {dates.length ? `Giao bài cho ${dates.length} ngày` : 'Chọn ngày để giao bài'}
-        </button>
-      </section>
+          <Select value={draft.target} onChange={(e) => change({ target: e.target.value })}>
+            <optgroup label="Theo nhóm level">{LEVEL_ORDER.map((level) => <option key={level} value={`level:${level}`}>Nhóm {LEVELS[level]}</option>)}</optgroup>
+            <optgroup label="Từng thành viên">{(rosterOf(draft.dates[0] ?? day) ?? everyone).map((r) => <option key={r.userId} value={`member:${r.userId}`}>{r.name} · {LEVELS[r.level]}{r.status === 'rest' ? ' · nghỉ' : ''}</option>)}</optgroup>
+          </Select>
+        </label>
+        {draft.editing && !isEdit && <p className="small muted">Bài của {targetName(draft.editing)} vẫn giữ nguyên; đây sẽ là bài mới cho {who}.</p>}
+        {kind === 'member' && <p className="small muted">Bài riêng thay bài của nhóm level người này trong ngày.</p>}
+        <label className="field"><span>Chép từ giáo án hoặc bài đã giao</span>
+          <Select aria-label="Giáo án hoặc bài đã giao" value="" onChange={(e) => {
+            const value = e.target.value;
+            const lesson = value.startsWith('ls:') ? lessons.data?.find((l) => l.id === value.slice(3)) : undefined;
+            const done = lesson ? undefined : allAssignments.find((a) => a.id === value);
+            if (lesson) change({ rows: rowsOf(lesson), note: lesson.note ?? '', source: `giáo án ${lesson.name}` });
+            if (done) change({ rows: rowsOf(done), note: done.note ?? '', source: `bài của ${targetName(done)} · ${dayLabel(done.day)}` });
+          }}>
+            <option value="">Chọn giáo án hoặc bài đã giao…</option>
+            <optgroup label="Giáo án">{(lessons.data ?? []).map((l) => <option key={l.id} value={`ls:${l.id}`}>{l.name} · {l.items.length} bài</option>)}</optgroup>
+            {recent.length > 0 && <optgroup label="Bài đã giao gần đây">{recent.map((a) =>
+              <option key={a.id} value={a.id}>{a.items.slice(0, 3).map((i) => i.name).join(', ')}{a.items.length > 3 ? '…' : ''} ({targetName(a)} · {dayLabel(a.day)})</option>)}</optgroup>}
+          </Select>
+        </label>
+        {draft.source && <p className="small muted">Đang dùng {draft.source}, sửa nếu cần.</p>}
+        <div className="field"><span>Bài tập · hiệp (hoặc vòng) · rep hoặc giây</span>
+          {draft.rows.map((r, index) => (
+            <div key={r.key} className="assign-exercise">
+              <Select aria-label={`Bài tập ${index + 1}`} value={r.combo ? `combo:${r.combo}` : r.exercise ?? ''} onChange={(e) => {
+                const pick = e.target.value;
+                changeRow(r.key, pick.startsWith('combo:') ? { exercise: null, combo: pick.slice(6) } : { exercise: pick || null, combo: null });
+              }}>
+                <option value="">Chọn bài…</option>
+                {(combos.data ?? []).length > 0 && <optgroup label="Combo">{combos.data?.map((c) => <option key={c.id} value={`combo:${c.id}`}>{c.code}</option>)}</optgroup>}
+                <optgroup label="Bài lẻ">{(exercises.data ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
+              </Select>
+              <Input type="number" inputMode="numeric" min={1} step={1} aria-label={r.combo ? 'Số vòng' : 'Số hiệp'} value={r.sets || ''} onChange={(e) => changeRow(r.key, { sets: Number(e.target.value) })} />
+              {r.combo ? <span className="small muted">vòng</span> : <Input type="number" inputMode="numeric" min={1} step={1}
+                aria-label={exercises.data?.find((x) => x.id === r.exercise)?.unit === 's' ? 'Số giây' : 'Số rep'}
+                value={r.reps || ''} onChange={(e) => changeRow(r.key, { reps: Number(e.target.value) })} />}
+              <ActionButton type="button" className="btn ghost" aria-label={`Xóa dòng ${index + 1}`} onClick={() => change({ rows: draft.rows.filter((x) => x.key !== r.key) })}>×</ActionButton>
+            </div>
+          ))}
+          <ActionButton type="button" className="btn sm back" onClick={() => change({ rows: [...draft.rows, { ...blankItem, key: nextKey.current++ }] })}>+ Thêm bài</ActionButton>
+        </div>
+        <label className="field"><span>Ghi chú cho người tập</span>
+          <Textarea value={draft.note} placeholder="Tempo, thời gian nghỉ, lưu ý chấn thương…" onChange={(e) => change({ note: e.target.value })} />
+        </label>
+        <div className="field"><span>Ngày</span>
+          <p className="small">{validDates.length ? dayList(validDates) : 'Chưa có ngày nào.'}</p>
+          {replaced.length > 0 && <p className="small warn-t">{dayList(replaced)} đã có bài, bài mới sẽ thay bài cũ.</p>}
+          {!moreDays ? <ActionButton type="button" className="btn ghost sm back" onClick={() => setMoreDays(true)}>
+            {validDates.length ? '+ Giao thêm ngày khác' : 'Chọn ngày'}</ActionButton> : <>
+            <div className="chips">
+              <ActionButton type="button" className="chip" onClick={() => change({ dates: next7.filter((_, i) => canTrain(i)) })}>Mọi ngày tập 7 ngày tới</ActionButton>
+              <ActionButton type="button" className="chip" onClick={() => change({ dates: availableDays })}>14 ngày tới</ActionButton>
+            </div>
+            <DayGrid className="dategrid">
+              {next14.map((d, i) => {
+                const trains = canTrain(i);
+                const status = !trains ? 'nghỉ' : hasWorkout(d) ? 'có bài' : '';
+                return <ActionButton key={d} type="button" className={`dc${trains ? '' : ' rest'}`}
+                  aria-label={`${WEEKDAY_SHORT[weekday(d)]} ${ddmm(d)}${status ? ` · ${status}` : ''}`}
+                  aria-pressed={validDates.includes(d)} disabled={!trains}
+                  onClick={() => change({ dates: draft.dates.includes(d) ? draft.dates.filter((x) => x !== d) : [...draft.dates, d] })}>
+                  <small>{shortDay(d)}</small><b>{number(d)}</b><i>{status}</i>
+                </ActionButton>;
+              })}
+            </DayGrid>
+            {rosters.some((r) => r.isError) && <p className="err" role="alert">Không tải được lịch tập của một số ngày.</p>}
+          </>}
+        </div>
+        {message?.at === 'form' && <p className="small" role="status">{message.text}</p>}
+        {blocker && <p className="small muted" id="assign-blocker">{blocker}</p>}
+        <div className="row">
+          <ActionButton type="submit" className="btn pri grow" aria-describedby={blocker ? 'assign-blocker' : undefined}
+            disabled={Boolean(blocker) || assign.isPending}>
+            {editingSame ? 'Lưu thay đổi' : validDates.length > 1 ? `Giao bài cho ${validDates.length} ngày` : 'Giao bài'}
+          </ActionButton>
+          <ActionButton type="button" className="btn" onClick={close}>Hủy</ActionButton>
+        </div>
+        {lessonName === null ?
+          <ActionButton type="button" className="btn ghost sm back" disabled={!validItems} onClick={() => setLessonName('')}>Lưu bài này thành giáo án</ActionButton>
+          : <div className="field">
+            <div className="row">
+              {/* Enter here saves the lesson; it must not submit the form, which would assign the workout. */}
+              <Input className="grow" aria-label="Tên giáo án" placeholder="Tên giáo án, VD: Pull day B" value={lessonName} onChange={(e) => setLessonName(e.target.value)}
+                onKeyDown={(e) => { if (e.key !== 'Enter') return; e.preventDefault(); if (lessonReady(lessonName) && !save.isPending) save.mutate(lessonName.trim()); }} />
+              <ActionButton type="button" className="btn sm pri" disabled={!lessonReady(lessonName) || save.isPending} onClick={() => save.mutate(lessonName.trim())}>Lưu</ActionButton>
+              <ActionButton type="button" className="btn sm" onClick={() => setLessonName(null)}>Thôi</ActionButton>
+            </div>
+            {lessonTaken && <p className="small warn-t">Thư viện đã có giáo án tên này.</p>}
+          </div>}
+      </form>}
+
+      {pending && draft && <ConfirmDialog title="Bỏ bài đang soạn?" confirmLabel="Bỏ bài này" onClose={() => setPending(null)} onConfirm={() => show(pending)}>
+        <p>Bài cho {who}{validDates.length ? ` · ${dayList(validDates)}` : ''} chưa được lưu.</p>
+      </ConfirmDialog>}
     </>
   );
 }

@@ -1,8 +1,9 @@
-// spec: training-calendar (Daily confirmation), daily-log (Tick and skip, Completing a day), park-sessions (Location)
-import { screen, waitFor } from '@testing-library/react';
+// spec: training-calendar (Daily confirmation), daily-log (Tick and skip, Completing a day), park-sessions (Location),
+//       workout-assignment (Planning view)
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeApi, TODAY } from '../../test/fakeApi';
+import { fakeApi, phi, TODAY } from '../../test/fakeApi';
 import { renderWithQuery } from '../../test/render';
 import type { Api, Assignment, Session } from '../../shared/api/types';
 import { CalendarScreen } from './CalendarScreen';
@@ -59,6 +60,16 @@ describe('CalendarScreen', () => {
     expect(h.api.skip).toHaveBeenCalledWith(1, 'Đau gối');
   });
 
+  it('spells out a combo with the exercise names', async () => {
+    vi.mocked(h.api.myAssignment).mockResolvedValue({ ...workout, items: [{
+      position: 1, section: 'main', exercise: null, combo: 'c5md', sets: 10, reps: 1, name: '5md', unit: 'round',
+      parts: [{ exercise: 'pullup', reps: 5 }, { exercise: 'pushup', reps: 10 }],
+    }] });
+    vi.mocked(h.api.dayEntry).mockResolvedValue({ day: TODAY, mode: 'self', completedAt: null, progress: [] });
+    renderWithQuery(<CalendarScreen />);
+    expect(await screen.findByText('5 Pull-up + 10 Push-up')).toBeInTheDocument();
+  });
+
   it('completes the day once every exercise is handled', async () => {
     const user = userEvent.setup();
     vi.mocked(h.api.dayEntry).mockResolvedValue({
@@ -68,5 +79,44 @@ describe('CalendarScreen', () => {
     renderWithQuery(<CalendarScreen />);
     await user.click(await screen.findByRole('button', { name: 'Hoàn thành (bỏ qua 1 bài)' }));
     await waitFor(() => expect(h.api.completeDay).toHaveBeenCalled());
+  });
+});
+
+describe('CalendarScreen · leader shortcut', () => {
+  beforeEach(() => {
+    h.api = fakeApi(phi);
+    vi.mocked(h.api.sessions).mockResolvedValue([park]);
+    vi.mocked(h.api.myAssignment).mockResolvedValue(workout);
+    vi.mocked(h.api.planOverview).mockResolvedValue([
+      { day: TODAY, level: 'base', state: 'rest' }, { day: TODAY, level: 'mid', state: 'missing' }, { day: TODAY, level: 'adv', state: 'assigned' },
+      { day: '2026-11-27', level: 'base', state: 'assigned' }, { day: '2026-11-27', level: 'mid', state: 'assigned' },
+      { day: '2026-11-27', level: 'adv', state: 'assigned' },
+    ]);
+  });
+
+  it('says which groups still need a workout that day and opens it in Giao bài', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<CalendarScreen />);
+    const link = await screen.findByRole('link', { name: /Giao bài · hôm nay/ });
+    expect(link).toHaveAttribute('href', `#assign/${TODAY}`);
+    expect(await within(link).findByText('Chưa giao: Trung cấp')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^T6, 27\/11/ }));
+    expect(await screen.findByRole('link', { name: /Giao bài · T6, 27\/11.*Đã giao đủ/ })).toHaveAttribute('href', '#assign/2026-11-27');
+  });
+
+  it('is only offered for the two weeks the leader can plan', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<CalendarScreen />);
+    await screen.findByRole('link', { name: /Giao bài · hôm nay/ });
+    await user.click(screen.getByRole('button', { name: 'Tuần trước' }));
+    await user.click(await screen.findByRole('button', { name: /^T2, 16\/11/ }));
+    expect(screen.queryByRole('link', { name: /Giao bài/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tuần sau' }));
+    await user.click(screen.getByRole('button', { name: 'Tuần sau' }));
+    await user.click(screen.getByRole('button', { name: 'Tuần sau' }));
+    await user.click(await screen.findByRole('button', { name: /^T2, 07\/12/ }));
+    expect(await screen.findByRole('link', { name: /Giao bài · T2, 07\/12/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^T5, 10\/12/ }));
+    expect(screen.queryByRole('link', { name: /Giao bài/ })).not.toBeInTheDocument();
   });
 });
