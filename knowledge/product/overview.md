@@ -8,7 +8,7 @@ tags: [product, overview]
 
 # App overview
 
-**Last updated:** 2026-12-08 (version 0.5.0)
+**Last updated:** 2026-12-08 (version 0.5.1)
 
 A one-page map of the app. Details and reasons live in the linked decisions and in `openspec/specs/`; when they disagree, they win and this page is fixed.
 
@@ -78,8 +78,8 @@ Each row is one spec in `openspec/specs/<capability>/spec.md`.
 ## Where it stands
 
 - Archived OpenSpec changes: baseline from prototype, leader management UI, photo and challenge flows, push notifications, end-to-end tests (all 2026-11-28).
-- In progress on `feature/leader-photos-push-e2e` (not yet committed): migrations `assignment_overview`, `member_schedule_overview`, `photo_feed`; shared `Avatar`; visual parity spec.
-- Version 0.5.0 (2026-12-08, tag `v0.5.0`): first numbered version of the app (root and `apps/web` `package.json`).
+- On `feature/leader-photos-push-e2e` (pushed, not yet merged into `main`): migrations `assignment_overview`, `member_schedule_overview`, `photo_feed`; shared `Avatar`; visual parity spec.
+- Version 0.5.1 (2026-12-08, tag `v0.5.1`): Giao bài keeps the workout being written across tabs and screens. 0.5.0 (tag `v0.5.0`) was the first numbered version (root and `apps/web` `package.json`).
 - Duplicate information removed screen by screen on 2026-12-07 (rule in `docs/ui-spec.md` §5, "Say it once per screen"), and the prototype follows the same rule since 2026-12-08.
 - Giao bài simplified for the leader on 2026-12-08 (rules in `docs/ui-spec.md` §5); the prototype mirrors it. Trial data now gives each level its own workout and note today (the same as the prototype seed, v11), the last workout of each level, two days planned ahead and Đông's own workout.
 - Visual parity with the Chakra prototype (`prototype/chakra`, built from `prototype/index.html`): all four tabs and the leader screens within the 15% limit on 2026-12-08, light and dark. What still differs is seed data (the trial group has a park session today, level rest days follow the real plans) and spec rules that win over the prototype (only the leader creates challenges or sets the cover).
