@@ -1,6 +1,7 @@
 # Log
 
 ## 2026-12-08
+- Demo v5 published to GitHub Pages: the prototype of 0.5.1 (tag `v5` in `calis-demo`).
 - Version 0.5.1 (tag `v0.5.1`): Giao bài keeps the workout being written and the day looked at when the leader goes to Thư viện, Thành viên or another screen, until the page reloads; days that have passed drop out and a link from Lịch shows its own day. A lesson or member from the other tabs asks before replacing unsaved work. The prototype does the same (the Lịch card no longer closes the draft).
 - Version 0.5.0 (tag `v0.5.0`), the first numbered version: `package.json` of the repo and `apps/web`.
 - Giao bài simplified for the leader: one editor (`Bài mới` / `Sửa bài`) opened from a plan cell, `Sửa`, `+ Giao bài`, a lesson or a member; it starts from the target's last workout and says which; the reason sits under a disabled button; replaced days are named first; unsaved work is never dropped without asking; looking at another day keeps the draft; deleting asks inline. A lesson from the library fills the first group and day still open; `Giao bài riêng` opens the member's own workout if there is one. See `docs/ui-spec.md` §5.
