@@ -13,6 +13,8 @@
     "node": ">=22"
   },
   "scripts": {
+    "start": "npm run dev:local -w @calis/web",
+    "dev": "npm run dev -w @calis/web",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "check:specs": "openspec validate --all --strict",

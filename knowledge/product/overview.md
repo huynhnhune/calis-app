@@ -60,7 +60,7 @@ Each row is one spec in `openspec/specs/<capability>/spec.md`.
 | Process | OpenSpec (every scenario maps to a test with the same name), TDD, OKF for this bundle ([/decisions/process.md](/decisions/process.md)) |
 | Runtime | Node from `.nvmrc`, npm workspaces monorepo |
 
-**Trial mode** (`npm run dev:local -w @calis/web`): the real migrations run in the browser on PGlite with a seeded ten-member group; the "Đang xem với tư cách" picker switches member; data is lost on reload. Playwright runs against it. It does not cover Supabase Auth email, Storage policies or real push delivery; those are checked by hand on the dev project ([/decisions/e2e-trial-mode.md](/decisions/e2e-trial-mode.md)).
+**Trial mode** (`npm start` from the repo root, same as `npm run dev:local -w @calis/web`): the real migrations run in the browser on PGlite with a seeded ten-member group; the "Đang xem với tư cách" picker switches member; data is lost on reload. Playwright runs against it. It does not cover Supabase Auth email, Storage policies or real push delivery; those are checked by hand on the dev project ([/decisions/e2e-trial-mode.md](/decisions/e2e-trial-mode.md)).
 
 ## Repository map
 

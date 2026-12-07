@@ -21,10 +21,11 @@ Every scenario in `openspec/` maps to a test whose name is the scenario name.
 
 ```bash
 npm install
+npm start                # app in trial mode, no Supabase needed (http://localhost:5173)
+npm run dev              # app against Supabase (needs apps/web/.env.local)
 npm run check            # OKF check · openspec validate --strict · type check · all tests
 npm test -w @calis/db    # database rules and permissions (PGlite, no Docker)
 npm test -w @calis/web   # UI component tests
-npm run dev -w @calis/web
 ```
 
 Use Node from `.nvmrc`. Set `OPENSPEC_TELEMETRY=0` to keep OpenSpec usage stats off.
