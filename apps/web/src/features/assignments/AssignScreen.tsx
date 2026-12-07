@@ -5,7 +5,7 @@ import { DayGrid } from '../../shared/ui/DayGrid';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, dayLabel, dose, WEEKDAY_SHORT, weekday } from '@calis/domain';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { api } from '../../shared/api';
@@ -27,6 +27,8 @@ export function AssignScreen() {
   const [showLessons, setShowLessons] = useState(false);
   const [memberProfile, setMemberProfile] = useState(false);
   const [preset, setPreset] = useState<{ lesson?: Lesson; member?: string }>({});
+  // One visit to this screen; a day in its link (#assign/<day>, from Lịch) is the day shown first.
+  const [visit] = useState<Visit>(() => ({ day: location.hash.split('/')[1] }));
   const openAssign = (value: typeof preset) => {
     setShowLessons(false);
     setMemberProfile(false);
@@ -43,7 +45,7 @@ export function AssignScreen() {
       </>}
       <ViewTabs label="Mục quản lý" value={tab} options={TABS} hideList={showLessons || memberProfile}
         onChange={(next) => { setPreset({}); setTab(next); }}>
-        {tab === 'assign' && <AssignPanel preset={preset} />}
+        {tab === 'assign' && <AssignPanel preset={preset} userId={me.data.id} visit={visit} />}
         {tab === 'library' && <LibraryPanel showLessons={showLessons} onLessons={(open) => {
           setShowLessons(open); document.body.scrollIntoView?.();
         }} onAssign={(lesson) => openAssign({ lesson })} />}
@@ -68,19 +70,35 @@ const whole = (n: number) => Number.isInteger(n) && n > 0;
 const snapshot = (d: Draft) => JSON.stringify([d.target, [...d.dates].sort(), d.rows.map(itemInput), d.note.trim()]);
 const sameDraft = (a: Draft, b: Draft) => a.target === b.target && a.editing?.id === b.editing?.id && a.dates[0] === b.dates[0];
 
+type Visit = { day?: string };
+/** What the leader leaves on Giao bài: the day looked at and the workout being written, with its unsaved state. */
+type Kept = { userId: string; visit: Visit; day: string; draft: Draft | null; pristine: string; moreDays: boolean; lessonName: string | null };
+// Kept per query client, so until the page reloads, another tab or screen never drops a workout being written.
+const kept = new WeakMap<QueryClient, Kept>();
+// Shared by every visit, so rows kept from an earlier one never share a key with new rows.
+let rowKey = 0;
+
 /**
  * One flow: the 7-day grid picks a level and day, the day card lists what is assigned, and the editor opens only
  * when the leader starts a workout (a grid cell, "Sửa", "+ Giao bài", a lesson or a member). A new workout starts
  * from the target's last one, one day by default; more days are one tap away. The editor keeps its own days, so
- * looking at another day never changes or drops a workout being written; replacing unsaved work asks first.
+ * looking at another day never changes or drops a workout being written; replacing unsaved work asks first. Both the
+ * day and the workout stay when the leader goes to another tab or screen and comes back.
  */
-function AssignPanel({ preset }: { preset: { lesson?: Lesson; member?: string } }) {
+function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; member?: string }; userId: string; visit: Visit }) {
   const today = api.today();
   const next14 = Array.from({ length: 14 }, (_, i) => addDays(today, i));
   const next7 = next14.slice(0, 7);
   const qc = useQueryClient();
   const form = useRef<HTMLFormElement>(null);
-  const nextKey = useRef(0);
+  // What this leader left here before, without the days that have passed since.
+  const [left] = useState(() => {
+    const before = kept.get(qc);
+    if (before?.userId !== userId) return undefined;
+    if (!before.draft) return before;
+    const draft = { ...before.draft, dates: before.draft.dates.filter((d) => d >= today) };
+    return { ...before, draft, pristine: snapshot(before.draft) === before.pristine ? snapshot(draft) : before.pristine };
+  });
   const plan = useQuery({ queryKey: ['plan'], queryFn: () => api.planOverview() });
   const lessons = useQuery({ queryKey: ['lessons'], queryFn: () => api.lessons() });
   const exercises = useQuery({ queryKey: ['exercises'], queryFn: () => api.exercises() });
@@ -89,21 +107,27 @@ function AssignPanel({ preset }: { preset: { lesson?: Lesson; member?: string } 
   const to = next14[13]!;
   const assignments = useQuery({ queryKey: ['assignment-overview', from, to], queryFn: () => api.assignmentOverview(from, to) });
   const rosters = useQueries({ queries: next14.map((day) => ({ queryKey: ['roster', day], queryFn: () => api.roster(day) })) });
-  const [initialDay] = useState(() => {
-    const requested = location.hash.split('/')[1];
-    return typeof requested === 'string' && next14.includes(requested) ? requested : today;
-  });
+  // A day in a new link wins; coming back from Thư viện or Thành viên keeps the day the leader picked.
+  const [initialDay] = useState(() => [left?.visit === visit ? undefined : visit.day, left?.day]
+    .find((d): d is string => d !== undefined && next14.includes(d)) ?? today);
   const [day, setDay] = useState(initialDay);
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const [pristine, setPristine] = useState('');
+  const [draft, setDraft] = useState<Draft | null>(left?.draft ?? null);
+  const [pristine, setPristine] = useState(left?.pristine ?? '');
   const [pending, setPending] = useState<Draft | null>(null);
-  const [moreDays, setMoreDays] = useState(false);
-  const [lessonName, setLessonName] = useState<string | null>(null);
+  const [moreDays, setMoreDays] = useState(left?.moreDays ?? false);
+  const [lessonName, setLessonName] = useState<string | null>(left?.lessonName ?? null);
   // Where a message belongs: the day card (assigned, deleted) or the editor (lesson saved, errors).
   const [message, setMessage] = useState<{ text: string; at: 'day' | 'form' } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  useEffect(() => { kept.set(qc, { userId, visit, day, draft, pristine, moreDays, lessonName }); },
+    [qc, userId, visit, day, draft, pristine, moreDays, lessonName]);
   const openKey = draft ? `${draft.target}|${draft.editing?.id ?? ''}|${draft.dates[0] ?? ''}` : '';
-  useEffect(() => { if (openKey) form.current?.scrollIntoView?.({ block: 'start' }); }, [openKey]);
+  // A workout the leader opens scrolls into view; one kept from before stays below the plan, as it was.
+  const scrolledTo = useRef(openKey);
+  useEffect(() => {
+    if (openKey && openKey !== scrolledTo.current) form.current?.scrollIntoView?.({ block: 'start' });
+    scrolledTo.current = openKey;
+  }, [openKey]);
 
   const allAssignments = assignments.data ?? [];
   const rosterOf = (d: string) => rosters[next14.indexOf(d)]?.data;
@@ -130,7 +154,7 @@ function AssignPanel({ preset }: { preset: { lesson?: Lesson; member?: string } 
   const completed = new Map((roster ?? []).map((member, i) => [member.userId, outcomes[i]?.data]));
 
   const rowsOf = (source?: Pick<Lesson, 'items'>) =>
-    (source?.items.length ? source.items.map(itemInput) : [blankItem]).map((item) => ({ ...item, key: nextKey.current++ }));
+    (source?.items.length ? source.items.map(itemInput) : [blankItem]).map((item) => ({ ...item, key: rowKey++ }));
   /**
    * Where a new workout starts. For one member: what their group does that day, else their own last workout, else
    * their group's last one. For a group: its last workout. The label tells the leader which one it was.
@@ -168,17 +192,20 @@ function AssignPanel({ preset }: { preset: { lesson?: Lesson; member?: string } 
     if (next7.includes(next.dates[0]!)) setDay(next.dates[0]!);
   };
   const dirty = Boolean(draft) && snapshot(draft!) !== pristine;
-  /** Opens a workout; unsaved changes to another one are only dropped after the leader agrees. */
+  /** Replaces the workout being written; unsaved changes are only dropped after the leader agrees. */
+  const replace = (next: Draft) => { if (dirty) setPending(next); else show(next); };
+  /** Opens a workout; the one already open stays as it is. */
   const request = (next: Draft) => {
     if (draft && sameDraft(draft, next)) { form.current?.scrollIntoView?.({ block: 'start' }); return; }
-    if (dirty) setPending(next); else show(next);
+    replace(next);
   };
   const close = () => { setDraft(null); setPending(null); setMoreDays(false); setLessonName(null); };
   const change = (patch: Partial<Draft>) => setDraft((d) => d && { ...d, ...patch });
   const changeRow = (key: number, patch: Partial<ItemInput>) =>
     setDraft((d) => d && { ...d, rows: d.rows.map((r) => r.key === key ? { ...r, ...patch } : r) });
 
-  // Lessons and members from the other tabs open the editor once the day's data is in.
+  // Lessons and members from the other tabs open the editor once the day's data is in, from the day the leader
+  // was looking at. Unsaved work kept from before is only replaced after the leader agrees.
   const [presetDone, setPresetDone] = useState(!(preset.lesson || preset.member));
   const presetReady = !assignments.isPending && rosters.every((r) => !r.isPending);
   useEffect(() => {
@@ -188,12 +215,13 @@ function AssignPanel({ preset }: { preset: { lesson?: Lesson; member?: string } 
       // The member's next training day; a personal workout already there opens for editing.
       const target = `member:${preset.member}`;
       const d = next14.find((x) => x >= initialDay && trainsOn(target, x)) ?? initialDay;
-      show(draftFor(target, d, { editing: allAssignments.find((a) => a.day === d && a.targetUser === preset.member) }));
+      request(draftFor(target, d, { editing: allAssignments.find((a) => a.day === d && a.targetUser === preset.member) }));
     } else if (preset.lesson) {
       // The first group and day in the grid that still needs a workout; else the day the leader came from.
+      // The lesson always replaces the rows, even when that workout is already open.
       const slot = next7.filter((x) => x >= initialDay).flatMap((x) => LEVEL_ORDER.map((level) => [x, `level:${level}`] as const))
         .find(([x, target]) => trainsOn(target, x) && !allAssignments.some((a) => a.day === x && assignmentTarget(a) === target));
-      show(draftFor(slot?.[1] ?? defaultTarget(initialDay), slot?.[0] ?? initialDay, { lesson: preset.lesson }));
+      replace(draftFor(slot?.[1] ?? defaultTarget(initialDay), slot?.[0] ?? initialDay, { lesson: preset.lesson }));
     }
   }, [presetDone, presetReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -372,7 +400,7 @@ function AssignPanel({ preset }: { preset: { lesson?: Lesson; member?: string } 
               <ActionButton type="button" className="btn ghost" aria-label={`Xóa dòng ${index + 1}`} onClick={() => change({ rows: draft.rows.filter((x) => x.key !== r.key) })}>×</ActionButton>
             </div>
           ))}
-          <ActionButton type="button" className="btn sm back" onClick={() => change({ rows: [...draft.rows, { ...blankItem, key: nextKey.current++ }] })}>+ Thêm bài</ActionButton>
+          <ActionButton type="button" className="btn sm back" onClick={() => change({ rows: [...draft.rows, { ...blankItem, key: rowKey++ }] })}>+ Thêm bài</ActionButton>
         </div>
         <label className="field"><span>Ghi chú cho người tập</span>
           <Textarea value={draft.note} placeholder="Tempo, thời gian nghỉ, lưu ý chấn thương…" onChange={(e) => change({ note: e.target.value })} />

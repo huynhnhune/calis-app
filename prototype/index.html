@@ -1801,12 +1801,13 @@ function showDraft(next){const N7=next14().slice(0,7);
   ui.draft={...next,date:N7.includes(next.dates[0])?next.dates[0]:ui.draft.date};ui.draftSnap=snapshot(ui.draft);
   ui.pendingDraft=null;ui.lessonName=null;ui.confirmDel=null;ui.err='';
   setTimeout(()=>{const f=document.querySelector('[data-form="assign"]');if(f)f.scrollIntoView({block:'start'})},30)}
-/** Opens a workout; unsaved changes to another one are only dropped after the leader agrees. */
+/** Replaces the workout being written; unsaved changes are only dropped after the leader agrees. */
+function replaceDraft(next){if(ui.draft.open&&snapshot(ui.draft)!==ui.draftSnap){ui.pendingDraft=next;return}showDraft(next)}
+/** Opens a workout; the one already open stays as it is. */
 function requestDraft(next){const dr=ui.draft;
   if(dr.open&&dr.target===next.target&&(dr.editing||null)===(next.editing||null)&&dr.dates[0]===next.dates[0]){
     const f=document.querySelector('[data-form="assign"]');if(f)f.scrollIntoView({block:'start'});return}
-  if(dr.open&&snapshot(dr)!==ui.draftSnap){ui.pendingDraft=next;return}
-  showDraft(next)}
+  replaceDraft(next)}
 function closeDraft(){Object.assign(ui.draft,{open:false,editing:null,more:false});ui.pendingDraft=null;ui.lessonName=null}
 
 /* ---------- render ---------- */
@@ -1939,11 +1940,12 @@ document.addEventListener('click',e=>{
     const items=ed.items.map(x=>({...x})).sort((x,y)=>SEC_ORDER.indexOf(x.sec)-SEC_ORDER.indexOf(y.sec));
     if(ed.id){const l=S.lessons.find(x=>x.id===ed.id);Object.assign(l,{name,note:ed.note,items})}else S.lessons.unshift({id:'l'+Date.now(),name,note:ed.note,items});
     ui.lessonEdit=null;ui.lessonErr='';toast('Đã lưu giáo án '+name);break}
-  // A lesson from the library fills the first group and day in the grid that still needs a workout.
-  case 'lgive':{const l=S.lessons.find(x=>x.id===id);ui.asub='give';location.hash='#assign';
-    const slot=next14().slice(0,7).flatMap(ds=>Object.keys(LEVELS).map(k=>[ds,'level:'+k])).find(([ds,tg])=>{const[,k]=tg.split(':');
+  // A lesson from the library fills the first group and day in the grid, from the day looked at, that still needs a
+  // workout. It always replaces the rows; unsaved work is only dropped after the leader agrees.
+  case 'lgive':{const l=S.lessons.find(x=>x.id===id),from=ui.draft.date;ui.asub='give';location.hash='#assign';
+    const slot=next14().slice(0,7).filter(ds=>ds>=from).flatMap(ds=>Object.keys(LEVELS).map(k=>[ds,'level:'+k])).find(([ds,tg])=>{const[,k]=tg.split(':');
       return S.members.some(m=>m.level===k&&!restingOn(m.id,ds))&&!S.assignments.some(a=>a.date===ds&&a.target.type==='level'&&a.target.id===k)});
-    showDraft(draftFor(slot?slot[1]:defaultTarget(TODAY),slot?slot[0]:TODAY,{lesson:l}));break}
+    replaceDraft(draftFor(slot?slot[1]:defaultTarget(from),slot?slot[0]:from,{lesson:l}));break}
   case 'savelesson':ui.lessonName='';setTimeout(()=>{const e=document.getElementById('ls-name');if(e)e.focus()},0);break;
   case 'lscancel':ui.lessonName=null;break;
   case 'lsconfirm':{const st=draftState(ui.draft),name=(ui.lessonName||'').trim();if(!lessonReady(st))break;
@@ -1993,11 +1995,12 @@ document.addEventListener('click',e=>{
   case 'habitopen':ui.habitOpen=!ui.habitOpen;break;
   case 'viewmem':ui.viewMember=id;window.scrollTo(0,0);break;
   case 'backmem':ui.viewMember=null;break;
-  // The member's next training day; a workout of their own already there opens for editing.
-  case 'memassign':{ui.viewMember=null;ui.asub='give';const ds=next14().find(d=>!restingOn(id,d))||TODAY;
-    showDraft(draftFor('member:'+id,ds,{editing:S.assignments.find(a=>a.date===ds&&a.target.type==='member'&&a.target.id===id)}));break}
+  // The member's next training day from the day looked at; a workout of their own already there opens for editing.
+  case 'memassign':{ui.viewMember=null;ui.asub='give';const from=ui.draft.date,ds=next14().find(d=>d>=from&&!restingOn(id,d))||from;
+    requestDraft(draftFor('member:'+id,ds,{editing:S.assignments.find(a=>a.date===ds&&a.target.type==='member'&&a.target.id===id)}));break}
   case 'crewopen':ui.crewOpen=!ui.crewOpen;break;
-  case 'leadgive':{const v=t.dataset.v;closeDraft();ui.draft.date=v;ui.draft.msg='';ui.asub='give';ui.viewMember=null;ui.err='';location.hash='#assign';break}
+  // The leader card on Lịch shows its day; a workout being written stays open.
+  case 'leadgive':{ui.draft.date=t.dataset.v;ui.draft.msg='';ui.confirmDel=null;ui.asub='give';ui.viewMember=null;ui.err='';location.hash='#assign';break}
   case 'openpast':ui.openPast=ui.openPast===id?null:id;ui.pastOpen=true;break;
   case 'pasttoggle':ui.pastOpen=!ui.pastOpen;break;
   case 'meopen':ui.meOpen=ui.meOpen===id?null:id;break;
