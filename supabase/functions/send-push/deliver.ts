@@ -11,13 +11,30 @@ export interface DeliveryDeps {
   remove(sub: Subscription): Promise<void>;
 }
 
+/** "T6 27/11" for '2026-11-27'. */
+function shortDay(day: string): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  const weekday = d.getUTCDay() === 0 ? 'CN' : `T${d.getUTCDay() + 1}`;
+  return `${weekday} ${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+}
+
+function assignedText(p: Record<string, unknown>): Omit<Message, 'url'> {
+  const from = typeof p.from === 'string' && p.from ? p.from : 'Trưởng nhóm';
+  const days = Array.isArray(p.days) ? p.days.filter((d): d is string => typeof d === 'string') : [];
+  const when = days.length === 0 ? '' : days.length === 1 ? ` · ${shortDay(days[0]!)}` : ` · ${days.length} ngày từ ${shortDay(days[0]!)}`;
+  return p.edited === true
+    ? { title: 'Bài tập của bạn đã thay đổi', body: `${from} vừa sửa bài riêng của bạn${when}.` }
+    : { title: 'Bạn có bài tập riêng', body: `${from} giao bài riêng cho bạn${when}.` };
+}
+
 const TEXT: Record<string, (p: Record<string, unknown>) => Omit<Message, 'url'>> = {
   reminder: () => ({ title: 'Hôm nay bạn chưa tập', body: 'Mở app để xác nhận hoặc hoàn thành buổi tập.' }),
   poke: () => ({ title: 'Có người nhắc bạn', body: 'Xác nhận buổi tập hôm nay nhé!' }),
   session_cancelled: (p) => ({ title: 'Buổi tập chung bị hủy', body: `Lý do: ${String(p.reason ?? '')}` }),
-  assigned: () => ({ title: 'Bạn có bài tập riêng', body: 'Anh Phi Le vừa giao bài cho bạn.' }),
+  assigned: assignedText,
+  comment: (p) => ({ title: `${String(p.from || 'Có người')} bình luận bài của bạn`, body: String(p.body ?? '') }),
 };
-const URL_FOR: Record<string, string> = { session_cancelled: '/#schedule' };
+const URL_FOR: Record<string, string> = { session_cancelled: '/#schedule', assigned: '/#today', comment: '/#group' };
 
 export function messageFor(n: Pick<Queued, 'kind' | 'payload'>): Message {
   const text = (TEXT[n.kind] ?? (() => ({ title: 'Calis Lê Văn Tám', body: 'Có cập nhật mới trong nhóm.' })))(n.payload ?? {});

@@ -138,6 +138,65 @@ describe('notifications', () => {
       expect(rows).toHaveLength(1);
       expect((rows[0] as { payload: { reason: string } }).payload.reason).toBe('Trời mưa');
     });
+
+    const personal = (user: string, days: string[], note: string | null = null) => g.db.as(g.leader,
+      `select public.assign_workout(null, $1, $2::date[], $3, $4)`,
+      [user, days, JSON.stringify([{ section: 'main', exercise: 'pullup', sets: 3, reps: 5 }]), note]);
+
+    it('Personal workout for several days', async () => {
+      const dong = await g.member('Đông', 'mid');
+      await subscribe(dong, 'https://push/dong');
+      await personal(dong, ['2026-11-27', '2026-11-28', '2026-11-30', '2026-12-01']);
+      expect(await queued(dong, 'assigned')).toEqual([{ payload: {
+        from: 'Phi Le', days: ['2026-11-27', '2026-11-28', '2026-11-30', '2026-12-01'], edited: false } }]);
+    });
+
+    it('Personal workout edited', async () => {
+      const dong = await g.member('Đông', 'mid');
+      await personal(dong, ['2026-11-26']); // before Đông allowed notifications: nothing queued
+      await subscribe(dong, 'https://push/dong');
+      await personal(dong, ['2026-11-26'], 'Bỏ dips.');
+      expect(await queued(dong, 'assigned')).toEqual([{ payload: { from: 'Phi Le', days: ['2026-11-26'], edited: true } }]);
+      // A group workout sends nothing.
+      await g.db.as(g.leader, `select public.assign_workout('mid', null, '{2026-11-27}', $1, null)`,
+        [JSON.stringify([{ section: 'main', exercise: 'pullup', sets: 3, reps: 5 }])]);
+      expect(await queued(dong, 'assigned')).toHaveLength(1);
+    });
+
+    it('New and replaced days together', async () => {
+      const dong = await g.member('Đông', 'mid');
+      await personal(dong, ['2026-11-27']); // before Đông allowed notifications: nothing queued
+      await subscribe(dong, 'https://push/dong');
+      await personal(dong, ['2026-11-27', '2026-11-28']);
+      expect(await queued(dong, 'assigned')).toEqual([{ payload: { from: 'Phi Le', days: ['2026-11-27', '2026-11-28'], edited: false } }]);
+    });
+
+    it('Personal workout deleted', async () => {
+      const dong = await g.member('Đông', 'mid');
+      await subscribe(dong, 'https://push/dong');
+      await personal(dong, ['2026-11-27']);
+      const [{ id }] = await g.db.admin<{ id: string }>(`select id from public.assignments where target_user = $1`, [dong]);
+      await g.db.as(g.leader, `select public.delete_assignment($1)`, [id]);
+      // Only the notification for assigning it: deleting sends nothing, to keep notifications few.
+      expect(await g.db.admin(`select kind from public.notification_queue where user_id = $1`, [dong])).toEqual([{ kind: 'assigned' }]);
+    });
+
+    it('Comment on my post', async () => {
+      const becky = await g.member('Becky', 'mid');
+      const dong = await g.member('Đông', 'mid');
+      await subscribe(becky, 'https://push/becky');
+      await subscribe(dong, 'https://push/dong');
+      const [{ id }] = await g.db.admin<{ id: string }>(
+        `insert into public.feed_events (group_id, actor, kind) values ($1, $2, 'checkin') returning id`, [g.id, becky]);
+      const comment = (u: string, body: string) =>
+        g.db.as(u, `insert into public.comments (event_id, user_id, body) values ($1, auth.uid(), $2)`, [id, body]);
+      await comment(dong, 'Đỉnh quá!');
+      await comment(becky, 'Cảm ơn nha');
+      await g.db.as(dong, `select public.toggle_reaction($1, 'fire')`, [id]);
+      expect(await queued(becky, 'comment')).toEqual([{ payload: { event_id: id, from: 'Đông', body: 'Đỉnh quá!' } }]);
+      expect(await queued(dong, 'comment')).toHaveLength(0);
+      expect(await g.db.admin(`select kind from public.notification_queue where user_id = $1`, [becky])).toHaveLength(1);
+    });
   });
 
   describe('Requirement: Opt-in subscriptions', () => {
