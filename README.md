@@ -12,7 +12,7 @@ Web PWA first, iOS later; every business rule lives in Supabase Postgres so both
 | `supabase/` | **TDD** (database) | Migrations (schema, row-level security, functions) and tests that run on PGlite |
 | `packages/domain/` | **TDD** (logic) | Pure TypeScript presentation helpers with unit tests |
 | `apps/web/` | **TDD** (UI) | React + Vite PWA; component tests against a fake API |
-| `docs/` | | UI spec and the app-building playbook |
+| `docs/` | | UI spec, the app-building playbook and lessons learned |
 | `prototype/`, `demo/`, `scripts/` | | Reviewed prototype, its standalone build, UI audit scripts |
 
 Every scenario in `openspec/` maps to a test whose name is the scenario name.

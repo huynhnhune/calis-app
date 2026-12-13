@@ -1,0 +1,108 @@
+# Calis Lê Văn Tám
+
+A training app for a group of ten friends who do calisthenics at Công viên Lê Văn Tám. One leader, Phi Le. Web PWA first, iOS later; every business rule lives in Supabase Postgres. See `README.md` and `knowledge/product/overview.md`.
+
+## How we work
+
+- Chat with the stakeholder in Vietnamese. Code, specs and documents are in English. The interface is in Vietnamese; standard metric names stay English.
+- **This repo uses the app team on the SDD/OpenSpec backbone.** Run every change through the `/build-feature` skill:
+  PO (BR) → stakeholder approves → SA (EA) → TL (FB cards) → dev-1..3 (worktrees) → qe-1..2 → TL merge → integration QE → TL report.
+  A typo or a log line can be done directly. A change already in `openspec/changes/` is resumed from where its artifacts stand.
+- Nothing is built without an approved scenario. Nothing is designed outside `design.md`. No dev works without an FB card. Every test carries its scenario's name (each test file lists its requirements in a `// spec:` header).
+- Business rules live in the database (SQL functions, views, RLS). Clients render data and call RPCs. "Today" is computed in `Asia/Ho_Chi_Minh`.
+- Open questions stay `draft` decisions in `knowledge/decisions/` until the stakeholder decides. Never guess.
+- Rules and lessons: `docs/lessons-learned.md`, `docs/ui-spec.md` and `knowledge/decisions/process.md`.
+
+## Team
+
+| Role | Agent | Model · effort | Owns |
+|---|---|---|---|
+| PO | app-po | Opus 5.5 · medium | BR: `proposal.md`, `specs/`, product decisions |
+| SA | app-sa | Opus 5.5 · medium | EA: `design.md`, architecture decisions |
+| TL | app-tl | Sonnet 5.5 · medium | FB: `fb/*.md`, `tasks.md`; review and merge; `report.md` |
+| dev-1..3 | app-dev | Haiku 5.5 · low | one FB card each, in its own worktree |
+| qe-1..2 | app-qe | Haiku 5.5 · low | qe-1 functional, qe-2 experience |
+
+## Commands
+
+Run `export PATH=/usr/local/bin:$PATH` first: Node lives there and the agent shell lacks it.
+
+```bash
+npm ci --prefer-offline --no-audit   # install (each dev worktree runs this once; about 5 s)
+npm start                            # trial mode on http://localhost:5173 (PGlite in the browser, seeded group, no Supabase)
+npm run check                        # OKF · openspec validate --all --strict · type check · all tests
+npm test -w @calis/db                # database rules and permissions (PGlite, no Docker)
+npm test -w @calis/web               # UI component tests (fake API)
+npm test -w @calis/domain            # pure presentation helpers
+npm run typecheck                    # all workspaces
+npm run e2e -w @calis/web -- --workers=1                 # Playwright journeys and layout checks (starts its own servers)
+npm run visual:compare -w @calis/web -- --workers=1      # app vs prototype screenshots
+npm run icons:sync -w @calis/web     # regenerate the prototype's icons from the app's list
+python3 scripts/build_demo.py        # rebuild demo/index.html from the prototype
+npm run build -w @calis/chakra-prototype                 # rebuild the Chakra prototype (served on :5183 by Playwright)
+```
+
+`npm run dev` runs against real Supabase and needs `apps/web/.env.local`; agents use trial mode.
+
+## Git
+
+- Main line: `main` on GitHub (`origin/main`).
+- As of 2026-12-13:
+  - `origin/main` has `feature/leader-photos-push-e2e` up to 0.5.1 (PR #2).
+  - Local `main` is behind `origin/main`.
+  - The feature branch has two newer commits (demo v5 notes, `npm start`).
+
+  **Until those are merged, branch changes from `feature/leader-photos-push-e2e`.**
+- One branch per change, `change/<name>`; one per FB, `fb/<name>/FB-<n>`, in each dev's own worktree (`.claude/worktrees/`, already git-ignored). Agent worktrees start from `origin/main`, so devs branch from `change/<name>` explicitly. Only committed files reach them, so `CLAUDE.md` itself must be committed.
+- PR mode: local. The TL reviews and merges FB branches into the change branch after QE passes.
+- Ask the stakeholder before merging into `main` or the feature branch, and before any push, tag, version bump (`package.json` of the repo and `apps/web`), deploy or demo publish.
+
+## Folders
+
+| Lane | Folders |
+|---|---|
+| `[db]` | `supabase/migrations/` (always a new migration), `supabase/tests/`, `supabase/functions/`, `supabase/seed.sql` |
+| `[ui]` | `apps/web/src/` (features by capability, `shared/`), `packages/domain/` |
+| `[proto]` | `prototype/index.html`, `prototype/chakra/`, `demo/` |
+| `[e2e]` | `apps/web/e2e/` |
+| docs (TL at close) | `knowledge/`, `docs/`, `README.md`, `CLAUDE.md` |
+
+## Prototype
+
+`prototype/index.html` is still the design reference: no retirement point has been decided yet (open question). Until one is, every UI or trial-data change gets a `[proto]` FB:
+1. Make the same change in `prototype/index.html`. Bump the seed `ver` when sample data changes.
+2. `python3 scripts/build_demo.py` and `npm run build -w @calis/chakra-prototype`.
+3. Restart a :5183 preview that was started by hand (it does not pick up new hashed assets).
+4. `npm run visual:compare -w @calis/web -- --workers=1`.
+
+Compare the app against the Chakra build or `demo/index.html`, never the raw prototype: it has no viewport tag, so its screenshots are at desktop width. The remaining 1–12% pixel differences are seed data. Spec and database rules win over prototype looks.
+
+## Definition of done (the TL's report shows each box)
+
+- [ ] BR approved; every scenario has a test with its exact name (test commit before feat commit)
+- [ ] Every FB passed QE and was merged by the TL
+- [ ] Integration: `npm run check` green; e2e green; touched screens checked at 320–1280px in light and dark, screenshots opened
+- [ ] Prototype updated, demo and Chakra build rebuilt, visual parity run
+- [ ] `knowledge/product/overview.md` (with "Last updated") and `knowledge/log.md` updated; `docs/ui-spec.md` if a UI rule changed
+- [ ] `report.md` written; change archived
+- [ ] Merge, version and tag: asked
+
+## Known failing tests
+
+None. Measured on 2026-12-13:
+- Knowledge: 0 problems. Specs: 13/13 valid. Type check: green.
+- Web: 104/104 tests passed. Domain: 13/13 tests passed.
+- Database: 88/89 tests passed when run alone. The remaining one timed out.
+
+That failure was a timeout from machine load, not an assertion (see Environment quirks). A failure listed here is not blamed on a new FB; any other failure is.
+
+## Environment quirks
+
+- Node is in `/usr/local/bin`, which the agent shell does not have on its PATH.
+- **Database tests time out under load.** Each test file migrates a fresh PGlite, and the hook limit is 60 s, the test limit 30 s. With load around 70 on 10 cores (2026-12-13), the full `npm run check` showed 9 timeouts (`HookTimeoutError`/`TestTimeoutError`), all on the first test of a file; run alone, 88/89 passed.
+  - A timeout is not a verdict: rerun that file alone (`npm test -w @calis/db -- tests/<file>.test.ts`).
+  - Only an assertion error, or a timeout that repeats when the machine is quiet, is a FAIL.
+  - FB cards run only their own test files.
+- Parallel Playwright runs time out when the Mac is busy (VS Code's Playwright extension runs its own test server); `--workers=1` passes in about 30 s.
+- Start dev servers in the background and stop them by task. `pkill -f vite` also kills other vite servers, such as the :5183 Chakra preview.
+- `npm ci` warns that esbuild and fsevents install scripts are not allowed; the tests still pass, so ignore it.
