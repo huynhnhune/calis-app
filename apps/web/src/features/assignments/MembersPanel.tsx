@@ -149,7 +149,7 @@ function MemberDetailView({ member, onBack, onAssign }: {
         <div className="grow"><h2>{member.name}</h2><p className="lvl">{planLabel(member.days)}{member.own_plan && ' (lịch riêng)'}</p></div>
       </div>
       <Panel as="section" className="card">
-        <div className="row">
+        <div className="row level-row">
           <label className="field grow"><span>Level</span>
             <LevelSelect member={member} disabled={level.isPending} onChange={(value) => level.mutate(value)} />
           </label>

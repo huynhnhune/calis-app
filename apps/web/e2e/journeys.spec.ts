@@ -42,15 +42,15 @@ test('leader assigns from the weekly plan and can remove the assigned workout', 
   await page.getByRole('button', { name: 'Giao bài', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText(`Đã giao bài cho ${where.replace(', ', ' · ')}.`);
   await expect(page.getByRole('form', { name: 'Soạn bài' })).toHaveCount(0);
-  // The same cell now edits that workout.
+  // The same cell now opens that workout to edit or delete; the day card only shows it.
   const cell = plan.getByRole('button', { name: `${where} · đã giao bài`, exact: true });
   await cell.click();
-  await expect(page.getByRole('button', { name: 'Lưu thay đổi', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Hủy', exact: true }).click();
-  const remove = page.getByRole('button', { name: 'Xóa bài của Nhóm Trung cấp', exact: true });
-  await remove.click();
-  await page.getByRole('button', { name: 'Xác nhận xóa', exact: true }).click();
-  await expect(remove).toHaveCount(0);
+  const form = page.getByRole('form', { name: 'Soạn bài' });
+  await expect(form.getByRole('button', { name: 'Lưu thay đổi', exact: true })).toBeVisible();
+  await form.getByRole('button', { name: 'Xóa bài của Nhóm Trung cấp', exact: true }).click();
+  await form.getByRole('button', { name: 'Xác nhận xóa', exact: true }).click();
+  await expect(form).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('Đã xóa bài.');
   await expect(plan.getByRole('button', { name: `${where} · chưa giao bài`, exact: true })).toBeVisible();
 });
 

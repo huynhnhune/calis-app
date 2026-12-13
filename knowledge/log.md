@@ -1,5 +1,17 @@
 # Log
 
+## 2026-12-13
+- Giao bài: each workout on the day card has `Sửa` again, on the right of its name line with today's `x/y xong` pill just before it. It opens the workout as its ✓ cell does, and it works for personal workouts too, which before could only be opened from `+ Giao bài cho…`. The user wanted the leader to fix a mistake or change a workout from the workout itself. `Xóa` does not come back: a workout assigned by mistake is deleted with `Sửa`, `Xóa bài` and `Xác nhận xóa`. This reverses part of 2026-12-10. The prototype does the same. Change `add-edit-on-day-workouts`, which must be archived after `document-assigning-behaviour`.
+
+## 2026-12-10
+- Giao bài: the day card only shows the day's workouts; `Sửa` and `Xóa` left it. A ✓ cell opens a group's workout as `Sửa` did, the day card's `+ Giao bài cho…` a person's; `Xóa bài` sits beside the `Sửa bài` heading and asks inline. The prototype does the same.
+
+## 2026-12-09
+- Notifications: a personal workout sends one notification per assigning action with the leader's real name and the days ("4 ngày từ T6 27/11"), and "Bài tập của bạn đã thay đổi" when an existing one is edited; before, each day was one notification, every edit notified again and the text always said "Anh Phi Le". New: the author of a feed post is notified when someone else comments (reactions stay silent). Change `notify-personal-workouts-and-comments`, migration `assignment_and_comment_notifications`.
+- Tập chung: the leader's fixed weekly schedule opens like the prototype's fold (▶ marker, body text, dashed day buttons, "Giờ tập", the note that sessions are made two weeks ahead); it was a green link with a chevron and a rule above. Saving stays explicit in the app.
+- Member profile (leader): "Giao bài riêng" sits on the Level select's line at its height (44px); it was taller and floated above it, in the prototype too.
+- Giao bài no longer writes a new workout over one that exists: in `Giao cho`, a group or member that already has a workout that day is marked `· đã có bài`, and picking it opens that workout as `Sửa bài` (asking first if unsaved work would be dropped). The day card no longer guesses with `+ Giao bài`, and has no buttons that come and go: one select, `+ Giao bài cho…`, lists every group and person training that day, `· đã có bài` on those that have one (picking it opens `Sửa bài`). The quick day picks add only days without a workout (`Ngày chưa giao · 7 ngày tới`); they used to take every training day and replace workouts already there. The question before dropping work says `chưa giao` for a new workout and `chưa lưu` for changes (`Bỏ thay đổi?`), counts more than two days, and its safe button reads `Tiếp tục soạn` / `Tiếp tục sửa` instead of `Hủy`. A personal workout's results read `Kết quả`. The prototype does the same. Also: a test for deleting a workout in the database (`delete_assignment`), and a flaky "Giao bài riêng" test fixed.
+
 ## 2026-12-08
 - Demo v5 published to GitHub Pages: the prototype of 0.5.1 (tag `v5` in `calis-demo`).
 - Version 0.5.1 (tag `v0.5.1`): Giao bài keeps the workout being written and the day looked at when the leader goes to Thư viện, Thành viên or another screen, until the page reloads; days that have passed drop out and a link from Lịch shows its own day. A lesson or member from the other tabs asks before replacing unsaved work. The prototype does the same (the Lịch card no longer closes the draft).

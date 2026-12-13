@@ -185,6 +185,10 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
     const open = trains.find((level) => !allAssignments.some((a) => a.day === d && a.targetLevel === level));
     return `level:${open ?? trains[0] ?? 'mid'}`;
   };
+  /** The workout a target already has on a day; a group or a member has at most one a day. */
+  const existingOn = (target: string, d: string) => allAssignments.find((a) => a.day === d && assignmentTarget(a) === target);
+  /** A target and day to write for: the workout already there opens for editing, so assigning never replaces it unseen. */
+  const draftOn = (target: string, d: string) => draftFor(target, d, { editing: existingOn(target, d) });
 
   const show = (next: Draft) => {
     setDraft(next); setPristine(snapshot(next)); setPending(null);
@@ -232,6 +236,8 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
   const validDates = availableDays.filter((d) => draft?.dates.includes(d));
   const hasWorkout = (d: string) => allAssignments.some((a) => a.day === d && assignmentTarget(a) === draft?.target);
   // Still editing while the target is the original one; another target makes it a new workout and keeps the original.
+  // Marks, for a one-day workout, the targets that already have one that day.
+  const hasOne = (target: string) => draft?.dates.length === 1 && existingOn(target, draft.dates[0]!) ? ' · đã có bài' : '';
   const isEdit = Boolean(draft?.editing && draft.target === assignmentTarget(draft.editing));
   const replaced = validDates.filter((d) => hasWorkout(d) && !(isEdit && d === draft?.editing?.day));
   const items = (draft?.rows ?? []).filter((r) => r.exercise || r.combo).map(itemInput);
@@ -260,9 +266,10 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
   });
   const remove = useMutation({
     mutationFn: (assignmentId: string) => api.deleteAssignment(assignmentId),
-    onSuccess: (_, assignmentId) => {
+    // Only the workout open for editing can be deleted, so the editor closes with it.
+    onSuccess: () => {
       setConfirmDelete(null);
-      if (draft?.editing?.id === assignmentId) { if (isEdit) close(); else change({ editing: null }); }
+      close();
       setMessage({ at: 'day', text: 'Đã xóa bài.' });
       return qc.invalidateQueries();
     },
@@ -279,7 +286,14 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
   const number = (d: string) => Number(d.slice(8));
   const ddmm = (d: string) => `${number(d)}/${Number(d.slice(5, 7))}`;
   const dayList = (days: string[]) => days.map((d) => `${shortDay(d)} ${ddmm(d)}`).join(', ');
-  const anyoneTrains = roster?.some((r) => r.status !== 'rest');
+  const training = roster?.filter((r) => r.status !== 'rest') ?? [];
+  const anyoneTrains = training.length > 0;
+  /** Training days, in the first n, that have no workout for the target yet: what the quick picks add. */
+  const freeDays = (n: number) => next14.slice(0, n).filter((d, i) => canTrain(i) && !hasWorkout(d));
+  const pickFree = (n: number) => draft && change({ dates: [...new Set([...draft.dates, ...freeDays(n)])] });
+  const picksNothing = (n: number) => freeDays(n).every((d) => draft?.dates.includes(d));
+  /** One or two days by name; more as a count from the first, so a sentence stays short. */
+  const daysText = (days: string[]) => days.length <= 2 ? dayList(days) : `${days.length} ngày, từ ${dayList(days.slice(0, 1))}`;
   // Recent workouts to copy, newest first, each distinct workout once.
   const recent = [...allAssignments].sort((a, b) => b.day.localeCompare(a.day))
     .filter((a, i, list) => list.findIndex((b) => JSON.stringify([b.items.map(itemInput), b.note]) === JSON.stringify([a.items.map(itemInput), a.note])) === i);
@@ -326,43 +340,62 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
             return (
               <div className="row asg-item" key={a.id}>
                 <div className="grow">
-                  <b>{targetName(a)}</b> <span className="small muted">{[a.targetUser && 'bài riêng', resting ? 'nghỉ ngày này'
-                    : !a.targetUser && covered?.length && day > today && covered.map((r) => r.name).join(', ')].filter(Boolean).map((t) => `· ${t}`).join(' ')}</span>
+                  {/* The name line: who, the day's progress, and "Sửa", which opens the workout as its ✓ cell does.
+                      Deleting stays in the editor. */}
+                  <div className="asg-head">
+                    <p><b>{targetName(a)}</b> <span className="small muted">{[a.targetUser && 'bài riêng', resting ? 'nghỉ ngày này'
+                      : !a.targetUser && covered?.length && day > today && covered.map((r) => r.name).join(', ')].filter(Boolean).map((t) => `· ${t}`).join(' ')}</span></p>
+                    {covered && !resting && day <= today && <span className="pill">{covered.filter((r) => r.done).length}/{covered.length} xong</span>}
+                    <ActionButton type="button" className="btn sm" aria-label={`Sửa bài của ${targetName(a)}`}
+                      onClick={() => request(draftFor(assignmentTarget(a), a.day, { editing: a }))}>Sửa</ActionButton>
+                  </div>
                   <p className="small muted">{a.items.map((i) => `${i.name} ${dose(i)}`).join(' · ')}</p>
                 </div>
-                {covered && !resting && day <= today && <span className="pill">{covered.filter((r) => r.done).length}/{covered.length} xong</span>}
                 {covered && !resting && day <= today && <details className="assignment-outcomes">
-                  <summary>Kết quả từng người</summary>
+                  {/* A personal workout has one person, already named in its title. */}
+                  <summary>{a.targetUser ? 'Kết quả' : 'Kết quả từng người'}</summary>
                   {covered.map((member) => <div key={member.userId}>
-                    <b>{member.name}</b> · {member.done ? 'Đã hoàn thành' : 'Chưa hoàn thành'}
+                    {!a.targetUser && <><b>{member.name}</b> · </>}{member.done ? 'Đã hoàn thành' : 'Chưa hoàn thành'}
                     {completed.get(member.userId)?.items.length ? ` · ${completed.get(member.userId)?.items.length} bài` : ''}
                     {skips.data?.filter((skip) => skip.userId === member.userId).map((skip, i) => <p key={i} className="small muted">{skip.exerciseName}: {skip.reason}</p>)}
                   </div>)}
                 </details>}
-                {confirmDelete === a.id ? <>
-                  <ActionButton type="button" className="btn sm danger" disabled={remove.isPending} onClick={() => remove.mutate(a.id)}>Xác nhận xóa</ActionButton>
-                  <ActionButton type="button" className="btn sm" disabled={remove.isPending} onClick={() => setConfirmDelete(null)}>Thôi</ActionButton>
-                </> : <>
-                  <ActionButton type="button" className="btn sm" aria-label={`Sửa bài của ${targetName(a)}`}
-                    onClick={() => request(draftFor(assignmentTarget(a), a.day, { editing: a }))}>Sửa</ActionButton>
-                  <ActionButton type="button" className="btn sm ghost danger" aria-label={`Xóa bài của ${targetName(a)}`} onClick={() => setConfirmDelete(a.id)}>Xóa</ActionButton>
-                </>}
               </div>
             );
           })}
-        {remove.isError && <p className="err" role="alert">{errorText(remove.error)}</p>}
-        {!draft && anyoneTrains && <ActionButton type="button" className="btn sm back" onClick={() => request(draftFor(defaultTarget(day), day))}>+ Giao bài</ActionButton>}
+        {/* One way to assign from the day, always the same: every group and person training that day. One that
+            already has a workout says so and opens it for editing, so nothing is replaced unseen. */}
+        {!draft && anyoneTrains && <Select className="day-assign" aria-label="Giao bài cho" value=""
+          onChange={(e) => { if (e.target.value) request(draftOn(e.target.value, day)); }}>
+          <option value="">+ Giao bài cho…</option>
+          <optgroup label="Theo nhóm level">{LEVEL_ORDER.filter((level) => trainsOn(`level:${level}`, day)).map((level) =>
+            <option key={level} value={`level:${level}`}>Nhóm {LEVELS[level]}{existingOn(`level:${level}`, day) ? ' · đã có bài' : ''}</option>)}</optgroup>
+          <optgroup label="Từng thành viên">{training.map((r) =>
+            <option key={r.userId} value={`member:${r.userId}`}>{r.name} · {LEVELS[r.level]}{existingOn(`member:${r.userId}`, day) ? ' · đã có bài' : ''}</option>)}</optgroup>
+        </Select>}
       </Panel>
 
       {draft && <form ref={form} className="card assign-form" aria-label="Soạn bài" onSubmit={(e) => {
         e.preventDefault();
         if (!blocker && !assign.isPending) assign.mutate({ target: draft.target, dates: validDates, items, note: draft.note.trim(), same: editingSame });
       }}>
-        <h3>{isEdit ? 'Sửa bài' : 'Bài mới'}</h3>
+        <div className="sec-h"><h3>{isEdit ? 'Sửa bài' : 'Bài mới'}</h3>
+          {isEdit && draft.editing && (confirmDelete === draft.editing.id ? <div className="row">
+            <ActionButton type="button" className="btn sm danger" disabled={remove.isPending} onClick={() => remove.mutate(draft.editing!.id)}>Xác nhận xóa</ActionButton>
+            <ActionButton type="button" className="btn sm" disabled={remove.isPending} onClick={() => setConfirmDelete(null)}>Thôi</ActionButton>
+          </div> : <ActionButton type="button" className="btn sm ghost danger" aria-label={`Xóa bài của ${who}`} onClick={() => setConfirmDelete(draft.editing!.id)}>Xóa bài</ActionButton>)}
+        </div>
+        {remove.isError && remove.variables === draft.editing?.id && <p className="err" role="alert">{errorText(remove.error)}</p>}
         <label className="field"><span>Giao cho</span>
-          <Select value={draft.target} onChange={(e) => change({ target: e.target.value })}>
-            <optgroup label="Theo nhóm level">{LEVEL_ORDER.map((level) => <option key={level} value={`level:${level}`}>Nhóm {LEVELS[level]}</option>)}</optgroup>
-            <optgroup label="Từng thành viên">{(rosterOf(draft.dates[0] ?? day) ?? everyone).map((r) => <option key={r.userId} value={`member:${r.userId}`}>{r.name} · {LEVELS[r.level]}{r.status === 'rest' ? ' · nghỉ' : ''}</option>)}</optgroup>
+          <Select value={draft.target} onChange={(e) => {
+            // For one day, a target that already has a workout opens it for editing (after asking about unsaved work).
+            const target = e.target.value;
+            const there = draft.dates.length === 1 ? existingOn(target, draft.dates[0]!) : undefined;
+            if (there && there.id !== draft.editing?.id) replace(draftFor(target, there.day, { editing: there }));
+            else change({ target });
+          }}>
+            <optgroup label="Theo nhóm level">{LEVEL_ORDER.map((level) => <option key={level} value={`level:${level}`}>Nhóm {LEVELS[level]}{hasOne(`level:${level}`)}</option>)}</optgroup>
+            <optgroup label="Từng thành viên">{(rosterOf(draft.dates[0] ?? day) ?? everyone).map((r) => <option key={r.userId} value={`member:${r.userId}`}>{r.name} · {LEVELS[r.level]}{r.status === 'rest' ? ' · nghỉ' : ''}{hasOne(`member:${r.userId}`)}</option>)}</optgroup>
           </Select>
         </label>
         {draft.editing && !isEdit && <p className="small muted">Bài của {targetName(draft.editing)} vẫn giữ nguyên; đây sẽ là bài mới cho {who}.</p>}
@@ -410,9 +443,10 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
           {replaced.length > 0 && <p className="small warn-t">{dayList(replaced)} đã có bài, bài mới sẽ thay bài cũ.</p>}
           {!moreDays ? <ActionButton type="button" className="btn ghost sm back" onClick={() => setMoreDays(true)}>
             {validDates.length ? '+ Giao thêm ngày khác' : 'Chọn ngày'}</ActionButton> : <>
+            {/* Quick picks add only days without a workout; a day that has one is replaced only when tapped. */}
             <div className="chips">
-              <ActionButton type="button" className="chip" onClick={() => change({ dates: next7.filter((_, i) => canTrain(i)) })}>Mọi ngày tập 7 ngày tới</ActionButton>
-              <ActionButton type="button" className="chip" onClick={() => change({ dates: availableDays })}>14 ngày tới</ActionButton>
+              <ActionButton type="button" className="chip" disabled={picksNothing(7)} onClick={() => pickFree(7)}>Ngày chưa giao · 7 ngày tới</ActionButton>
+              <ActionButton type="button" className="chip" disabled={picksNothing(14)} onClick={() => pickFree(14)}>Ngày chưa giao · 14 ngày tới</ActionButton>
             </div>
             <DayGrid className="dategrid">
               {next14.map((d, i) => {
@@ -452,8 +486,10 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
           </div>}
       </form>}
 
-      {pending && draft && <ConfirmDialog title="Bỏ bài đang soạn?" confirmLabel="Bỏ bài này" onClose={() => setPending(null)} onConfirm={() => show(pending)}>
-        <p>Bài cho {who}{validDates.length ? ` · ${dayList(validDates)}` : ''} chưa được lưu.</p>
+      {/* A new workout is "chưa giao", changes to an assigned one are "chưa lưu", as the buttons that would keep them say. */}
+      {pending && draft && <ConfirmDialog title={isEdit ? 'Bỏ thay đổi?' : 'Bỏ bài đang soạn?'} confirmLabel={isEdit ? 'Bỏ thay đổi' : 'Bỏ bài này'}
+        cancelLabel={isEdit ? 'Tiếp tục sửa' : 'Tiếp tục soạn'} onClose={() => setPending(null)} onConfirm={() => show(pending)}>
+        <p>{isEdit ? `Thay đổi ở bài của ${who}` : `Bài cho ${who}`}{validDates.length ? ` · ${daysText(validDates)}` : ''} {isEdit ? 'chưa lưu' : 'chưa giao'}.</p>
       </ConfirmDialog>}
     </>
   );

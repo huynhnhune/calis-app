@@ -16,7 +16,7 @@ describe('Schedule settings (leader)', () => {
   it('changes the fixed weekly schedule', async () => {
     const user = userEvent.setup();
     renderWithQuery(<SessionsScreen />);
-    await user.click(await screen.findByRole('button', { name: /Lịch cố định/ }));
+    await user.click(await screen.findByRole('button', { name: /Lịch cố định/, expanded: false }));
     await user.click(screen.getByRole('button', { name: 'Thứ Năm' })); // off
     await user.click(screen.getByRole('button', { name: 'Thứ Bảy' })); // on
     await user.click(screen.getByRole('button', { name: 'Lưu lịch cố định' }));

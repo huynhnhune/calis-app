@@ -135,6 +135,41 @@ describe('workout-assignment', () => {
     await rejects(g.db.as(leo, query), 'only the leader');
   });
 
+  // The editor side (asking first, nothing to delete in a new workout) is in apps/web/src/features/assignments/assign.test.tsx.
+  describe('Requirement: Deleting a workout', () => {
+    let dong: string;
+    const id = async (where: string) => (await g.db.as<{ id: string }>(g.leader,
+      `select id from public.assignments where day = '2026-11-26' and ${where}`))[0]!.id;
+    const mine = async () => (await g.db.as<{ target_user: string | null; items: Array<{ exercise: string }> }>(dong,
+      `select target_user, items from public.my_assignment('2026-11-26')`))[0];
+    beforeEach(async () => {
+      dong = await g.member('Đông', 'mid');
+      await assign({ level: 'mid' }, ['2026-11-26']);
+      await assign({ user: dong }, ['2026-11-26'], items([['main', 'band_pull', 3, 15]]));
+    });
+
+    it('A personal workout deleted', async () => {
+      const personal = await id('target_user is not null');
+      await g.db.as(g.leader, `select public.delete_assignment($1)`, [personal]);
+      const after = await mine();
+      expect(after?.target_user).toBeNull();
+      expect(after?.items.map((i) => i.exercise)).toEqual(['pullup']);
+      expect(await g.db.admin(`select 1 from public.assignment_items where assignment_id = $1`, [personal])).toHaveLength(0);
+
+      await g.db.as(g.leader, `select public.delete_assignment($1)`, [await id(`target_level = 'mid'`)]);
+      expect(await mine()).toBeUndefined();
+    });
+
+    it('Someone else deletes', async () => {
+      const level = await id(`target_level = 'mid'`);
+      await rejects(g.db.as(dong, `select public.delete_assignment($1)`, [level]), 'only the leader');
+      const other = await g.db.account('other-leader@example.com');
+      await g.db.admin(`select public.bootstrap_group('Nhóm khác', $1, 'Khác')`, [other]);
+      await g.db.as(other, `select public.delete_assignment($1)`, [level]);
+      expect(await g.db.admin(`select 1 from public.assignments where id = $1`, [level])).toHaveLength(1);
+    });
+  });
+
   describe('Requirement: Only the leader assigns', () => {
     it('Member assigns', async () => {
       const leo = await g.member('Leo', 'mid');

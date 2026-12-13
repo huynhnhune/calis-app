@@ -1,6 +1,24 @@
-// spec: workout-assignment (Assign to a level or a person, Assign many days at once, Resting members do not receive
-//       workouts, Planning view, Only the leader assigns). Editing re-assigns the same target and day, which replaces
-//       the workout ("Assign many days at once"); how the editor behaves is in docs/ui-spec.md (Giao bài).
+// spec: workout-assignment. Each requirement, and the tests that cover its scenarios:
+//   Assign to a level or a person, Assign many days at once, Planning view, Only the leader assigns: "· planning", "· new workout".
+//   The editor opens only for a chosen workout: "opens no editor…", "each workout of the day has "Sửa"…",
+//     "the day card has one way to assign…", "a day when everyone rests…".
+//   Each workout of the day can be edited: "each workout of the day has "Sửa"…", '"Sửa" on a group’s workout…',
+//     '"Sửa" on a personal workout…', "a workout assigned by mistake…", '"Sửa" over a new workout being written…',
+//     '"Sửa" on the workout already open…'.
+//   A new workout starts from the last one: 'a "+" cell opens…', "a personal workout is for the person…",
+//     '"Giao bài này" in the library…', "a group with no earlier workout…".
+//   An existing workout is edited, not written over: "picking a target that already has a workout…", "a ✓ cell edits…",
+//     "giving the workout to someone else…".
+//   Replacing a workout is deliberate: "more days: the quick pick…".
+//   Unsaved work is kept: "looking at another day…", "· coming back".
+//   Dropping unsaved work asks first: "opening another workout over unsaved changes…", "dropping a new workout over
+//     several days…", "a lesson from Thư viện over unsaved work…", '"Giao bài riêng" for the member being written…',
+//     "switching between untouched workouts…".
+//   Deleting a workout: "deleting asks in the editor…", "only an assigned workout open as itself…";
+//     the database side is in supabase/tests/workouts.test.ts.
+//   Resting members do not receive workouts: "a target that rests on the chosen day…",
+//     '"Giao bài riêng" for someone resting today…'.
+// Labels and layout are in docs/ui-spec.md (Giao bài).
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -74,13 +92,13 @@ beforeEach(() => {
 const editor = () => screen.getByRole('form', { name: 'Soạn bài' });
 const dayCard = () => screen.getByRole('region', { name: 'Bài trong ngày' });
 const cell = (group: string, day: string, state: string) => screen.findByRole('button', { name: `Nhóm ${group}, ${day} · ${state}` });
-const entry = (name: string) => screen.getByRole('button', { name: `Sửa bài của ${name}` }).closest('.asg-item') as HTMLElement;
+const entry = (name: string) => within(dayCard()).getByText(name, { selector: '.asg-item b' }).closest('.asg-item') as HTMLElement;
 const rows = () => within(editor()).getAllByRole('combobox', { name: /^Bài tập \d/ }).map((select) => (select as HTMLSelectElement).value);
 
 async function open() {
   const user = userEvent.setup();
   renderWithQuery(<AssignScreen />);
-  await screen.findByRole('button', { name: 'Sửa bài của Nhóm Trung cấp' });
+  await screen.findByText('Nhóm Trung cấp', { selector: '.asg-item b' });
   return user;
 }
 
@@ -98,10 +116,15 @@ describe('AssignScreen · planning', () => {
     expect(await cell('Nền tảng', 'T5, 26/11', 'nghỉ')).toBeDisabled();
   });
 
-  it('opens no editor until the leader starts a workout', async () => {
-    await open();
+  it('opens no editor until the leader starts a workout, whichever day the leader looks at', async () => {
+    const user = await open();
     expect(screen.queryByRole('form', { name: 'Soạn bài' })).not.toBeInTheDocument();
     expect(within(dayCard()).getByRole('heading', { name: 'Hôm nay' })).toBeInTheDocument();
+    expect(entry('Nhóm Trung cấp')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'T6, 27/11' }));
+    expect(within(dayCard()).getByRole('heading', { name: 'T6, 27/11' })).toBeInTheDocument();
+    expect(within(dayCard()).getByText('Chưa giao bài nào.')).toBeInTheDocument();
+    expect(screen.queryByRole('form', { name: 'Soạn bài' })).not.toBeInTheDocument();
   });
 
   it("shows today's progress per workout and who rests", async () => {
@@ -112,6 +135,15 @@ describe('AssignScreen · planning', () => {
     expect(within(entry('Đông')).getByText('· bài riêng')).toBeInTheDocument();
     expect(within(entry('Đông')).getByText('0/1 xong')).toBeInTheDocument();
     expect(within(entry('Nhóm Nâng cao')).getByText('0/1 xong')).toBeInTheDocument();
+  });
+
+  it('a group workout lists results per person; a personal one says "Kết quả" without naming him again', async () => {
+    done = ['minh'];
+    await open();
+    const group = within(entry('Nhóm Trung cấp')).getByText('Kết quả từng người').closest('details') as HTMLElement;
+    expect(group).toHaveTextContent('Minh · Đã hoàn thành');
+    const own = within(entry('Đông')).getByText('Kết quả', { exact: true }).closest('details') as HTMLElement;
+    expect(own).toHaveTextContent(/^Kết quảChưa hoàn thành$/);
   });
 
   it('a personal workout for someone resting that day says so instead of a count', async () => {
@@ -125,7 +157,7 @@ describe('AssignScreen · planning', () => {
     const user = await open();
     await user.click(screen.getByRole('button', { name: 'CN, 29/11' }));
     expect(within(dayCard()).getByText('Cả nhóm nghỉ')).toBeInTheDocument();
-    expect(within(dayCard()).queryByRole('button', { name: '+ Giao bài' })).not.toBeInTheDocument();
+    expect(within(dayCard()).queryByLabelText('Giao bài cho')).not.toBeInTheDocument();
   });
 });
 
@@ -163,16 +195,76 @@ describe('AssignScreen · new workout', () => {
       [{ section: 'main', exercise: 'squat', combo: null, sets: 3, reps: 10 }], '');
   });
 
-  it('"+ Giao bài" suggests a group that trains that day', async () => {
+  it('the day card has one way to assign: every group and person training that day, the same every day', async () => {
     const user = await open();
-    await user.click(within(dayCard()).getByRole('button', { name: '+ Giao bài' }));
-    expect(within(editor()).getByLabelText('Giao cho')).toHaveValue('level:mid');
-    expect(within(editor()).getByText('Đang dùng bài đã giao T2, 23/11, sửa nếu cần.')).toBeInTheDocument();
+    const options = () => within(within(dayCard()).getByLabelText('Giao bài cho')).getAllByRole('option').map((o) => o.textContent);
+    // Today: groups that train (Nền tảng rests), then people who train; who already has a workout is marked.
+    expect(options()).toEqual(['+ Giao bài cho…', 'Nhóm Trung cấp · đã có bài', 'Nhóm Nâng cao · đã có bài',
+      'Minh · Trung cấp', 'Đông · Trung cấp · đã có bài', 'Leo · Nâng cao']);
+    await user.click(screen.getByRole('button', { name: 'T6, 27/11' }));
+    expect(options()).toEqual(['+ Giao bài cho…', 'Nhóm Nền tảng', 'Nhóm Trung cấp', 'Nhóm Nâng cao',
+      'Như · Nền tảng', 'Quậy · Nền tảng', 'Minh · Trung cấp', 'Đông · Trung cấp', 'Leo · Nâng cao']);
+    await user.selectOptions(within(dayCard()).getByLabelText('Giao bài cho'), 'level:base');
+    expect(within(editor()).getByRole('heading', { name: 'Bài mới' })).toBeInTheDocument();
+    expect(within(editor()).getByLabelText('Giao cho')).toHaveValue('level:base');
+    expect(within(editor()).getByText('T6 27/11')).toBeInTheDocument();
+  });
+
+  it('a group that already has a workout that day opens it for editing from the day card', async () => {
+    const user = await open();
+    await user.selectOptions(within(dayCard()).getByLabelText('Giao bài cho'), 'level:mid');
+    expect(within(editor()).getByRole('heading', { name: 'Sửa bài' })).toBeInTheDocument();
+    expect(within(editor()).getByLabelText('Ghi chú cho người tập')).toHaveValue('Nghỉ 2 phút giữa các hiệp.');
+    expect(rows()).toEqual(['pullup', 'dips']);
+  });
+
+  it('a personal workout is for the person the leader picks, starting from their group’s workout that day', async () => {
+    const user = await open();
+    await user.selectOptions(within(dayCard()).getByLabelText('Giao bài cho'), 'member:minh');
+    const form = editor();
+    expect(within(form).getByRole('heading', { name: 'Bài mới' })).toBeInTheDocument();
+    expect(within(form).getByLabelText('Giao cho')).toHaveValue('member:minh');
+    expect(within(form).getByText('Đang dùng bài của Nhóm Trung cấp hôm nay, sửa nếu cần.')).toBeInTheDocument();
+    expect(within(form).queryByText(/bài mới sẽ thay bài cũ/)).not.toBeInTheDocument();
+    await user.click(within(form).getByRole('button', { name: 'Hủy' }));
+    await user.selectOptions(within(dayCard()).getByLabelText('Giao bài cho'), 'member:dong');
+    expect(within(editor()).getByRole('heading', { name: 'Sửa bài' })).toBeInTheDocument();
+    expect(within(editor()).getByLabelText('Ghi chú cho người tập')).toHaveValue('Vai trái còn đau, bỏ dips.');
+  });
+
+  it('picking a target that already has a workout that day opens it for editing instead of replacing it', async () => {
+    const user = await open();
+    await user.selectOptions(within(dayCard()).getByLabelText('Giao bài cho'), 'member:minh');
+    const form = editor();
+    expect(within(form).getByRole('option', { name: 'Nhóm Trung cấp · đã có bài' })).toBeInTheDocument();
+    expect(within(form).getByRole('option', { name: 'Đông · Trung cấp · đã có bài' })).toBeInTheDocument();
+    expect(within(form).getByRole('option', { name: 'Minh · Trung cấp' })).toBeInTheDocument();
+    await user.selectOptions(within(form).getByLabelText('Giao cho'), 'level:mid');
+    expect(within(editor()).getByRole('heading', { name: 'Sửa bài' })).toBeInTheDocument();
+    expect(within(editor()).getByLabelText('Ghi chú cho người tập')).toHaveValue('Nghỉ 2 phút giữa các hiệp.');
+    expect(rows()).toEqual(['pullup', 'dips']);
+    await user.click(within(editor()).getByRole('button', { name: 'Lưu thay đổi' }));
+    expect(h.api.assignWorkout).toHaveBeenCalledWith({ level: 'mid', user: null }, [TODAY], expect.any(Array), 'Nghỉ 2 phút giữa các hiệp.');
+  });
+
+  it('picking a target that already has a workout asks before dropping what was written', async () => {
+    const user = await open();
+    await user.selectOptions(within(dayCard()).getByLabelText('Giao bài cho'), 'member:minh');
+    await user.type(within(editor()).getByLabelText('Ghi chú cho người tập'), 'Bài thử.');
+    await user.selectOptions(within(editor()).getByLabelText('Giao cho'), 'level:adv');
+    const dialog = await screen.findByRole('dialog', { name: 'Bỏ bài đang soạn?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Tiếp tục soạn' }));
+    expect(within(editor()).getByLabelText('Giao cho')).toHaveValue('member:minh');
+    expect(within(editor()).getByLabelText('Ghi chú cho người tập')).toHaveValue('Nghỉ 2 phút giữa các hiệp.Bài thử.');
+    await user.selectOptions(within(editor()).getByLabelText('Giao cho'), 'level:adv');
+    await user.click(within(await screen.findByRole('dialog', { name: 'Bỏ bài đang soạn?' })).getByRole('button', { name: 'Bỏ bài này' }));
+    expect(within(editor()).getByRole('heading', { name: 'Sửa bài' })).toBeInTheDocument();
+    expect(within(editor()).getByLabelText('Ghi chú cho người tập')).toHaveValue('Giữ L-sit thẳng gối.');
   });
 
   it('a target that rests on the chosen day says why and lets the leader pick another day', async () => {
     const user = await open();
-    await user.click(within(dayCard()).getByRole('button', { name: '+ Giao bài' }));
+    await user.selectOptions(within(dayCard()).getByLabelText('Giao bài cho'), 'member:minh');
     const form = editor();
     await user.selectOptions(within(form).getByLabelText('Giao cho'), 'level:base');
     expect(within(form).getByText('Nhóm Nền tảng nghỉ vào ngày đã chọn, chọn ngày khác.')).toBeInTheDocument();
@@ -183,18 +275,21 @@ describe('AssignScreen · new workout', () => {
     expect(h.api.assignWorkout).toHaveBeenCalledWith({ level: 'base', user: null }, ['2026-11-27'], expect.any(Array), expect.any(String));
   });
 
-  it('more days: the 7-day chip picks every training day, rest days are locked and replaced days are named', async () => {
+  it('more days: the quick pick adds only days without a workout; a day that has one is replaced only when tapped', async () => {
     vi.mocked(h.api.assignWorkout).mockResolvedValue(4);
     const user = await open();
     await user.click(await cell('Trung cấp', 'T6, 27/11', 'chưa giao bài'));
     const form = editor();
     await user.click(within(form).getByRole('button', { name: '+ Giao thêm ngày khác' }));
-    await user.click(within(form).getByRole('button', { name: 'Mọi ngày tập 7 ngày tới' }));
-    expect(within(form).getByRole('button', { name: 'Giao bài cho 5 ngày' })).toBeEnabled();
+    await user.click(within(form).getByRole('button', { name: 'Ngày chưa giao · 7 ngày tới' }));
+    expect(within(form).getByRole('button', { name: 'Giao bài cho 4 ngày' })).toBeEnabled();
+    expect(within(form).getByRole('button', { name: 'Ngày chưa giao · 7 ngày tới' })).toBeDisabled(); // nothing left to add
     expect(within(form).getByRole('button', { name: 'CN 29/11 · nghỉ' })).toBeDisabled();
+    expect(within(form).queryByText(/bài mới sẽ thay bài cũ/)).not.toBeInTheDocument();
+    await user.click(within(form).getByRole('button', { name: 'T5 26/11 · có bài' }));
     expect(within(form).getByText('Nay 26/11 đã có bài, bài mới sẽ thay bài cũ.')).toBeInTheDocument();
     await user.click(within(form).getByRole('button', { name: 'T5 26/11 · có bài' }));
-    expect(within(form).queryByText(/đã có bài, bài mới sẽ thay/)).not.toBeInTheDocument();
+    expect(within(form).queryByText(/bài mới sẽ thay bài cũ/)).not.toBeInTheDocument();
     await user.click(within(form).getByRole('button', { name: 'Giao bài cho 4 ngày' }));
     expect(h.api.assignWorkout).toHaveBeenCalledWith({ level: 'mid', user: null },
       ['2026-11-27', '2026-11-28', '2026-11-30', '2026-12-01'], expect.any(Array), 'Nghỉ 2 phút giữa các hiệp.');
@@ -316,9 +411,9 @@ describe('AssignScreen · editing', () => {
     expect(await within(dayCard()).findByText('Đã lưu bài của Nhóm Trung cấp.')).toBeInTheDocument();
   });
 
-  it('"Sửa" opens a personal workout with its own note', async () => {
+  it('a personal workout opens from the day card’s select with its own note', async () => {
     const user = await open();
-    await user.click(screen.getByRole('button', { name: 'Sửa bài của Đông' }));
+    await user.selectOptions(within(dayCard()).getByLabelText('Giao bài cho'), 'member:dong');
     const form = editor();
     expect(within(form).getByLabelText('Giao cho')).toHaveValue('member:dong');
     expect(within(form).getByText('Bài riêng thay bài của nhóm level người này trong ngày.')).toBeInTheDocument();
@@ -328,48 +423,67 @@ describe('AssignScreen · editing', () => {
 
   it('giving the workout to someone else makes a new one and keeps the original', async () => {
     const user = await open();
-    await user.click(screen.getByRole('button', { name: 'Sửa bài của Nhóm Trung cấp' }));
+    await user.click(await cell('Trung cấp', 'T5, 26/11', 'đã giao bài'));
     const form = editor();
-    await user.selectOptions(within(form).getByLabelText('Giao cho'), 'level:adv');
+    await user.selectOptions(within(form).getByLabelText('Giao cho'), 'member:minh');
     expect(within(form).getByRole('heading', { name: 'Bài mới' })).toBeInTheDocument();
-    expect(within(form).getByText('Bài của Nhóm Trung cấp vẫn giữ nguyên; đây sẽ là bài mới cho Nhóm Nâng cao.')).toBeInTheDocument();
-    expect(within(form).getByText('Nay 26/11 đã có bài, bài mới sẽ thay bài cũ.')).toBeInTheDocument();
-    expect(within(form).getByRole('button', { name: 'Giao bài' })).toBeEnabled();
+    expect(within(form).getByText('Bài của Nhóm Trung cấp vẫn giữ nguyên; đây sẽ là bài mới cho Minh.')).toBeInTheDocument();
+    expect(within(form).queryByText(/bài mới sẽ thay bài cũ/)).not.toBeInTheDocument();
+    await user.click(within(form).getByRole('button', { name: 'Giao bài' }));
+    expect(h.api.assignWorkout).toHaveBeenCalledWith({ level: null, user: 'minh' }, [TODAY], [
+      { section: 'main', exercise: 'pullup', combo: null, sets: 4, reps: 6 },
+      { section: 'main', exercise: 'dips', combo: null, sets: 4, reps: 8 },
+    ], 'Nghỉ 2 phút giữa các hiệp.');
   });
 
-  it('deleting asks first, and deleting the workout being edited closes the editor', async () => {
+  it('deleting asks in the editor: "Thôi" keeps the workout, "Xác nhận xóa" deletes it and closes the editor', async () => {
     const user = await open();
-    await user.click(screen.getByRole('button', { name: 'Sửa bài của Nhóm Trung cấp' }));
-    await user.click(screen.getByRole('button', { name: 'Xóa bài của Nhóm Trung cấp' }));
+    await user.click(await cell('Trung cấp', 'T5, 26/11', 'đã giao bài'));
+    expect(within(editor()).getByRole('heading', { name: 'Sửa bài' })).toBeInTheDocument();
+    await user.click(within(editor()).getByRole('button', { name: 'Xóa bài của Nhóm Trung cấp' }));
     expect(h.api.deleteAssignment).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'Xác nhận xóa' }));
+    await user.click(within(editor()).getByRole('button', { name: 'Thôi' }));
+    await user.click(within(editor()).getByRole('button', { name: 'Xóa bài của Nhóm Trung cấp' }));
+    await user.click(within(editor()).getByRole('button', { name: 'Xác nhận xóa' }));
     expect(h.api.deleteAssignment).toHaveBeenCalledWith('today-mid');
     expect(await within(dayCard()).findByText('Đã xóa bài.')).toBeInTheDocument();
     expect(screen.queryByRole('form', { name: 'Soạn bài' })).not.toBeInTheDocument();
   });
 
-  it('deleting another workout while writing one confirms it in the day card and keeps the editor', async () => {
+  it('only an assigned workout open as itself can be deleted: not a new one, nor one given to someone else', async () => {
     const user = await open();
-    await user.click(screen.getByRole('button', { name: 'Sửa bài của Nhóm Trung cấp' }));
-    await user.click(screen.getByRole('button', { name: 'Xóa bài của Nhóm Nâng cao' }));
-    await user.click(screen.getByRole('button', { name: 'Xác nhận xóa' }));
-    expect(h.api.deleteAssignment).toHaveBeenCalledWith('today-adv');
-    expect(await within(dayCard()).findByText('Đã xóa bài.')).toBeInTheDocument();
-    expect(within(editor()).getByRole('heading', { name: 'Sửa bài' })).toBeInTheDocument();
-    expect(within(editor()).queryByRole('status')).not.toBeInTheDocument();
+    await user.click(await cell('Trung cấp', 'T6, 27/11', 'chưa giao bài'));
+    expect(within(editor()).queryByRole('button', { name: /^Xóa bài/ })).not.toBeInTheDocument();
+    await user.click(await cell('Trung cấp', 'T5, 26/11', 'đã giao bài'));
+    await user.selectOptions(within(editor()).getByLabelText('Giao cho'), 'member:minh');
+    expect(within(editor()).getByRole('heading', { name: 'Bài mới' })).toBeInTheDocument();
+    expect(within(editor()).queryByRole('button', { name: /^Xóa bài/ })).not.toBeInTheDocument();
   });
 
   it('opening another workout over unsaved changes asks before dropping them', async () => {
     const user = await open();
-    await user.click(screen.getByRole('button', { name: 'Sửa bài của Nhóm Trung cấp' }));
+    await user.click(await cell('Trung cấp', 'T5, 26/11', 'đã giao bài'));
     await user.type(within(editor()).getByLabelText('Ghi chú cho người tập'), ' Thêm 1 hiệp.');
     await user.click(await cell('Nền tảng', 'T6, 27/11', 'chưa giao bài'));
-    const dialog = await screen.findByRole('dialog', { name: 'Bỏ bài đang soạn?' });
-    await user.click(within(dialog).getByRole('button', { name: 'Hủy' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Bỏ thay đổi?' });
+    expect(dialog).toHaveTextContent('Thay đổi ở bài của Nhóm Trung cấp · Nay 26/11 chưa lưu.');
+    await user.click(within(dialog).getByRole('button', { name: 'Tiếp tục sửa' }));
     expect(within(editor()).getByLabelText('Ghi chú cho người tập')).toHaveValue('Nghỉ 2 phút giữa các hiệp. Thêm 1 hiệp.');
     await user.click(await cell('Nền tảng', 'T6, 27/11', 'chưa giao bài'));
-    await user.click(within(await screen.findByRole('dialog', { name: 'Bỏ bài đang soạn?' })).getByRole('button', { name: 'Bỏ bài này' }));
+    await user.click(within(await screen.findByRole('dialog', { name: 'Bỏ thay đổi?' })).getByRole('button', { name: 'Bỏ thay đổi' }));
     expect(within(editor()).getByLabelText('Giao cho')).toHaveValue('level:base');
+  });
+
+  it('dropping a new workout over several days says how many, and "Tiếp tục soạn" keeps it', async () => {
+    const user = await open();
+    await user.click(await cell('Trung cấp', 'T6, 27/11', 'chưa giao bài'));
+    await user.click(within(editor()).getByRole('button', { name: '+ Giao thêm ngày khác' }));
+    await user.click(within(editor()).getByRole('button', { name: 'Ngày chưa giao · 7 ngày tới' }));
+    await user.click(await cell('Nâng cao', 'T7, 28/11', 'chưa giao bài'));
+    const dialog = await screen.findByRole('dialog', { name: 'Bỏ bài đang soạn?' });
+    expect(dialog).toHaveTextContent('Bài cho Nhóm Trung cấp · 4 ngày, từ T6 27/11 chưa giao.');
+    await user.click(within(dialog).getByRole('button', { name: 'Tiếp tục soạn' }));
+    expect(within(editor()).getByRole('button', { name: 'Giao bài cho 4 ngày' })).toBeInTheDocument();
   });
 
   it('switching between untouched workouts does not ask', async () => {
@@ -388,6 +502,91 @@ describe('AssignScreen · editing', () => {
     expect(within(editor()).getByText('T6 27/11')).toBeInTheDocument();
     await user.click(within(editor()).getByRole('button', { name: 'Giao bài' }));
     expect(h.api.assignWorkout).toHaveBeenCalledWith({ level: 'mid', user: null }, ['2026-11-27'], expect.any(Array), expect.any(String));
+  });
+});
+
+describe('AssignScreen · "Sửa" on the day', () => {
+  const edit = (name: string) => within(dayCard()).getByRole('button', { name: `Sửa bài của ${name}` });
+
+  it('each workout of the day has "Sửa" and no delete, and looking at the day opens nothing', async () => {
+    await open();
+    for (const name of ['Nhóm Trung cấp', 'Nhóm Nâng cao', 'Đông']) {
+      expect(within(entry(name)).getByRole('button', { name: `Sửa bài của ${name}` })).toHaveTextContent('Sửa');
+    }
+    expect(within(dayCard()).queryByRole('button', { name: /^Xóa/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('form', { name: 'Soạn bài' })).not.toBeInTheDocument();
+  });
+
+  it('"Sửa" on a group’s workout opens it for editing with its note', async () => {
+    const user = await open();
+    await user.click(edit('Nhóm Trung cấp'));
+    const form = editor();
+    expect(within(form).getByRole('heading', { name: 'Sửa bài' })).toBeInTheDocument();
+    expect(within(form).getByLabelText('Giao cho')).toHaveValue('level:mid');
+    expect(within(form).getByLabelText('Ghi chú cho người tập')).toHaveValue('Nghỉ 2 phút giữa các hiệp.');
+    expect(rows()).toEqual(['pullup', 'dips']);
+    expect(within(form).getByRole('button', { name: 'Lưu thay đổi' })).toBeEnabled();
+  });
+
+  it('"Sửa" on a personal workout saves it for the same member and day, and the group’s stays as it was', async () => {
+    const user = await open();
+    await user.click(edit('Đông'));
+    const form = editor();
+    expect(within(form).getByRole('heading', { name: 'Sửa bài' })).toBeInTheDocument();
+    expect(within(form).getByLabelText('Ghi chú cho người tập')).toHaveValue('Vai trái còn đau, bỏ dips.');
+    const sets = within(form).getAllByLabelText('Số hiệp')[0]!;
+    await user.clear(sets);
+    await user.type(sets, '4');
+    await user.click(within(form).getByRole('button', { name: 'Lưu thay đổi' }));
+    expect(h.api.assignWorkout).toHaveBeenCalledTimes(1);
+    expect(h.api.assignWorkout).toHaveBeenCalledWith({ level: null, user: 'dong' }, [TODAY], [
+      { section: 'main', exercise: 'pullup', combo: null, sets: 4, reps: 5 },
+      { section: 'main', exercise: 'band_pull', combo: null, sets: 3, reps: 15 },
+    ], 'Vai trái còn đau, bỏ dips.');
+    expect(await within(dayCard()).findByText('Đã lưu bài của Đông.')).toBeInTheDocument();
+  });
+
+  it('a workout assigned by mistake is deleted through "Sửa", and the member is back on the group’s workout', async () => {
+    const mistake: Dated = { id: 'today-minh', day: TODAY, targetLevel: null, targetUser: 'minh', note: '',
+      items: [item(1, 'squat', 'Squat', 3, 20)] };
+    assigned.push(mistake);
+    vi.mocked(h.api.deleteAssignment).mockImplementation(async (id) => { assigned = assigned.filter((a) => a.id !== id); });
+    const user = await open();
+    await user.click(edit('Minh'));
+    await user.click(within(editor()).getByRole('button', { name: 'Xóa bài của Minh' }));
+    await user.click(within(editor()).getByRole('button', { name: 'Xác nhận xóa' }));
+    expect(h.api.deleteAssignment).toHaveBeenCalledWith('today-minh');
+    expect(await within(dayCard()).findByText('Đã xóa bài.')).toBeInTheDocument();
+    expect(screen.queryByRole('form', { name: 'Soạn bài' })).not.toBeInTheDocument();
+    // Đông keeps a personal workout, so the group's workout today is Minh's alone.
+    expect(await within(entry('Nhóm Trung cấp')).findByText('0/1 xong')).toBeInTheDocument();
+    expect(within(dayCard()).queryByRole('button', { name: 'Sửa bài của Minh' })).not.toBeInTheDocument();
+  });
+
+  it('"Sửa" over a new workout being written asks first, and "Tiếp tục soạn" keeps it', async () => {
+    const user = await open();
+    await user.click(await cell('Nâng cao', 'T7, 28/11', 'chưa giao bài'));
+    await user.type(within(editor()).getByLabelText('Ghi chú cho người tập'), ' Thêm 1 hiệp.');
+    await user.click(screen.getByRole('button', { name: 'T5, 26/11' }));
+    await user.click(edit('Nhóm Trung cấp'));
+    const dialog = await screen.findByRole('dialog', { name: 'Bỏ bài đang soạn?' });
+    expect(dialog).toHaveTextContent('Bài cho Nhóm Nâng cao · T7 28/11 chưa giao.');
+    await user.click(within(dialog).getByRole('button', { name: 'Tiếp tục soạn' }));
+    expect(within(editor()).getByLabelText('Giao cho')).toHaveValue('level:adv');
+    expect(within(editor()).getByLabelText('Ghi chú cho người tập')).toHaveValue('Giữ L-sit thẳng gối. Thêm 1 hiệp.');
+    await user.click(edit('Nhóm Trung cấp'));
+    await user.click(within(await screen.findByRole('dialog', { name: 'Bỏ bài đang soạn?' })).getByRole('button', { name: 'Bỏ bài này' }));
+    expect(within(editor()).getByRole('heading', { name: 'Sửa bài' })).toBeInTheDocument();
+    expect(within(editor()).getByLabelText('Giao cho')).toHaveValue('level:mid');
+  });
+
+  it('"Sửa" on the workout already open asks nothing and keeps the changes', async () => {
+    const user = await open();
+    await user.click(edit('Nhóm Trung cấp'));
+    await user.type(within(editor()).getByLabelText('Ghi chú cho người tập'), ' Thêm 1 hiệp.');
+    await user.click(edit('Nhóm Trung cấp'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(within(editor()).getByLabelText('Ghi chú cho người tập')).toHaveValue('Nghỉ 2 phút giữa các hiệp. Thêm 1 hiệp.');
   });
 });
 
@@ -503,7 +702,7 @@ describe('AssignScreen · coming back', () => {
       await user.click((await screen.findAllByRole('button', { name: 'Giao bài này' }))[1]!);
       return screen.findByRole('dialog', { name: 'Bỏ bài đang soạn?' });
     };
-    await user.click(within(await giveLegDay()).getByRole('button', { name: 'Hủy' }));
+    await user.click(within(await giveLegDay()).getByRole('button', { name: 'Tiếp tục soạn' }));
     expect(note()).toHaveValue('Nghỉ 2 phút giữa các hiệp. Mang dây kháng lực.');
     expect(within(editor()).getByLabelText('Giao cho')).toHaveValue('level:mid');
     await user.click(within(await giveLegDay()).getByRole('button', { name: 'Bỏ bài này' }));
@@ -513,21 +712,21 @@ describe('AssignScreen · coming back', () => {
 
   it('"Giao bài riêng" for the member being written keeps the changes; for someone else it asks first', async () => {
     const user = await open();
-    await user.click(screen.getByRole('button', { name: 'Sửa bài của Đông' }));
+    await user.selectOptions(within(dayCard()).getByLabelText('Giao bài cho'), 'member:dong');
     await user.type(note(), ' Thêm band pull-apart.');
     const personal = async (name: string) => {
       await user.click(screen.getByRole('tab', { name: 'Thành viên' }));
       await user.click(await screen.findByRole('button', { name: `Xem hồ sơ ${name}` }));
       await user.click(await screen.findByRole('button', { name: 'Giao bài riêng' }));
-      return screen.findByRole('form', { name: 'Soạn bài' });
     };
     await personal('Đông');
+    await screen.findByRole('form', { name: 'Soạn bài' });
     expect(note()).toHaveValue('Vai trái còn đau, bỏ dips. Thêm band pull-apart.');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await personal('Minh');
-    const dialog = await screen.findByRole('dialog', { name: 'Bỏ bài đang soạn?' });
-    expect(dialog).toHaveTextContent('Bài cho Đông · Nay 26/11 chưa được lưu.');
-    await user.click(within(dialog).getByRole('button', { name: 'Bỏ bài này' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Bỏ thay đổi?' });
+    expect(dialog).toHaveTextContent('Thay đổi ở bài của Đông · Nay 26/11 chưa lưu.');
+    await user.click(within(dialog).getByRole('button', { name: 'Bỏ thay đổi' }));
     expect(within(editor()).getByLabelText('Giao cho')).toHaveValue('member:minh');
   });
 
