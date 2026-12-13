@@ -46,13 +46,7 @@ npm run build -w @calis/chakra-prototype                 # rebuild the Chakra pr
 
 ## Git
 
-- Main line: `main` on GitHub (`origin/main`).
-- As of 2026-12-13:
-  - `origin/main` has `feature/leader-photos-push-e2e` up to 0.5.1 (PR #2).
-  - Local `main` is behind `origin/main`.
-  - The feature branch has newer commits (demo v5 notes, `npm start`, notifications, Giao bài, the app team).
-
-  **Until those are merged, branch changes from `feature/leader-photos-push-e2e`.**
+- Main line: `main` on GitHub (`origin/main`). Branch every change from `main`; `feature/leader-photos-push-e2e` is fully merged (PR #3, 2026-12-14).
 - One branch per change, `change/<name>`; one per FB, `fb/<name>/FB-<n>`, in each dev's own worktree (`.claude/worktrees/`, already git-ignored). Agent worktrees start from `origin/main`, so devs branch from `change/<name>` explicitly. Only committed files reach them, so `CLAUDE.md` itself must be committed.
 - PR mode: local. The TL reviews and merges FB branches into the change branch after QE passes.
 - Ask the stakeholder before merging into `main` or the feature branch, and before any push, tag, version bump (`package.json` of the repo and `apps/web`), deploy or demo publish.

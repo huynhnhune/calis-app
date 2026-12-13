@@ -103,4 +103,4 @@ Summarised from [app-building-playbook.html](app-building-playbook.html), which 
 ## Still to apply in Calis
 
 - Done 2026-12-13 (change `document-assigning-behaviour`): add an OpenSpec change with scenarios for the current Giao bài behaviour so `workout-assignment` matches the code.
-- Merge `feature/leader-photos-push-e2e` into `main`.
+- Done 2026-12-14 (PR #3): merge `feature/leader-photos-push-e2e` into `main`.

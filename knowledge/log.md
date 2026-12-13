@@ -1,5 +1,8 @@
 # Log
 
+## 2026-12-14
+- `feature/leader-photos-push-e2e` is fully merged into `main` (PR #3): notifications, the Giao bài changes, the app team's `CLAUDE.md` and the two archived changes. New changes branch from `main`.
+
 ## 2026-12-13
 - `workout-assignment` now has the Giao bài editor's behaviour as requirements and scenarios: it opens only for a chosen workout, starts from the last one, edits instead of writing over, replaces only deliberately, keeps unsaved work and asks before dropping it, and deletes only from the editor. All of it was already built and tested; the tests now carry the scenario names. `docs/ui-spec.md` §5 keeps only Giao bài's labels and layout (458 words, from 507). Notifications: an assigning action says "changed" only when every one of its days already had the member's workout, and deleting a workout sends nothing, to keep notifications few (the user decided on 2026-12-11). Change `document-assigning-behaviour`.
 - The repo works through the app team (PO, SA, TL, three devs, two QEs) on the OpenSpec backbone: `CLAUDE.md` names the team, the proven commands, the definition of done and the test baseline. Every change goes through `/build-feature`.
