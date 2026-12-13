@@ -8,7 +8,7 @@ tags: [product, overview]
 
 # App overview
 
-**Last updated:** 2026-12-08 (version 0.5.1)
+**Last updated:** 2026-12-13 (version 0.5.1)
 
 A one-page map of the app. Details and reasons live in the linked decisions and in `openspec/specs/`; when they disagree, they win and this page is fixed.
 
@@ -38,7 +38,7 @@ Each row is one spec in `openspec/specs/<capability>/spec.md`.
 | `challenges` | Ranked challenges and commitment challenges ("Core 30 ngày": minimum 75%, 23 of 30 days). Joining needs a before photo; after photo opens in the last three days; one check-in per day; warning when the minimum is out of reach ([/decisions/commit-challenge.md](/decisions/commit-challenge.md)). |
 | `community` | Automatic feed events, reactions, comments, pokes, album and photo sharing. |
 | `profile` | Fitness tests every two weeks (Max Push-ups, Max Pull-ups, Max Dips, Plank, Dead Hang), skill ladders of five stages (Front lever, Planche, Handstand, Muscle-up), Strength Score = (pull-ups + push-ups + dips) / body weight, strengths per area ([/domain/levels-and-skills.md](/domain/levels-and-skills.md)). Leader member view. |
-| `notifications` | 21:00 reminder for unfinished training days; notifications for pokes, cancelled sessions the member answered, personal workouts (one per assigning action, naming the leader and the days; a change to an existing one says so) and comments on the member's own feed post (reactions stay silent). Opt-in only ([/decisions/web-push.md](/decisions/web-push.md)). |
+| `notifications` | 21:00 reminder for unfinished training days; notifications for pokes, cancelled sessions the member answered, personal workouts (one per assigning action, naming the leader and the days; it says "changed" only when every one of those days already had the member's workout) and comments on the member's own feed post. Deleting a workout and reactions send nothing. Opt-in only ([/decisions/web-push.md](/decisions/web-push.md)). |
 | `app-shell` | Navigation, phone layout rules, trial mode. |
 
 **Privacy:** each member shows body metrics as hidden, percent change only, or full values; the leader follows the same choice but always sees training data. Commitment-challenge photos are visible to the owner and the leader only, never in the feed ([/decisions/privacy.md](/decisions/privacy.md)).
@@ -78,10 +78,12 @@ Each row is one spec in `openspec/specs/<capability>/spec.md`.
 ## Where it stands
 
 - Archived OpenSpec changes: baseline from prototype, leader management UI, photo and challenge flows, push notifications, end-to-end tests (all 2026-11-28).
-- On `feature/leader-photos-push-e2e` (pushed, not yet merged into `main`): migrations `assignment_overview`, `member_schedule_overview`, `photo_feed`; shared `Avatar`; visual parity spec.
+- On `feature/leader-photos-push-e2e`, merged into `main` up to 0.5.1 (PR #2); later commits are not merged yet: migrations `assignment_overview`, `member_schedule_overview`, `photo_feed`; shared `Avatar`; visual parity spec.
 - Version 0.5.1 (2026-12-08, tag `v0.5.1`): Giao bài keeps the workout being written across tabs and screens. 0.5.0 (tag `v0.5.0`) was the first numbered version (root and `apps/web` `package.json`).
 - Duplicate information removed screen by screen on 2026-12-07 (rule in `docs/ui-spec.md` §5, "Say it once per screen"), and the prototype follows the same rule since 2026-12-08.
 - Giao bài simplified for the leader on 2026-12-08 (rules in `docs/ui-spec.md` §5); the prototype mirrors it. Trial data now gives each level its own workout and note today (the same as the prototype seed, v11), the last workout of each level, two days planned ahead and Đông's own workout.
+- `workout-assignment` describes the Giao bài editor as built (opening, starting point, editing instead of overwriting, deliberate replacing, keeping and dropping unsaved work, deleting) since 2026-12-13; `docs/ui-spec.md` §5 keeps only its labels and layout.
+- Since 2026-12-13 every change goes through the app team (PO, SA, TL, three devs, two QEs) with `/build-feature`; see `CLAUDE.md`.
 - Visual parity with the Chakra prototype (`prototype/chakra`, built from `prototype/index.html`): all four tabs and the leader screens within the 15% limit on 2026-12-08, light and dark. What still differs is seed data (the trial group has a park session today, level rest days follow the real plans) and spec rules that win over the prototype (only the leader creates challenges or sets the cover).
 
 ## Open questions

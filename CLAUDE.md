@@ -50,7 +50,7 @@ npm run build -w @calis/chakra-prototype                 # rebuild the Chakra pr
 - As of 2026-12-13:
   - `origin/main` has `feature/leader-photos-push-e2e` up to 0.5.1 (PR #2).
   - Local `main` is behind `origin/main`.
-  - The feature branch has two newer commits (demo v5 notes, `npm start`).
+  - The feature branch has newer commits (demo v5 notes, `npm start`, notifications, Giao bài, the app team).
 
   **Until those are merged, branch changes from `feature/leader-photos-push-e2e`.**
 - One branch per change, `change/<name>`; one per FB, `fb/<name>/FB-<n>`, in each dev's own worktree (`.claude/worktrees/`, already git-ignored). Agent worktrees start from `origin/main`, so devs branch from `change/<name>` explicitly. Only committed files reach them, so `CLAUDE.md` itself must be committed.
@@ -89,12 +89,11 @@ Compare the app against the Chakra build or `demo/index.html`, never the raw pro
 
 ## Known failing tests
 
-None. Measured on 2026-12-13:
-- Knowledge: 0 problems. Specs: 13/13 valid. Type check: green.
-- Web: 104/104 tests passed. Domain: 13/13 tests passed.
-- Database: 88/89 tests passed when run alone. The remaining one timed out.
+None. `npm run check` exited 0 on 2026-12-13 with the machine quiet (load about 4):
+- Knowledge: 0 problems. Specs: 11/11 valid, no active changes. Type check: green.
+- Web: 104/104. Domain: 13/13. Database: 89/89.
 
-That failure was a timeout from machine load, not an assertion (see Environment quirks). A failure listed here is not blamed on a new FB; any other failure is.
+Earlier that day, under heavy load, database tests timed out (see Environment quirks); that is not a failure. A failure listed here is not blamed on a new FB; any other failure is.
 
 ## Environment quirks
 

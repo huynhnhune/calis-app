@@ -1,6 +1,8 @@
 # Log
 
 ## 2026-12-13
+- `workout-assignment` now has the Giao bài editor's behaviour as requirements and scenarios: it opens only for a chosen workout, starts from the last one, edits instead of writing over, replaces only deliberately, keeps unsaved work and asks before dropping it, and deletes only from the editor. All of it was already built and tested; the tests now carry the scenario names. `docs/ui-spec.md` §5 keeps only Giao bài's labels and layout (458 words, from 507). Notifications: an assigning action says "changed" only when every one of its days already had the member's workout, and deleting a workout sends nothing, to keep notifications few (the user decided on 2026-12-11). Change `document-assigning-behaviour`.
+- The repo works through the app team (PO, SA, TL, three devs, two QEs) on the OpenSpec backbone: `CLAUDE.md` names the team, the proven commands, the definition of done and the test baseline. Every change goes through `/build-feature`.
 - Giao bài: each workout on the day card has `Sửa` again, on the right of its name line with today's `x/y xong` pill just before it. It opens the workout as its ✓ cell does, and it works for personal workouts too, which before could only be opened from `+ Giao bài cho…`. The user wanted the leader to fix a mistake or change a workout from the workout itself. `Xóa` does not come back: a workout assigned by mistake is deleted with `Sửa`, `Xóa bài` and `Xác nhận xóa`. This reverses part of 2026-12-10. The prototype does the same. Change `add-edit-on-day-workouts`, which must be archived after `document-assigning-behaviour`.
 
 ## 2026-12-10

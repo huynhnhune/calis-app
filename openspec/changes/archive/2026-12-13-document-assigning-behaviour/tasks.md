@@ -9,12 +9,12 @@
 
 ## 3. Documents
 
-- [ ] 3.1 Rewrite the Giao bài rule in `docs/ui-spec.md` §5 to keep only labels and layout: where the editor opens, the heading, the button names, the day card's select, `· đã có bài`, the dialog wording, and `Xóa bài` beside the heading. Link to `openspec/specs/workout-assignment/spec.md` for the behaviour. Verify: every label that `assign.test.tsx` checks is either still in the rule or covered by a requirement, and the rule is well under the current 507 words.
-- [ ] 3.2 Update `knowledge/product/overview.md` (`workout-assignment` row; the `notifications` row says deleting sends nothing). Add a `knowledge/log.md` entry for this change, including the decision that deleting a workout sends no notification, to keep notifications few. In `docs/lessons-learned.md`, mark the "Add an OpenSpec change with scenarios for the current Giao bài behaviour" item done. Verify: `npm run check:knowledge` passes.
+- [x] 3.1 Rewrite the Giao bài rule in `docs/ui-spec.md` §5 to keep only labels and layout: where the editor opens, the heading, the button names, the day card's select, `· đã có bài`, the dialog wording, and `Xóa bài` beside the heading. Link to `openspec/specs/workout-assignment/spec.md` for the behaviour. Verify: every label that `assign.test.tsx` checks is either still in the rule or covered by a requirement, and the rule is well under the current 507 words.
+- [x] 3.2 Update `knowledge/product/overview.md` (`workout-assignment` row; the `notifications` row says deleting sends nothing). Add a `knowledge/log.md` entry for this change, including the decision that deleting a workout sends no notification, to keep notifications few. In `docs/lessons-learned.md`, mark the "Add an OpenSpec change with scenarios for the current Giao bài behaviour" item done. Verify: `npm run check:knowledge` passes.
 
 ## 4. Checks
 
-- [ ] 4.1 Run `npm run check`: knowledge, `openspec validate --all --strict`, typecheck and all tests. Verify: it exits 0.
+- [x] 4.1 Run `npm run check`: knowledge, `openspec validate --all --strict`, typecheck and all tests. Verify: it exits 0.
 
 ## Workflow follow-up
 
