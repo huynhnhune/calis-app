@@ -92,7 +92,7 @@ Earlier that day, under heavy load, database tests timed out (see Environment qu
 ## Environment quirks
 
 - Node is in `/usr/local/bin`, which the agent shell does not have on its PATH.
-- **Database tests time out under load.** Each test file migrates a fresh PGlite, and the hook limit is 60 s, the test limit 30 s. With load around 70 on 10 cores (2026-12-13), the full `npm run check` showed 9 timeouts (`HookTimeoutError`/`TestTimeoutError`), all on the first test of a file; run alone, 88/89 passed.
+- **Database tests time out under load.** Every test builds a fresh PGlite and runs all migrations (`beforeEach` → `setupGroup` → `TestDb.create`); the hook limit is 60 s, the test limit 30 s. With load around 70 on 10 cores (2026-12-13), the full `npm run check` showed 9 timeouts (`HookTimeoutError`/`TestTimeoutError`), all on the first test of a file; run alone, 88/89 passed.
   - A timeout is not a verdict: rerun that file alone (`npm test -w @calis/db -- tests/<file>.test.ts`).
   - Only an assertion error, or a timeout that repeats when the machine is quiet, is a FAIL.
   - FB cards run only their own test files.
