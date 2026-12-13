@@ -42,6 +42,7 @@ input, select, textarea { min-height: 44px; padding: var(--sp-2) 10px; border: 1
 .seg button[aria-pressed="true"], .seg button[data-selected] { background: var(--surface); color: var(--fg); outline: 1px solid var(--line); font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .chip { min-height: 44px; padding: 0 var(--sp-3); border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.chip:disabled { opacity: .45; cursor: not-allowed; }
 
 .card.cal-card { gap: var(--sp-2); padding-top: 16px; padding-bottom: 10px; }
 .cal-top { display: flex; align-items: center; justify-content: space-between; }
@@ -85,6 +86,9 @@ input, select, textarea { min-height: 44px; padding: var(--sp-2) 10px; border: 1
 
 .when { display: flex; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; } .when .num { font-family: var(--font-display); font-weight: 800; line-height: var(--lh-metric); font-size: var(--fs-metric); }
 .cancelled h3 { text-decoration: line-through; color: var(--muted); }
+.fold-toggle { width: 100%; min-height: 44px; padding: var(--sp-3) 0; border: 0; background: transparent; color: inherit; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 600; text-align: left; cursor: pointer; }
+.fold-toggle > span { display: list-item; list-style: disclosure-closed inside; }
+.fold-toggle[aria-expanded="true"] > span { list-style-type: disclosure-open; }
 .fold summary { min-height: 44px; display: flex; align-items: center; color: var(--muted); font-weight: 600; cursor: pointer; }
 
 .reacts { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
@@ -135,6 +139,10 @@ input, select, textarea { min-height: 44px; padding: var(--sp-2) 10px; border: 1
 .ch:hover { border-color: var(--accent); }
 .ch-n { font-family: var(--font-display); font-size: var(--fs-title); line-height: var(--lh-title); font-weight: 800; }
 .btn.back { align-self: flex-start; padding-inline: 6px; }
+/* Level and "Giao bài riêng" on one line: the button sits on the select's baseline at the select's height. */
+.level-row { align-items: flex-end; }
+.level-row .field { min-width: 140px; }
+.level-row .btn.pri { min-height: 44px; height: 44px; }
 h3.muted { color: var(--muted); }
 
 /* Leader workspace (change add-leader-management-ui) */
@@ -194,6 +202,12 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
 .pg:disabled { cursor: default; }
 .day-rest { padding: 8px 10px; background: var(--surface-2); border-radius: var(--r-btn); font-size: var(--fs-small); line-height: var(--lh-small); }
 .asg-item { padding-block: var(--sp-2); border-bottom: 1px solid var(--line); }
+/* A workout's name line: the name and who wrap; the progress pill and "Sửa" keep their width at the right end. */
+.asg-head { display: flex; align-items: center; gap: var(--sp-2); }
+.asg-head > p { flex: 1; min-width: 0; }
+.asg-head > .pill, .asg-head > .btn { flex: none; }
+/* The day card's one way to assign: a select of groups and people that reads as a button. */
+.day-assign { align-self: flex-start; width: auto; max-width: 100%; border-radius: var(--r-sm); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; }
 .assign-form .field { gap: var(--sp-2); }
 .assign-form .field > select, .assign-exercise > * { min-width: 0; }
 .assign-form .chip { font-size: var(--fs-small); font-weight: 600; }
@@ -227,9 +241,11 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
 .mem-open:hover { color: var(--accent); }
 .mem-open .muted { font-size: var(--fs-h2); }
 .mem-plan-action { align-self: flex-start; }
-.plan-edit .wdays, .mem-plan .wdays { gap: var(--sp-2); }
-.plan-edit .wd, .mem-plan .wd { padding-inline: 0; border-style: dashed; border-radius: var(--r-btn); }
-.plan-edit .wd[aria-pressed="true"], .mem-plan .wd[aria-pressed="true"] { border-style: solid; }
+.plan-edit .wdays, .mem-plan .wdays, .sched-edit .wdays { gap: var(--sp-2); }
+.plan-edit .wd, .mem-plan .wd, .sched-edit .wd { padding-inline: 0; border-style: dashed; border-radius: var(--r-btn); }
+.sched-edit .wd:not([aria-pressed="true"]) { background: transparent; }
+.sched-edit .wd { font-size: var(--fs-small); line-height: var(--lh-small); }
+.plan-edit .wd[aria-pressed="true"], .mem-plan .wd[aria-pressed="true"], .sched-edit .wd[aria-pressed="true"] { border-style: solid; }
 .mem-plan-summary { overflow-wrap: anywhere; }
 
 .calendar-heading { flex-wrap: nowrap; }

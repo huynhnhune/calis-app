@@ -16,7 +16,7 @@ const SCREENS: Array<[string, string, string, Step[]]> = [
   ['Nhóm, album', 'Leo', 'group', [press('Album')]],
   ['Tôi', 'Leo', 'me', [press('Ngày tập'), press('Thông báo')]],
   ['Giao bài, kế hoạch', 'Phi Le', 'assign', []],
-  ['Giao bài, soạn bài', 'Phi Le', 'assign', [press('+ Giao bài'), press('+ Giao thêm ngày khác')]],
+  ['Giao bài, soạn bài', 'Phi Le', 'assign', [async (p) => { await p.getByRole('group', { name: 'Kế hoạch' }).getByRole('button', { name: /chưa giao bài/ }).first().click(); }, press('+ Giao thêm ngày khác')]],
   ['Giao bài, thư viện', 'Phi Le', 'assign', [press('Thư viện'), async (p) => { await p.getByRole('button', { name: 'Mở thư viện giáo án' }).click(); }, press('+ Soạn giáo án')]],
   ['Giao bài, thành viên', 'Phi Le', 'assign', [press('Thành viên'), async (p) => { await p.getByRole('button', { name: 'Xem hồ sơ Leo' }).click(); }]],
   ['Tập chung, trưởng nhóm', 'Phi Le', 'schedule', [press('+ Thêm buổi')]],

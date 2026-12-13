@@ -12,6 +12,22 @@ describe('send-push', () => {
     expect(messageFor({ kind: 'something-new', payload: {} }).title).toBeTruthy();
   });
 
+  it('names the leader and the days of a personal workout, and a change', () => {
+    expect(messageFor({ kind: 'assigned', payload: { from: 'Phi Le', days: ['2026-11-27'], edited: false } })).toEqual(
+      { title: 'Bạn có bài tập riêng', body: 'Phi Le giao bài riêng cho bạn · T6 27/11.', url: '/#today' });
+    expect(messageFor({ kind: 'assigned', payload: { from: 'Phi Le', days: ['2026-11-27', '2026-11-28', '2026-11-30', '2026-12-01'], edited: false } }).body)
+      .toBe('Phi Le giao bài riêng cho bạn · 4 ngày từ T6 27/11.');
+    expect(messageFor({ kind: 'assigned', payload: { from: 'Phi Le', days: ['2026-11-30'], edited: true } })).toMatchObject(
+      { title: 'Bài tập của bạn đã thay đổi', body: 'Phi Le vừa sửa bài riêng của bạn · T2 30/11.' });
+    // Queued before this version: no name or days.
+    expect(messageFor({ kind: 'assigned', payload: { day: '2026-11-27' } }).body).toBe('Trưởng nhóm giao bài riêng cho bạn.');
+  });
+
+  it('shows who commented and what', () => {
+    expect(messageFor({ kind: 'comment', payload: { from: 'Đông', body: 'Đỉnh quá!', event_id: 'e1' } })).toEqual(
+      { title: 'Đông bình luận bài của bạn', body: 'Đỉnh quá!', url: '/#group' });
+  });
+
   it('Gone device', async () => {
     const send = vi.fn(async (s: Subscription, _message: string) => {
       if (s.id === 'old-phone') throw Object.assign(new Error('gone'), { statusCode: 410 });

@@ -193,15 +193,14 @@ function ScheduleSettings({ adding, onClose }: { adding: boolean; onClose: () =>
   const s = schedule.data;
   return (
     <><Panel as="section" className="card" aria-label="Cài đặt lịch">
-      {!edit && (
-        <ActionButton type="button" className="disclose" onClick={() => s && setEdit({ ...s })}>
-          <span>Lịch cố định hằng tuần: {s ? scheduleLabel(s) : '…'}</span><span className="chev" aria-hidden="true">›</span></ActionButton>
-      )}
+      <ActionButton type="button" className="fold-toggle" aria-expanded={!!edit} onClick={() => setEdit(edit ? null : s ? { ...s } : null)}>
+        <span>Lịch cố định hằng tuần: {s ? scheduleLabel(s) : '…'}</span></ActionButton>
       {edit && (
-        <div className="editor">
+        <div className="editor sched-edit">
           <WeekdayPicker value={edit.weekdays} onChange={(weekdays) => setEdit({ ...edit, weekdays })} />
-          <label className="field"><span>Giờ bắt đầu</span>
+          <label className="field"><span>Giờ tập</span>
             <Input type="time" value={edit.time} onChange={(e) => setEdit({ ...edit, time: e.target.value })} /></label>
+          <p className="small muted">App tự tạo buổi tập cho 2 tuần tới. Cần thêm buổi khác thì bấm "+ Thêm buổi".</p>
           <div className="row">
             <ActionButton type="button" className="btn pri" disabled={edit.weekdays.length === 0 || !edit.time || saveSchedule.isPending}
               onClick={() => saveSchedule.mutate(edit)}>Lưu lịch cố định</ActionButton>

@@ -38,7 +38,7 @@ const SCREENS: View[] = [
   { name: 'profile-days', hash: 'me', buttons: [/^Ngày tập/], align: 'Ngày tập của bạn' },
   { name: 'profile-privacy', hash: 'me', buttons: ['Quyền riêng tư và cài đặt'], align: 'Nhóm thấy chỉ số cơ thể của bạn' },
   { name: 'assign', hash: 'assign', leader: true },
-  { name: 'assign-form', hash: 'assign', leader: true, buttons: ['+ Giao bài'], align: 'Chép từ giáo án hoặc bài đã giao' },
+  { name: 'assign-form', hash: 'assign', leader: true, buttons: [/^Nhóm Trung cấp, .+ · đã giao bài$/], align: 'Chép từ giáo án hoặc bài đã giao' },
   { name: 'assign-library', hash: 'assign', leader: true, buttons: ['Thư viện'] },
   { name: 'assign-lessons', hash: 'assign', leader: true, buttons: ['Thư viện'], lessons: true },
   { name: 'assign-members', hash: 'assign', leader: true, buttons: ['Thành viên'], align: 'Từng thành viên' },

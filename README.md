@@ -12,7 +12,7 @@ Web PWA first, iOS later; every business rule lives in Supabase Postgres so both
 | `supabase/` | **TDD** (database) | Migrations (schema, row-level security, functions) and tests that run on PGlite |
 | `packages/domain/` | **TDD** (logic) | Pure TypeScript presentation helpers with unit tests |
 | `apps/web/` | **TDD** (UI) | React + Vite PWA; component tests against a fake API |
-| `docs/` | | UI spec and the app-building playbook |
+| `docs/` | | UI spec, the app-building playbook and lessons learned |
 | `prototype/`, `demo/`, `scripts/` | | Reviewed prototype, its standalone build, UI audit scripts |
 
 Every scenario in `openspec/` maps to a test whose name is the scenario name.
@@ -21,10 +21,11 @@ Every scenario in `openspec/` maps to a test whose name is the scenario name.
 
 ```bash
 npm install
+npm start                # app in trial mode, no Supabase needed (http://localhost:5173)
+npm run dev              # app against Supabase (needs apps/web/.env.local)
 npm run check            # OKF check · openspec validate --strict · type check · all tests
 npm test -w @calis/db    # database rules and permissions (PGlite, no Docker)
 npm test -w @calis/web   # UI component tests
-npm run dev -w @calis/web
 ```
 
 Use Node from `.nvmrc`. Set `OPENSPEC_TELEMETRY=0` to keep OpenSpec usage stats off.
