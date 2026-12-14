@@ -1,7 +1,7 @@
 // spec: workout-assignment. Each requirement, and the tests that cover its scenarios:
 //   Assign to a level or a person, Assign many days at once, Planning view, Only the leader assigns: "· planning", "· new workout".
-//   The editor opens only for a chosen workout: "opens no editor…", "each workout of the day has "Sửa"…",
-//     "the day card has one way to assign…", "a day when everyone rests…".
+//   The editor opens only for a chosen workout: "Looking at a day", "each workout of the day has "Sửa"…",
+//     "The day's targets", "Everyone rests".
 //   Each workout of the day can be edited: "each workout of the day has "Sửa"…", '"Sửa" on a group’s workout…',
 //     '"Sửa" on a personal workout…', "a workout assigned by mistake…", '"Sửa" over a new workout being written…',
 //     '"Sửa" on the workout already open…'.
@@ -124,7 +124,8 @@ describe('AssignScreen · planning', () => {
     expect(await cell('Nền tảng', 'T5, 26/11', 'nghỉ')).toBeDisabled();
   });
 
-  it('opens no editor until the leader starts a workout, whichever day the leader looks at', async () => {
+  // spec: Looking at a day (was: opens no editor until the leader starts a workout, whichever day the leader looks at)
+  it('Looking at a day', async () => {
     const user = await open();
     expect(screen.queryByRole('form', { name: 'Soạn bài' })).not.toBeInTheDocument();
     expect(within(dayCard()).getByRole('heading', { name: 'Hôm nay' })).toBeInTheDocument();
@@ -178,7 +179,8 @@ describe('AssignScreen · planning', () => {
     expect(within(form).getByRole('option', { name: 'Nhóm Trung cấp' })).toBeInTheDocument();
   });
 
-  it('a day when everyone rests offers nothing to assign', async () => {
+  // spec: Everyone rests (was: a day when everyone rests offers nothing to assign)
+  it('Everyone rests', async () => {
     const user = await open();
     await user.click(screen.getByRole('button', { name: 'CN, 29/11' }));
     expect(within(dayCard()).getByText('Cả nhóm nghỉ')).toBeInTheDocument();
@@ -226,7 +228,8 @@ describe('AssignScreen · new workout', () => {
       [{ section: 'main', exercise: 'squat', combo: null, sets: 3, reps: 10 }], '');
   });
 
-  it('the day card has one way to assign: every group and person training that day, the same every day', async () => {
+  // spec: The day's targets (was: the day card has one way to assign: every group and person training that day, the same every day)
+  it("The day's targets", async () => {
     const user = await open();
     const options = () => within(within(dayCard()).getByLabelText('Giao bài cho')).getAllByRole('option').map((o) => o.textContent);
     // Today: groups that train (Nền tảng rests), then people who train; who already has a workout is marked.
