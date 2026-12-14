@@ -124,7 +124,7 @@ function Feed() {
                   onClick={() => react.mutate({ id: e.id, emoji: k })}>{`${EMOJI[k]}${who.length ? ` ${who.length}` : ''}`}</ActionButton>
               );
             })}
-            <ActionButton type="button" className="react" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>
+            <ActionButton type="button" className="react comment-toggle" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>
               {`Bình luận${e.comments.length ? ` ${e.comments.length}` : ''}`}</ActionButton>
           </div>
           {open === e.id && <Comments eventId={e.id} comments={e.comments} />}

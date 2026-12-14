@@ -39,7 +39,7 @@ for (const [title, who, hash, steps] of SCREENS) {
         `${el.tagName.toLowerCase()} "${((el.textContent ?? '').trim() || el.getAttribute('aria-label') || '').slice(0, 30)}" ${Math.round(el.getBoundingClientRect().height)}px`;
       const controls = [...document.querySelectorAll('button, a, input:not([type=checkbox]):not([type=file]), select, textarea, label.picker')]
         .filter((el) => visible(el));
-      const small = controls.filter((el) => el.getBoundingClientRect().height < (el.classList.contains('react') ? 40 : 44)).map(describe);
+      const small = controls.filter((el) => el.getBoundingClientRect().height < (el.classList.contains('react') && !el.classList.contains('comment-toggle') ? 40 : 44)).map(describe);
       const tiny = [...document.querySelectorAll('body *')].filter((el) =>
         visible(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && parseFloat(getComputedStyle(el).fontSize) < 11)
         .map((el) => `${describe(el)} ${getComputedStyle(el).fontSize}`);
@@ -51,3 +51,30 @@ for (const [title, who, hash, steps] of SCREENS) {
     expect(report.tiny, 'text under 11px').toEqual([]);
   });
 }
+
+// spec: openspec/specs/app-shell — Mobile layout / Narrow phone (knowledge/decisions/ui-spec.md)
+test('Narrow phone: Nhóm comment toggle is a 44px target', async ({ page }) => {
+  await openAs(page, 'Leo', 'group');
+  for (const [width, colorScheme] of [[320, 'dark'], [320, 'light'], [360, 'dark'], [360, 'light'], [390, 'dark'], [390, 'light']] as const) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.emulateMedia({ colorScheme });
+    await page.waitForTimeout(200);
+    const report = await page.evaluate(() => {
+      const visible = (el: Element) => {
+        const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !el.closest('.visually-hidden');
+      };
+      const toggles = [...document.querySelectorAll('button')]
+        .filter((el) => visible(el) && (el.textContent ?? '').trim().startsWith('Bình luận'))
+        .map((el) => el.getBoundingClientRect().height);
+      const pills = [...document.querySelectorAll('button.react[aria-pressed]')]
+        .filter((el) => visible(el))
+        .map((el) => el.getBoundingClientRect().height);
+      return { toggles, pills };
+    });
+    expect(report.toggles.length, `comment toggles found at ${width}px`).toBeGreaterThan(0);
+    for (const h of report.toggles) expect(h, `comment toggle height at ${width}px (${colorScheme})`).toBeGreaterThanOrEqual(44);
+    expect(report.pills.length, `emoji pills found at ${width}px`).toBeGreaterThan(0);
+    for (const h of report.pills) expect(Math.round(h), `emoji pill height at ${width}px (${colorScheme})`).toBe(40);
+  }
+});

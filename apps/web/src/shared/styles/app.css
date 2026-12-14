@@ -91,8 +91,9 @@ input, select, textarea { min-height: 44px; padding: var(--sp-2) 10px; border: 1
 .fold-toggle[aria-expanded="true"] > span { list-style-type: disclosure-open; }
 .fold summary { min-height: 44px; display: flex; align-items: center; color: var(--muted); font-weight: 600; cursor: pointer; }
 
-.reacts { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.reacts { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
 .react { min-height: 40px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font-size: var(--fs-small); line-height: var(--lh-small); cursor: pointer; }
+.react.comment-toggle { min-height: 44px; }
 .react[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
 .post .txt { font-size: var(--fs-body); line-height: var(--lh-body); }
 .cm { font-size: var(--fs-small); line-height: var(--lh-small); background: var(--surface-2); border-radius: var(--r-btn); padding: 6px 10px; }
