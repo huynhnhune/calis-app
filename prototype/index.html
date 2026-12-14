@@ -159,6 +159,7 @@ textarea{resize:vertical;min-height:60px}
 .err{color:var(--danger);font-size:var(--fs-small);line-height:var(--lh-small)}
 .drow{display:grid;grid-template-columns:1fr 58px 64px 30px;gap:var(--sp-2);align-items:center}
 .drow .x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:var(--fs-h2);line-height:var(--lh-h2)}
+.drow-item{display:grid;gap:var(--sp-1)}.drow-nums{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}.drow-nums input{width:64px;flex:none}.drow-nums .x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:var(--fs-h2);line-height:var(--lh-h2)}.drow-nums .x:disabled{opacity:.35;cursor:default}
 
 /* session */
 .when{display:flex;align-items:baseline;gap:var(--sp-2)}
@@ -1714,10 +1715,12 @@ function vAssign(){
   ${planGrid}
   ${dayCard}
   ${dr.open?assignForm(dr,st):''}
-  ${pend&&dr.open?(()=>{const title=st.isEdit?'Bỏ thay đổi?':'Bỏ bài đang soạn?',v=st.validDates,days=v.length<=2?v.map(dayShort).join(', '):v.length+' ngày, từ '+dayShort(v[0]);
+  ${pend&&dr.open?(()=>{const cp=!!pend.copy,title=cp?'Chép đè bài đang soạn?':st.isEdit?'Bỏ thay đổi?':'Bỏ bài đang soạn?',v=st.validDates,days=v.length<=2?v.map(dayShort).join(', '):v.length+' ngày, từ '+dayShort(v[0]);
+    const body=cp?`Bài tập và ghi chú đã sửa sẽ được thay bằng ${esc(pend.src.from)}.`:`${st.isEdit?'Thay đổi ở bài của ':'Bài cho '}${esc(st.who)}${v.length?' · '+days:''} ${st.isEdit?'chưa lưu':'chưa giao'}.`;
+    const keep=st.isEdit?'Tiếp tục sửa':'Tiếp tục soạn',go=cp?'Chép đè':st.isEdit?'Bỏ thay đổi':'Bỏ bài này';
     return`<div class="modal-bg"><div class="card modal" role="dialog" aria-modal="true" aria-label="${title}"><h3>${title}</h3>
-    <p>${st.isEdit?'Thay đổi ở bài của ':'Bài cho '}${esc(st.who)}${v.length?' · '+days:''} ${st.isEdit?'chưa lưu':'chưa giao'}.</p>
-    <div class="row"><button class="btn ghost grow" data-act="pdno">${st.isEdit?'Tiếp tục sửa':'Tiếp tục soạn'}</button><button class="btn danger grow" data-act="pdok">${st.isEdit?'Bỏ thay đổi':'Bỏ bài này'}</button></div></div></div>`})():''}
+    <p>${body}</p>
+    <div class="row"><button class="btn ghost grow" data-act="pdno">${keep}</button><button class="btn danger grow" data-act="pdok">${go}</button></div></div></div>`})():''}
 `;
 }
 const next14=()=>Array.from({length:14},(_,i)=>off(i));
@@ -1725,6 +1728,17 @@ const next14=()=>Array.from({length:14},(_,i)=>off(i));
 const dayShort=ds=>{const d=parse(ds);return(ds===TODAY?'Nay':WD[d.getDay()])+' '+d.getDate()+'/'+(d.getMonth()+1)};
 const copyItems=items=>items.map(x=>({ex:x.ex,sets:x.sets,reps:x.reps}));
 const whole=n=>Number.isInteger(n)&&n>0;
+/** Which number of a row is wrong: sets (hiệp or vòng) and reps (rep or giây); a combo has no reps. */
+const badSets=it=>!!it.ex&&!whole(it.sets), badReps=it=>!!it.ex&&!((exI(it.ex)||{}).combo)&&!whole(it.reps);
+const dangerStyle=bad=>bad?'border-color:var(--danger)':'';
+/** The reason for the first wrong number, named by exercise and row. */
+function numberReason(items){for(let i=0;i<items.length;i++){const it=items[i];if(!it.ex)continue;const x=exI(it.ex)||{};
+  const unit=badSets(it)?(x.combo?'vòng':'hiệp'):badReps(it)?(x.u==='s'?'giây':'rep'):null;
+  if(unit)return x.n+' ở dòng '+(i+1)+': số '+unit+' phải là số nguyên lớn hơn 0.'}
+  return 'Số hiệp, số rep hoặc giây phải là số nguyên lớn hơn 0.'}
+/** Marks the wrong number inputs as they are typed. */
+function markRows(dr){dr.items.forEach((it,i)=>{const s=document.getElementById('dr-sets-'+i),r=document.getElementById('dr-reps-'+i);
+  if(s)s.style.borderColor=badSets(it)?'var(--danger)':'';if(r)r.style.borderColor=badReps(it)?'var(--danger)':''})}
 /** Everything the editor derives from the draft: valid days, what it replaces, and why it cannot be sent yet. */
 function draftState(dr){const[tt,tid]=dr.target.split(':'),N14=next14();
   const tIds=tt==='level'?S.members.filter(m=>m.level===tid).map(m=>m.id):[tid];
@@ -1737,14 +1751,15 @@ function draftState(dr){const[tt,tid]=dr.target.split(':'),N14=next14();
   const items=dr.items.filter(it=>it.ex);
   const validItems=items.length>0&&items.every(it=>whole(it.sets)&&((exI(it.ex)||{}).combo||whole(it.reps)));
   const who=targetLabel({type:tt,id:tid});
-  const blocker=!items.length?'Chọn ít nhất một bài.':!validItems?'Số hiệp, số rep hoặc giây phải là số nguyên lớn hơn 0.'
-    :validDates.length?null:dr.dates.length?who+' nghỉ vào ngày đã chọn, chọn ngày khác.':'Chọn ít nhất một ngày.';
+  const blocker=!validDates.length?(dr.dates.length?who+' nghỉ vào ngày đã chọn, chọn ngày khác.':'Chọn ít nhất một ngày.')
+    :!items.length?'Chọn ít nhất một bài.':!validItems?numberReason(dr.items):null;
   const sameEdit=isEdit&&validDates.length===1&&validDates[0]===ed.date;
   const lessonTaken=ui.lessonName!=null&&S.lessons.some(l=>l.name.trim().toLowerCase()===ui.lessonName.trim().toLowerCase());
   return{tt,tid,trains,validDates,ed,isEdit,hasA,replaced,items,validItems,who,blocker,sameEdit,lessonTaken}}
 function assignForm(dr,st){const N14=next14(),d0=dr.dates[0]||dr.date;
   const hasOne=target=>dr.dates.length===1&&existingOn(target,dr.dates[0])?' · đã có bài':'';
-  const tOpts=`<optgroup label="Theo nhóm level">${Object.entries(LEVELS).map(([k,l])=>`<option value="level:${k}" ${dr.target==='level:'+k?'selected':''}>Nhóm ${l}${hasOne('level:'+k)}</option>`).join('')}</optgroup><optgroup label="Từng thành viên">${S.members.map(m=>`<option value="member:${m.id}" ${dr.target==='member:'+m.id?'selected':''}>${esc(m.name)} · ${LEVELS[m.level]}${restingOn(m.id,d0)?' · nghỉ':''}${hasOne('member:'+m.id)}</option>`).join('')}</optgroup>`;
+  const offDay=k=>S.members.filter(m=>m.level===k).every(m=>restingOn(m.id,d0));
+  const tOpts=`<optgroup label="Theo nhóm level">${Object.entries(LEVELS).map(([k,l])=>`<option value="level:${k}" ${dr.target==='level:'+k?'selected':''}>Nhóm ${l}${offDay(k)?' · nghỉ':''}${hasOne('level:'+k)}</option>`).join('')}</optgroup><optgroup label="Từng thành viên">${S.members.map(m=>`<option value="member:${m.id}" ${dr.target==='member:'+m.id?'selected':''}>${esc(m.name)} · ${LEVELS[m.level]}${restingOn(m.id,d0)?' · nghỉ':''}${hasOne('member:'+m.id)}</option>`).join('')}</optgroup>`;
   const dOpts=k=>`<option value="" ${k?'':'selected'}>Chọn bài…</option>`+(S.combos.length?`<optgroup label="Combo">${S.combos.map(c=>`<option value="combo:${c.id}" ${'combo:'+c.id===k?'selected':''}>${esc(c.code)}</option>`).join('')}</optgroup>`:'')+`<optgroup label="Bài lẻ">${Object.entries(EX).map(([id,v])=>`<option value="${id}" ${id===k?'selected':''}>${esc(v.n)}</option>`).join('')}</optgroup>`;
   // Earlier workouts to copy, newest first, each distinct workout once.
   const recent=S.assignments.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)
@@ -1755,8 +1770,11 @@ function assignForm(dr,st){const N14=next14(),d0=dr.dates[0]||dr.date;
     ${st.tt==='member'?'<p class="small muted">Bài riêng thay bài của nhóm level người này trong ngày.</p>':''}
     <label class="field"><span>Chép từ giáo án hoặc bài đã giao</span><select id="dr-tpl" aria-label="Giáo án hoặc bài đã giao"><option value="">Chọn giáo án hoặc bài đã giao…</option><optgroup label="Giáo án">${S.lessons.map(l=>`<option value="ls:${l.id}">${esc(l.name)} · ${l.items.length} bài</option>`).join('')}</optgroup>${recent.length?`<optgroup label="Bài đã giao gần đây">${recent.map(a=>`<option value="${a.id}">${esc(a.items.slice(0,3).map(it=>exI(it.ex).n).join(', '))}${a.items.length>3?'…':''} (${esc(targetLabel(a.target))} · ${fmtD(a.date)})</option>`).join('')}</optgroup>`:''}</select></label>
     ${dr.from?`<p class="small muted">Đang dùng ${esc(dr.from)}, sửa nếu cần.</p>`:''}
-    <div class="field"><span>Bài tập · hiệp (hoặc vòng) · rep hoặc giây</span>
-      ${dr.items.map((it,i)=>{const x=exI(it.ex)||{};return`<div class="drow"><select id="dr-ex-${i}" aria-label="Bài tập ${i+1}">${dOpts(it.ex)}</select><input type="number" inputmode="numeric" min="1" step="1" id="dr-sets-${i}" value="${it.sets||''}" aria-label="${x.combo?'Số vòng':'Số hiệp'}">${x.combo?'<span class="small muted">vòng</span>':`<input type="number" inputmode="numeric" min="1" step="1" id="dr-reps-${i}" value="${it.reps||''}" aria-label="${x.u==='s'?'Số giây':'Số rep'}">`}<button type="button" class="x" data-act="delrow" data-i="${i}" aria-label="Xóa dòng ${i+1}">×</button></div>`}).join('')}
+    <div class="field"><span>Bài tập</span>
+      ${dr.items.map((it,i)=>{const x=exI(it.ex)||{},n=dr.items.length;return`<div class="drow-item">
+        <div class="drow" style="grid-template-columns:minmax(0,1fr) 32px"><select id="dr-ex-${i}" aria-label="Bài tập ${i+1}">${dOpts(it.ex)}</select><button type="button" class="x" data-act="delrow" data-i="${i}" aria-label="Xóa dòng ${i+1}">×</button></div>
+        <div class="drow-nums"><input type="number" inputmode="numeric" min="1" step="1" id="dr-sets-${i}" value="${it.sets||''}" aria-label="${x.combo?'Số vòng':'Số hiệp'}" style="${dangerStyle(badSets(it))}"><span class="small muted">${x.combo?'vòng':'hiệp'}</span>${x.combo?'':`<input type="number" inputmode="numeric" min="1" step="1" id="dr-reps-${i}" value="${it.reps||''}" aria-label="${x.u==='s'?'Số giây':'Số rep'}" style="${dangerStyle(badReps(it))}"><span class="small muted">${x.u==='s'?'giây':'rep'}</span>`}<button type="button" class="x" data-act="uprow" data-i="${i}" aria-label="Chuyển dòng ${i+1} lên" ${i===0||n===1?'disabled':''}>↑</button><button type="button" class="x" data-act="downrow" data-i="${i}" aria-label="Chuyển dòng ${i+1} xuống" ${i===n-1||n===1?'disabled':''}>↓</button></div>
+      </div>`}).join('')}
       <button type="button" class="btn sm" data-act="addrow" style="align-self:flex-start">+ Thêm bài</button></div>
     <label class="field"><span>Ghi chú cho người tập</span><textarea id="dr-note" placeholder="Tempo, thời gian nghỉ, lưu ý chấn thương…">${esc(dr.note)}</textarea></label>
     <div class="field"><span>Ngày</span>
@@ -1777,29 +1795,21 @@ const submitLabel=st=>st.sameEdit?'Lưu thay đổi':st.validDates.length>1?'Gia
 const lessonReady=st=>st.validItems&&ui.lessonName!=null&&!!ui.lessonName.trim()&&!st.lessonTaken;
 /** Typing changes no layout: refresh only the reason, the buttons and the lesson-name warning. */
 function syncAssignForm(){const dr=ui.draft;if(!dr.open)return;const st=draftState(dr),q=id=>document.getElementById(id);
+  markRows(dr);
   const b=q('assign-blocker');if(b){b.textContent=st.blocker||'';b.hidden=!st.blocker}
   const sub=q('assign-submit');if(sub){sub.disabled=!!st.blocker;sub.textContent=submitLabel(st)}
   const lo=q('ls-open');if(lo)lo.disabled=!st.validItems;
   const ls=q('ls-save');if(ls)ls.disabled=!lessonReady(st);
   const lt=q('ls-taken');if(lt)lt.hidden=!st.lessonTaken}
-/**
- * Where a new workout starts. For one member: what their group does that day, else their own last workout, else their
- * group's last one. For a group: its last workout. The label tells the leader which one it was (same rules as the app).
- */
-function startFrom(target,ds){const[tt,tid]=target.split(':');
-  const lastBefore=f=>S.assignments.filter(a=>f(a)&&a.date<ds).sort((a,b)=>a.date<b.date?1:-1)[0];
-  const own=lastBefore(a=>a.target.type===tt&&a.target.id===tid);
-  const lv=tt==='member'&&M(tid)?M(tid).level:null;
-  if(lv){const g=S.assignments.find(a=>a.date===ds&&a.target.type==='level'&&a.target.id===lv);
-    if(g)return{src:g,label:'bài của Nhóm '+LEVELS[lv]+' '+(ds===TODAY?'hôm nay':'· '+fmtD(ds))};
-    const gl=own?null:lastBefore(a=>a.target.type==='level'&&a.target.id===lv);
-    if(gl)return{src:gl,label:'bài của Nhóm '+LEVELS[lv]+' · '+fmtD(gl.date)}}
-  return own?{src:own,label:'bài đã giao '+fmtD(own.date)}:{src:null,label:null}}
+/** A new workout starts blank: one empty row, no note. Copying is always the leader's choice (copyFrom). */
 function draftFor(target,ds,o={}){const base={open:true,target,date:ds,dates:[ds],more:false,msg:''};
-  if(o.editing)return{...base,items:copyItems(o.editing.items),note:o.editing.note||'',editing:o.editing.id,from:null};
-  if(o.lesson)return{...base,items:copyItems(o.lesson.items),note:o.lesson.note||'',editing:null,from:'giáo án '+o.lesson.name};
-  const s=startFrom(target,ds);
-  return{...base,items:s.src?copyItems(s.src.items):[{ex:'',sets:3,reps:10}],note:s.src?s.src.note||'':'',editing:null,from:s.label}}
+  if(o.editing){const items=copyItems(o.editing.items),note=o.editing.note||'';return{...base,items,note,editing:o.editing.id,from:null,base:{items:copyItems(items),note}}}
+  if(o.lesson){const items=copyItems(o.lesson.items),note=o.lesson.note||'';return{...base,items,note,editing:null,from:'giáo án '+o.lesson.name,base:{items:copyItems(items),note}}}
+  return{...base,items:[{ex:'',sets:3,reps:10}],note:'',editing:null,from:null,base:{items:[{ex:'',sets:3,reps:10}],note:''}}}
+/** Rows or note changed by hand since the draft opened or was last copied from. */
+const handEdited=dr=>!dr.base?false:JSON.stringify([copyItems(dr.items),dr.note.trim()])!==JSON.stringify([copyItems(dr.base.items),dr.base.note.trim()]);
+/** Copies a lesson or an earlier workout over the draft's rows and note. */
+function copyFrom(src){Object.assign(ui.draft,{items:copyItems(src.items),note:src.note,from:src.from,base:{items:copyItems(src.items),note:src.note}});ui.pendingDraft=null}
 /** The level to suggest for a day: one that trains and has no workout yet, else one that trains. */
 function defaultTarget(ds){const tr=Object.keys(LEVELS).filter(k=>S.members.some(m=>m.level===k&&!restingOn(m.id,ds)));
   const open=tr.find(k=>!S.assignments.some(a=>a.date===ds&&a.target.type==='level'&&a.target.id===k));
@@ -1914,9 +1924,9 @@ document.addEventListener('click',e=>{
   case 'plancell':{const k=t.dataset.k,v=t.dataset.v,a=S.assignments.find(x=>x.date===v&&x.target.type==='level'&&x.target.id===k);
     requestDraft(draftFor('level:'+k,v,{editing:a}));break}
   case 'dedit':{const a=S.assignments.find(x=>x.id===id);if(a)requestDraft(draftFor(a.target.type+':'+a.target.id,a.date,{editing:a}));break}
-  case 'dclose':closeDraft();break;
+  case 'dclose':if(ui.draft.open&&snapshot(ui.draft)!==ui.draftSnap){ui.pendingDraft={close:true};break}closeDraft();break;
   case 'dmore':ui.draft.more=true;break;
-  case 'pdok':if(ui.pendingDraft)showDraft(ui.pendingDraft);break;
+  case 'pdok':{const p=ui.pendingDraft;if(!p)break;if(p.close)closeDraft();else if(p.copy)copyFrom(p.src);else showDraft(p);break}
   case 'pdno':ui.pendingDraft=null;break;
   case 'sday':{const own=S.plans.member[m.id],base=(own&&own.next?own.next.days:planOf(m).days);
     const a=ui.selfDays=(ui.selfDays||base).slice(),dd=+t.dataset.d,i=a.indexOf(dd);
@@ -2026,6 +2036,8 @@ document.addEventListener('click',e=>{
   case 'cancels':{const s=S.sessions.find(x=>x.id===id);S.sessions=S.sessions.filter(x=>x.id!==id);ui.confirmCancel=null;toast('Đã hủy "'+s.title+'" và báo cả nhóm');break}
   case 'addrow':ui.draft.items.push({ex:'',sets:3,reps:10});break;
   case 'delrow':ui.draft.items.splice(+t.dataset.i,1);break;
+  case 'uprow':{const a=ui.draft.items,i=+t.dataset.i;if(i>0)[a[i-1],a[i]]=[a[i],a[i-1]];break}
+  case 'downrow':{const a=ui.draft.items,i=+t.dataset.i;if(i<a.length-1)[a[i],a[i+1]]=[a[i+1],a[i]];break}
   case 'dela':ui.confirmDel=id;break;
   case 'delno':ui.confirmDel=null;break;
   case 'delok':{const dr=ui.draft;S.assignments=S.assignments.filter(x=>x.id!==id);ui.confirmDel=null;closeDraft();dr.msg='Đã xóa bài.';dr.msgAt='day';break} // only the workout open for editing
@@ -2063,9 +2075,8 @@ document.addEventListener('change',e=>{
     ui.draft.target=t.value;ui.err='';render();return} // editing stays: another target keeps the original
   if(id==='dr-date'){if(t.value){ui.draft.date=t.value;render()}return}
   if(id==='dr-tpl'){const v=t.value,l=v.startsWith('ls:')&&S.lessons.find(x=>x.id===v.slice(3)),a=!l&&S.assignments.find(x=>x.id===v);
-    if(l)Object.assign(ui.draft,{items:copyItems(l.items),note:l.note||'',from:'giáo án '+l.name});
-    if(a)Object.assign(ui.draft,{items:copyItems(a.items),note:a.note||'',from:'bài của '+targetLabel(a.target)+' · '+fmtD(a.date)});
-    if(l||a)render();return}
+    const src=l?{items:l.items,note:l.note||'',from:'giáo án '+l.name}:a?{items:a.items,note:a.note||'',from:'bài của '+targetLabel(a.target)+' · '+fmtD(a.date)}:null;
+    if(src){if(handEdited(ui.draft))ui.pendingDraft={copy:true,src};else copyFrom(src);render()}return}
   if(id.startsWith('le-sec-')){ui.lessonEdit.items[+id.slice(7)].sec=t.value;return}
   if(id.startsWith('le-ex-')){ui.lessonEdit.items[+id.slice(6)].ex=t.value;render();return}
   if(id.startsWith('cb-ex-')){ui.comboEdit.parts[+id.slice(6)].ex=t.value;return}
