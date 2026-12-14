@@ -29,7 +29,7 @@ Check: `npm start` in the background (stop it by task, never `pkill -f vite`), t
 ## Acceptance (QE checks each line)
 - [ ] Only `app.css` changed, by one added rule `.assign-form label.field select` (and at most one `padding-right`)
 - [ ] At 320px the copy select text ends in `…` and does not run past the field, light and dark; screenshot opened
-- [ ] At 360, 768 and 1280px the select looks as before (placeholder fully visible), screenshots opened
+- [ ] At 360px the copy select ends in `…` (no clipping without the ellipsis); at 768 and 1280px the placeholder is fully visible; screenshots opened. (Amended by the TL: an ellipsis at 360px is accepted, the change does not need the placeholder fully visible there.)
 - [ ] The select is still at least 44px tall and the rows, `×`, `↑` `↓` and day chips are unchanged
 - [ ] `layout.spec.ts` passes with `--workers=1`; type check passes
 
