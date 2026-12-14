@@ -71,6 +71,7 @@ Props: `{ preset; userId; visit; onEditorChange: (open: boolean) => void; onBack
 - `remove`: `mutationFn: (v: { id: string; day: string }) => api.deleteAssignment(v.id)`; `onSuccess(_, v)`: `setConfirmDelete(null); close(); setReturnTo({ kind: 'assign' }); if (next7.includes(v.day)) setDay(v.day); setMessage({ at: 'day', text: 'Đã xóa bài.' });`. Callers pass `{ id: draft.editing.id, day: draft.editing.day }`; the error check becomes `remove.variables?.id === draft.editing?.id`.
 - Dialog `pending.kind === 'close'`: Confirm calls `leave()` (was `close()`). `pending.kind === 'open'`: Confirm calls `show(pending.next)`, `returnTo` unchanged. `copy` dialog unchanged. The dialog JSX is unchanged.
 - No dialog on the bottom navigation. No dialog when going back from an untouched workout.
+- A lesson from Thư viện (`preset.lesson`) opens the editor with no unsaved-work check, on purpose (TL decision, checked in the code): a workout being written and Thư viện can never be on screen together. While the editor is open `ViewTabs` is hidden (`hideList`), so neither the `Thư viện` nor the `Thành viên` tab can be reached; a draft kept after a bottom-tab change comes back as the editor (tabs hidden again); and `leave()` clears the kept draft before going back to Thư viện or Thành viên. So `preset.lesson` never meets an unsaved draft, and the old test "a lesson from Thư viện over unsaved work asks first…" is deleted for that reason. Do not add a check, and do not add the dialog back.
 
 ### The editor screen (replaces the plan view; `AssignPanel` returns `draft ? editor : plan view`, never both)
 ```
@@ -114,7 +115,7 @@ Fixture notes: TODAY is Thursday `2026-11-26`; the spec's "Friday 18" is `T6, 27
 | Assigning beyond the plan's week | **new**: `+` cell Trung cấp `T6, 27/11`, pick `pullup`, `+ Giao thêm ngày khác`, tap `T6 27/11` (off), tap `T2 7/12` (on), `Giao bài` → `assignWorkout` called with `['2026-12-07']`; heading `Hôm nay`; status `Đã giao bài cho Nhóm Trung cấp · T2, 7/12.` |
 | A failed assign stays in the editor | **rewrite** "shows server errors in the editor": also type a note; after the rejection the form is still there, `rows()` = `['pullup']`, the note is kept, the reason shows, no day card |
 | Back to the day looked at | **new**: push `fri-mid`; tap `T6, 27/11`; `Sửa bài của Nhóm Trung cấp`; `← Giao bài` → no dialog, heading `T6, 27/11`, entry `Nhóm Trung cấp` present, `assignWorkout` not called |
-| Back to the library | **new**: Leg day from the library; `← Giáo án` → no dialog, heading `Giáo án`, `Giao bài này` buttons shown, `assignWorkout` not called; then `tab` `Giao bài` → plan view, no form (checks Decision 3) |
+| Back to the library | **new**: Leg day from the library; `← Giáo án` → no dialog, heading `Giáo án`, `Giao bài này` buttons shown, `assignWorkout` not called; then the library's own `← Giao bài` (the tabs are hidden while the lesson list is open, so `tab` `Giao bài` cannot be clicked yet), then `tab` `Giao bài` → plan view, no form (checks Decision 3) |
 | Back to the member | **new**: Thành viên → `Xem hồ sơ Đông` → `Giao bài riêng`; `← Đông` → no dialog, heading `Đông`, buttons `Giao bài riêng` and `← Thành viên` shown, `assignWorkout` not called |
 | Another screen | **rewrite** "after another screen, the workout being written, its unsaved changes and the day looked at are all still there": use `Screens`; `+` cell, type note; `Sang Lịch`; `Về Giao bài` → form with the note, no day card; `← Giao bài` → dialog `Bỏ bài đang soạn?` (still unsaved). Remove the day-tap step |
 | A link from Lịch | **rewrite** "a link from Lịch shows its own day…": after `Về Giao bài` with `#assign/2026-11-30`, the form keeps the note; `← Giao bài` → `Bỏ bài này` → heading `T2, 30/11` |
@@ -153,7 +154,7 @@ Test: `npm test -w @calis/web -- src/features/assignments/assign.test.tsx src/fe
 - [ ] A plan cell, `Sửa`, the day select, a lesson and a member's `Giao bài riêng` each open the editor in place of Giao bài: no plan, day card, `← Lịch`, `Giao bài` heading or `Giao bài · Thư viện · Thành viên` list; the bottom navigation stays
 - [ ] The back control reads `← Giao bài`, `← Giáo án` or `← {member}` by where the editor was opened and returns there; it asks `Bỏ bài đang soạn?` / `Bỏ thay đổi?` only when unsaved
 - [ ] Assign, save and delete land on the Giao bài tab with the day card and its status; a failed assign keeps the editor, rows and note
-- [ ] After `← Giáo án` then the Giao bài tab, no editor shows (kept draft was cleared)
+- [ ] After `← Giáo án`, the library's own `← Giao bài`, then the Giao bài tab, no editor shows (kept draft was cleared)
 - [ ] The draft survives Lịch and back; it does not survive a new query client
 - [ ] No `Hủy` button and no `↑` `↓` buttons anywhere; no `canMoveRow`/`moveRow` import in `AssignScreen.tsx` (the helpers themselves are still in `packages/domain` until FB-2)
 - [ ] `npm test -w @calis/web` and `npm run typecheck` pass
