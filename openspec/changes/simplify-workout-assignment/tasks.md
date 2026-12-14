@@ -42,9 +42,9 @@ FB-2 is larger than 150 lines (19 test rewrites plus new tests); it cannot be sp
 - [x] 5.3 Merged by TL
 
 ## 6. FB-6 · dev-2 · [ui] Copy select placeholder fits at 320px (fix round 1)
-- [ ] 6.1 CSS changed and hand-checked
-- [ ] 6.2 QE passed (qe-2)
-- [ ] 6.3 Merged by TL
+- [x] 6.1 CSS changed and hand-checked
+- [x] 6.2 QE passed (qe-2)
+- [x] 6.3 Merged by TL
 
 ## 7. Close
 - [ ] 7.1 Integration test passed (qe-1 functional, qe-2 experience)
