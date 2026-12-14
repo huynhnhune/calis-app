@@ -226,7 +226,6 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
 .assign-exercise.invalid input[aria-invalid="true"] { border-color: var(--danger); }
 .assign-nums { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; min-width: 0; }
 .assign-nums input { flex: 0 0 44px; width: 44px; min-width: 0; }
-.assign-nums .btn { flex: 0 0 44px; width: 44px; }
 .assign-exercise input { padding-inline: var(--sp-2); text-align: center; -moz-appearance: textfield; appearance: textfield; }
 .assign-exercise input::-webkit-inner-spin-button, .assign-exercise input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .assign-exercise select { padding-left: var(--sp-2); padding-right: 22px; text-overflow: ellipsis;
