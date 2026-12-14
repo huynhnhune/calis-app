@@ -8,7 +8,9 @@ At 320px the copy select's placeholder `Chọn giáo án hoặc bài đã giao�
 None. This is a layout fix on a screen the change touched; it has no scenario. (TL decision, recorded in `report.md`: the day chips are NOT part of this FB, see Contract.)
 
 ## Contract
-- Edit one rule in `apps/web/src/shared/styles/app.css`: `.assign-form .field > select, .assign-exercise > * { min-width: 0; }` (line ~212). Add a new rule right after it: `.assign-form .field > select { text-overflow: ellipsis; }`. If the text is still cut at 320px without an ellipsis, also give that select `padding-right: 28px` (room for the arrow) like `.assign-exercise select` does (line ~231). Do not change any other rule, class or markup.
+- **Corrected after the dev's DOM check (TL, fix round 1).** The first version of this card used `.assign-form .field > select`. It matches nothing: `apps/web/src/shared/ui/Select.tsx` wraps every select in `NativeSelect.Root display="contents"`, so the rendered chain is `label.field > div.chakra-native-select__root > select.chakra-native-select__field`. Measured at 320px in trial mode: `text-overflow` is `clip` and `scrollWidth` equals `clientWidth`. (The existing line ~212 rule `.assign-form .field > select … { min-width: 0 }` has the same problem and does nothing; leave it alone.)
+- Edit `apps/web/src/shared/styles/app.css`: add one new rule right after line ~212: `.assign-form label.field select { text-overflow: ellipsis; }`. Use a descendant selector (no `>`), scoped to `label.field`: the copy select and `Giao cho` are inside `label.field`, while the exercise rows are in a `div.field`, so `.assign-exercise select` (line ~231, its own ellipsis and `padding-right: 22px`) is not touched. If the placeholder still runs under the arrow at 320px, add `padding-right: 28px` to the same rule. No markup change, no new class.
+- Check the rule really applies before you commit: in the browser devtools or by script, `getComputedStyle` of the copy select has `text-overflow: ellipsis`, and the text now ends in `…` at 320px.
 - Not in this FB (do not touch): the day chips (`.daypick, .dategrid`, `.dc`). They are already `min-height: 44px` as `docs/ui-spec.md` §3 requires (the rule is height); seven columns in a 264px card cannot be 44px wide at 320px without a new layout, which is a design decision for the stakeholder.
 
 ## Files
@@ -25,7 +27,7 @@ A pixel width is not unit-testable here, so there is no test commit and no red r
 Check: `npm start` in the background (stop it by task, never `pkill -f vite`), then look at http://localhost:5173 at 320px. Type check: `npm run typecheck`. Regression: `npm run e2e -w @calis/web -- --workers=1 layout.spec.ts`.
 
 ## Acceptance (QE checks each line)
-- [ ] Only `app.css` changed, by one added rule (and at most one `padding-right`)
+- [ ] Only `app.css` changed, by one added rule `.assign-form label.field select` (and at most one `padding-right`)
 - [ ] At 320px the copy select text ends in `…` and does not run past the field, light and dark; screenshot opened
 - [ ] At 360, 768 and 1280px the select looks as before (placeholder fully visible), screenshots opened
 - [ ] The select is still at least 44px tall and the rows, `×`, `↑` `↓` and day chips are unchanged
