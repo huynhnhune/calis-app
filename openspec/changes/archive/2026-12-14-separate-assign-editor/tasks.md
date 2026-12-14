@@ -36,6 +36,6 @@ Group numbers: the four FBs are groups 1 to 4, so the close group is 5.
 - [x] 4.4 Merged by TL
 
 ## 5. Close
-- [ ] 5.1 Integration test passed (qe-1 functional, qe-2 experience)
-- [ ] 5.2 Overview, log and UI spec updated
-- [ ] 5.3 Report written and change archived
+- [x] 5.1 Integration test passed (qe-1 functional, qe-2 experience)
+- [x] 5.2 Overview, log and UI spec updated
+- [x] 5.3 Report written and change archived

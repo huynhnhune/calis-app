@@ -85,7 +85,7 @@ Compare the app against the Chakra build or `demo/index.html`, never the raw pro
 
 None. `npm run check` exited 0 on 2026-12-13 with the machine quiet (load about 4):
 - Knowledge: 0 problems. Specs: 11/11 valid, no active changes. Type check: green.
-- Web: 116/116. Domain: 31/31. Database: 89/89. (Re-measured 2026-12-14 after `simplify-workout-assignment`.)
+- Web: 119/119. Domain: 22/22. Database: 89/89. (Re-measured 2026-12-14 after `separate-assign-editor`.)
 
 Earlier that day, under heavy load, database tests timed out (see Environment quirks); that is not a failure. A failure listed here is not blamed on a new FB; any other failure is.
 
