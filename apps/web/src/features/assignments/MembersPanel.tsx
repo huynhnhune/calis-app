@@ -14,13 +14,13 @@ const LEVELS = Object.keys(LEVEL_NAME) as Level[];
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 
 /** Leader: group defaults, member schedules, profiles and the invite code. */
-export function MembersPanel({ onAssign, onProfileChange }: {
-  onAssign?: (member: string) => void; onProfileChange?: (open: boolean) => void;
+export function MembersPanel({ onAssign, onProfileChange, initialProfile }: {
+  onAssign?: (member: string) => void; onProfileChange?: (member: string | null) => void; initialProfile?: string | null;
 } = {}) {
   const qc = useQueryClient();
   const members = useQuery({ queryKey: ['member-schedules'], queryFn: () => api.memberSchedules() });
   const plans = useQuery({ queryKey: ['level-plans'], queryFn: () => api.levelPlans() });
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(initialProfile ?? null);
   const defaults = useMutation({
     mutationFn: (v: { level: Level; days: number[] }) => api.setLevelPlan(v.level, v.days),
     onSuccess: () => qc.invalidateQueries(),
@@ -28,7 +28,7 @@ export function MembersPanel({ onAssign, onProfileChange }: {
   const profile = members.data?.find((member) => member.user_id === open);
   const showProfile = (id: string | null) => {
     setOpen(id);
-    onProfileChange?.(id !== null);
+    onProfileChange?.(id);
     document.body.scrollIntoView?.();
   };
   if (profile) {

@@ -6,8 +6,8 @@ import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog';
 import { type QueryClient, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { addDays, canMoveRow, dayLabel, dose, moveRow, rowProblem, type Unit, unitWords, WEEKDAY_SHORT, weekday } from '@calis/domain';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { addDays, dayLabel, dose, rowProblem, type Unit, unitWords, WEEKDAY_SHORT, weekday } from '@calis/domain';
+import { Fragment, useEffect, useLayoutEffect, useState } from 'react';
 import { api } from '../../shared/api';
 import type { Assignment, ItemInput, Lesson, Level } from '../../shared/api/types';
 import { errorText, LEVEL_NAME } from '../../shared/labels';
@@ -20,36 +20,46 @@ const LEVELS = LEVEL_NAME;
 type Tab = 'assign' | 'library' | 'members';
 const TABS: Array<[Tab, string]> = [['assign', 'Giao bài'], ['library', 'Thư viện'], ['members', 'Thành viên']];
 
+/** Where the editor's back control goes: the day on Giao bài, the library, or the member it was opened from. */
+export type ReturnTo = { kind: 'assign' } | { kind: 'library' } | { kind: 'member'; member: string };
+
 /** Leader workspace: assigning, the lesson library and members. */
 export function AssignScreen() {
   const me = useMe();
   const [tab, setTab] = useState<Tab>('assign');
   const [showLessons, setShowLessons] = useState(false);
-  const [memberProfile, setMemberProfile] = useState(false);
+  const [profile, setProfile] = useState<string | null>(null);
   const [preset, setPreset] = useState<{ lesson?: Lesson; member?: string }>({});
+  const [editorOpen, setEditorOpen] = useState(false);
   // One visit to this screen; a day in its link (#assign/<day>, from Lịch) is the day shown first.
   const [visit] = useState<Visit>(() => ({ day: location.hash.split('/')[1] }));
   const openAssign = (value: typeof preset) => {
     setShowLessons(false);
-    setMemberProfile(false);
+    setProfile(null);
     setPreset(value);
     setTab('assign');
+  };
+  const goBack = (to: ReturnTo) => {
+    setEditorOpen(false);
+    setPreset({});
+    if (to.kind === 'library') { setShowLessons(true); setTab('library'); }
+    else if (to.kind === 'member') { setProfile(to.member); setTab('members'); }
   };
   if (!me.data) return null;
   if (me.data.role !== 'leader') return <div className="screen"><p className="muted">Chỉ trưởng nhóm giao bài.</p></div>;
   return (
     <div className="screen">
-      {!showLessons && !memberProfile && <>
+      {!showLessons && profile === null && !editorOpen && <>
       <a className="btn ghost back" href="#today">← Lịch</a>
       <h2>Giao bài</h2>
       </>}
-      <ViewTabs label="Mục quản lý" value={tab} options={TABS} hideList={showLessons || memberProfile}
+      <ViewTabs label="Mục quản lý" value={tab} options={TABS} hideList={showLessons || profile !== null || editorOpen}
         onChange={(next) => { setPreset({}); setTab(next); }}>
-        {tab === 'assign' && <AssignPanel preset={preset} userId={me.data.id} visit={visit} />}
+        {tab === 'assign' && <AssignPanel preset={preset} userId={me.data.id} visit={visit} onEditorChange={setEditorOpen} onBack={goBack} />}
         {tab === 'library' && <LibraryPanel showLessons={showLessons} onLessons={(open) => {
           setShowLessons(open); document.body.scrollIntoView?.();
         }} onAssign={(lesson) => openAssign({ lesson })} />}
-        {tab === 'members' && <MembersPanel onProfileChange={setMemberProfile} onAssign={(member) => openAssign({ member })} />}
+        {tab === 'members' && <MembersPanel initialProfile={profile} onProfileChange={setProfile} onAssign={(member) => openAssign({ member })} />}
       </ViewTabs>
     </div>
   );
@@ -71,11 +81,10 @@ type Pending = { kind: 'open'; next: Draft } | { kind: 'close' } | { kind: 'copy
 const blankRow = (section: ItemInput['section'] = 'main'): Row => ({ section, exercise: null, combo: null, sets: 3, reps: 10, key: rowKey++ });
 const work = (rows: ItemInput[], note: string) => JSON.stringify([rows.map(itemInput), note.trim()]);
 const snapshot = (d: Draft) => JSON.stringify([d.target, [...d.dates].sort(), d.rows.map(itemInput), d.note.trim()]);
-const sameDraft = (a: Draft, b: Draft) => a.target === b.target && a.editing?.id === b.editing?.id && a.dates[0] === b.dates[0];
 
 type Visit = { day?: string };
 /** What the leader leaves on Giao bài: the day looked at and the workout being written, with its unsaved state. */
-type Kept = { userId: string; visit: Visit; day: string; draft: Draft | null; pristine: string; moreDays: boolean; lessonName: string | null };
+type Kept = { userId: string; visit: Visit; day: string; draft: Draft | null; pristine: string; moreDays: boolean; lessonName: string | null; returnTo: ReturnTo };
 // Kept per query client, so until the page reloads, another tab or screen never drops a workout being written.
 const kept = new WeakMap<QueryClient, Kept>();
 // Shared by every visit, so rows kept from an earlier one never share a key with new rows.
@@ -83,17 +92,19 @@ let rowKey = 0;
 
 /**
  * One flow: the 7-day grid picks a level and day, the day card lists what is assigned, and the editor opens only
- * when the leader starts a workout (a grid cell, "Sửa", "+ Giao bài", a lesson or a member). A new workout starts
- * from the target's last one, one day by default; more days are one tap away. The editor keeps its own days, so
- * looking at another day never changes or drops a workout being written; replacing unsaved work asks first. Both the
- * day and the workout stay when the leader goes to another tab or screen and comes back.
+ * when the leader starts a workout (a grid cell, "Sửa", "+ Giao bài", a lesson or a member). The editor is a screen
+ * of its own in place of the plan: assigning, saving or deleting goes back to the day, and its back control returns
+ * to where it was opened from. A new workout starts from the target's last one, one day by default; more days are
+ * one tap away. Both the day and an unsaved workout stay when the leader goes to another tab or screen and comes back.
  */
-function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; member?: string }; userId: string; visit: Visit }) {
+function AssignPanel({ preset, userId, visit, onEditorChange, onBack }: {
+  preset: { lesson?: Lesson; member?: string }; userId: string; visit: Visit;
+  onEditorChange: (open: boolean) => void; onBack: (to: ReturnTo) => void;
+}) {
   const today = api.today();
   const next14 = Array.from({ length: 14 }, (_, i) => addDays(today, i));
   const next7 = next14.slice(0, 7);
   const qc = useQueryClient();
-  const form = useRef<HTMLFormElement>(null);
   // What this leader left here before, without the days that have passed since.
   const [left] = useState(() => {
     const before = kept.get(qc);
@@ -119,18 +130,16 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
   const [pending, setPending] = useState<Pending | null>(null);
   const [moreDays, setMoreDays] = useState(left?.moreDays ?? false);
   const [lessonName, setLessonName] = useState<string | null>(left?.lessonName ?? null);
+  // Which screen the editor's back control returns to: where its workout was opened from.
+  const [returnTo, setReturnTo] = useState<ReturnTo>(left?.returnTo ?? { kind: 'assign' });
   // Where a message belongs: the day card (assigned, deleted) or the editor (lesson saved, errors).
   const [message, setMessage] = useState<{ text: string; at: 'day' | 'form' } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-  useEffect(() => { kept.set(qc, { userId, visit, day, draft, pristine, moreDays, lessonName }); },
-    [qc, userId, visit, day, draft, pristine, moreDays, lessonName]);
-  const openKey = draft ? `${draft.target}|${draft.editing?.id ?? ''}|${draft.dates[0] ?? ''}` : '';
-  // A workout the leader opens scrolls into view; one kept from before stays below the plan, as it was.
-  const scrolledTo = useRef(openKey);
-  useEffect(() => {
-    if (openKey && openKey !== scrolledTo.current) form.current?.scrollIntoView?.({ block: 'start' });
-    scrolledTo.current = openKey;
-  }, [openKey]);
+  useEffect(() => { kept.set(qc, { userId, visit, day, draft, pristine, moreDays, lessonName, returnTo }); },
+    [qc, userId, visit, day, draft, pristine, moreDays, lessonName, returnTo]);
+  // The tabs and the Giao bài heading hide while the editor takes the screen; useLayoutEffect keeps them from flashing.
+  const editing = Boolean(draft);
+  useLayoutEffect(() => onEditorChange(editing), [editing, onEditorChange]);
 
   const allAssignments = assignments.data ?? [];
   const rosterOf = (d: string) => rosters[next14.indexOf(d)]?.data;
@@ -178,23 +187,30 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
   /** A target and day to write for: the workout already there opens for editing, so assigning never replaces it unseen. */
   const draftOn = (target: string, d: string) => draftFor(target, d, { editing: existingOn(target, d) });
 
+  // Opening a workout does not move the day looked at.
   const show = (next: Draft) => {
     setDraft(next); setPristine(snapshot(next)); setPending(null);
     setMoreDays(next.dates.length > 1); setLessonName(null); setMessage(null); setConfirmDelete(null);
-    if (next7.includes(next.dates[0]!)) setDay(next.dates[0]!);
   };
   const dirty = Boolean(draft) && snapshot(draft!) !== pristine;
   const handEdited = Boolean(draft) && work(draft!.rows, draft!.note) !== draft!.base;
   /** Replaces the workout being written; unsaved changes are only dropped after the leader agrees. */
   const replace = (next: Draft) => { if (dirty) setPending({ kind: 'open', next }); else show(next); };
-  /** Opens a workout; the one already open stays as it is. */
-  const request = (next: Draft) => {
-    if (draft && sameDraft(draft, next)) { form.current?.scrollIntoView?.({ block: 'start' }); return; }
-    replace(next);
-  };
+  /** Opens the editor on the screen in place of the plan, remembering which screen its back control returns to. */
+  const openEditor = (next: Draft, from: ReturnTo) => { setReturnTo(from); show(next); document.body.scrollIntoView?.(); };
   const close = () => { setDraft(null); setPending(null); setMoreDays(false); setLessonName(null); };
-  /** The Hủy button: a workout with unsaved changes asks first; an untouched one closes. */
-  const requestClose = () => { if (dirty) setPending({ kind: 'close' }); else close(); };
+  /** Leaves the editor for the screen it came from. The kept draft is cleared first: going back to another tab unmounts
+   *  this panel in the same batch, so its effect would never see the cleared draft and the dropped one would reappear. */
+  const leave = () => {
+    kept.set(qc, { userId, visit, day, draft: null, pristine: '', moreDays: false, lessonName: null, returnTo: { kind: 'assign' } });
+    const to = returnTo;
+    close(); setMessage(null); setConfirmDelete(null); setReturnTo({ kind: 'assign' });
+    onBack(to);
+    document.body.scrollIntoView?.();
+  };
+  /** The back control: a workout with unsaved changes asks first; an untouched one leaves at once. */
+  const requestBack = () => { if (dirty) setPending({ kind: 'close' }); else leave(); };
+  const backLabel = returnTo.kind === 'library' ? 'Giáo án' : returnTo.kind === 'member' ? memberName(returnTo.member) : 'Giao bài';
   const applyCopy = (rows: Row[], note: string, source: string) => {
     setPending(null);
     change({ rows, note, source, base: work(rows, note) });
@@ -209,7 +225,7 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
     setDraft((d) => d && { ...d, rows: d.rows.map((r) => r.key === key ? { ...r, ...patch } : r) });
 
   // Lessons and members from the other tabs open the editor once the day's data is in, from the day the leader
-  // was looking at. Unsaved work kept from before is only replaced after the leader agrees.
+  // was looking at.
   const [presetDone, setPresetDone] = useState(!(preset.lesson || preset.member));
   const presetReady = !assignments.isPending && rosters.every((r) => !r.isPending);
   useEffect(() => {
@@ -219,13 +235,13 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
       // The member's next training day; a personal workout already there opens for editing.
       const target = `member:${preset.member}`;
       const d = next14.find((x) => x >= initialDay && trainsOn(target, x)) ?? initialDay;
-      request(draftFor(target, d, { editing: allAssignments.find((a) => a.day === d && a.targetUser === preset.member) }));
+      openEditor(draftFor(target, d, { editing: allAssignments.find((a) => a.day === d && a.targetUser === preset.member) }), { kind: 'member', member: preset.member });
     } else if (preset.lesson) {
       // The first group and day in the grid that still needs a workout; else the day the leader came from.
       // The lesson always replaces the rows, even when that workout is already open.
       const slot = next7.filter((x) => x >= initialDay).flatMap((x) => LEVEL_ORDER.map((level) => [x, `level:${level}`] as const))
         .find(([x, target]) => trainsOn(target, x) && !allAssignments.some((a) => a.day === x && assignmentTarget(a) === target));
-      replace(draftFor(slot?.[1] ?? defaultTarget(initialDay), slot?.[0] ?? initialDay, { lesson: preset.lesson }));
+      openEditor(draftFor(slot?.[1] ?? defaultTarget(initialDay), slot?.[0] ?? initialDay, { lesson: preset.lesson }), { kind: 'library' });
     }
   }, [presetDone, presetReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -270,16 +286,19 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
         : n === 1 ? `Đã giao bài cho ${name} · ${dayLabel(v.dates[0]!)}.` : `Đã giao bài cho ${name} · ${n} ngày.` });
       if (next7.includes(v.dates[0]!)) setDay(v.dates[0]!);
       close();
+      setReturnTo({ kind: 'assign' });
       return qc.invalidateQueries();
     },
     onError: (e) => setMessage({ at: 'form', text: errorText(e) }),
   });
   const remove = useMutation({
-    mutationFn: (assignmentId: string) => api.deleteAssignment(assignmentId),
-    // Only the workout open for editing can be deleted, so the editor closes with it.
-    onSuccess: () => {
+    mutationFn: (v: { id: string; day: string }) => api.deleteAssignment(v.id),
+    // Only the workout open for editing can be deleted, so the editor closes with it and the day shows again.
+    onSuccess: (_, v) => {
       setConfirmDelete(null);
       close();
+      setReturnTo({ kind: 'assign' });
+      if (next7.includes(v.day)) setDay(v.day);
       setMessage({ at: 'day', text: 'Đã xóa bài.' });
       return qc.invalidateQueries();
     },
@@ -310,6 +329,7 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
 
   return (
     <>
+      {!draft && <>
       <Panel as="section" className="card">
         <div className="sec-h plan-head"><h3>Kế hoạch 7 ngày tới</h3>
           <span className="small muted">{plan.isError ? 'Không tải được' : !plan.data ? 'Đang tải…' : missing ? `Còn ${missing} ngày chưa giao` : 'Đã giao đủ'}</span>
@@ -327,7 +347,7 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
                 return <ActionButton key={d} type="button" className={`pg ${state ?? 'rest'}`} title={label} aria-label={label}
                   disabled={!state || state === 'rest'} onClick={() => {
                     const existing = allAssignments.find((a) => a.day === d && a.targetLevel === level);
-                    request(draftFor(`level:${level}`, d, { editing: existing }));
+                    openEditor(draftFor(`level:${level}`, d, { editing: existing }), { kind: 'assign' });
                   }}>{state === 'assigned' ? '✓' : state === 'missing' ? '+' : '–'}</ActionButton>;
               })}
             </Fragment>
@@ -357,7 +377,7 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
                       : !a.targetUser && covered?.length && day > today && covered.map((r) => r.name).join(', ')].filter(Boolean).map((t) => `· ${t}`).join(' ')}</span></p>
                     {covered && !resting && day <= today && <span className="pill">{covered.filter((r) => r.done).length}/{covered.length} xong</span>}
                     <ActionButton type="button" className="btn sm" aria-label={`Sửa bài của ${targetName(a)}`}
-                      onClick={() => request(draftFor(assignmentTarget(a), a.day, { editing: a }))}>Sửa</ActionButton>
+                      onClick={() => openEditor(draftFor(assignmentTarget(a), a.day, { editing: a }), { kind: 'assign' })}>Sửa</ActionButton>
                   </div>
                   <p className="small muted">{a.items.map((i) => `${i.name} ${dose(i)}`).join(' · ')}</p>
                 </div>
@@ -375,8 +395,8 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
           })}
         {/* One way to assign from the day, always the same: every group and person training that day. One that
             already has a workout says so and opens it for editing, so nothing is replaced unseen. */}
-        {!draft && anyoneTrains && <Select className="day-assign" aria-label="Giao bài cho" value=""
-          onChange={(e) => { if (e.target.value) request(draftOn(e.target.value, day)); }}>
+        {anyoneTrains && <Select className="day-assign" aria-label="Giao bài cho" value=""
+          onChange={(e) => { if (e.target.value) openEditor(draftOn(e.target.value, day), { kind: 'assign' }); }}>
           <option value="">+ Giao bài cho…</option>
           <optgroup label="Theo nhóm level">{LEVEL_ORDER.filter((level) => trainsOn(`level:${level}`, day)).map((level) =>
             <option key={level} value={`level:${level}`}>Nhóm {LEVELS[level]}{existingOn(`level:${level}`, day) ? ' · đã có bài' : ''}</option>)}</optgroup>
@@ -384,18 +404,21 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
             <option key={r.userId} value={`member:${r.userId}`}>{r.name} · {LEVELS[r.level]}{existingOn(`member:${r.userId}`, day) ? ' · đã có bài' : ''}</option>)}</optgroup>
         </Select>}
       </Panel>
+      </>}
 
-      {draft && <form ref={form} className="card assign-form" aria-label="Soạn bài" onSubmit={(e) => {
+      {draft && <form className="screen assign-form" aria-label="Soạn bài" onSubmit={(e) => {
         e.preventDefault();
         if (!blocker && !assign.isPending) assign.mutate({ target: draft.target, dates: validDates, items, note: draft.note.trim(), same: editingSame });
       }}>
-        <div className="sec-h"><h3>{isEdit ? 'Sửa bài' : 'Bài mới'}</h3>
+        <ActionButton type="button" className="btn ghost back" onClick={requestBack}>← {backLabel}</ActionButton>
+        <div className="sec-h"><h2>{isEdit ? 'Sửa bài' : 'Bài mới'}</h2>
           {isEdit && draft.editing && (confirmDelete === draft.editing.id ? <div className="row">
-            <ActionButton type="button" className="btn sm danger" disabled={remove.isPending} onClick={() => remove.mutate(draft.editing!.id)}>Xác nhận xóa</ActionButton>
+            <ActionButton type="button" className="btn sm danger" disabled={remove.isPending} onClick={() => remove.mutate({ id: draft.editing!.id, day: draft.editing!.day })}>Xác nhận xóa</ActionButton>
             <ActionButton type="button" className="btn sm" disabled={remove.isPending} onClick={() => setConfirmDelete(null)}>Thôi</ActionButton>
           </div> : <ActionButton type="button" className="btn sm ghost danger" aria-label={`Xóa bài của ${who}`} onClick={() => setConfirmDelete(draft.editing!.id)}>Xóa bài</ActionButton>)}
         </div>
-        {remove.isError && remove.variables === draft.editing?.id && <p className="err" role="alert">{errorText(remove.error)}</p>}
+        {remove.isError && remove.variables?.id === draft.editing?.id && <p className="err" role="alert">{errorText(remove.error)}</p>}
+        <Panel as="section" className="card">
         <label className="field"><span>Giao cho</span>
           <Select value={draft.target} onChange={(e) => {
             // For one day, a target that already has a workout opens it for editing (after asking about unsaved work).
@@ -451,10 +474,6 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
                       value={r.reps || ''} onChange={(e) => changeRow(r.key, { reps: Number(e.target.value) })} />
                     <span className="unit small muted">{words.reps}</span>
                   </>}
-                  <ActionButton type="button" className="btn ghost" aria-label={`Chuyển dòng ${index + 1} lên`}
-                    disabled={!canMoveRow(index, draft.rows.length, -1)} onClick={() => change({ rows: moveRow(draft.rows, index, -1) })}>↑</ActionButton>
-                  <ActionButton type="button" className="btn ghost" aria-label={`Chuyển dòng ${index + 1} xuống`}
-                    disabled={!canMoveRow(index, draft.rows.length, 1)} onClick={() => change({ rows: moveRow(draft.rows, index, 1) })}>↓</ActionButton>
                 </div>
               </div>
             );
@@ -496,7 +515,6 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
             disabled={Boolean(blocker) || assign.isPending}>
             {editingSame ? 'Lưu thay đổi' : validDates.length > 1 ? `Giao bài cho ${validDates.length} ngày` : 'Giao bài'}
           </ActionButton>
-          <ActionButton type="button" className="btn" onClick={requestClose}>Hủy</ActionButton>
         </div>
         {lessonName === null ?
           <ActionButton type="button" className="btn ghost sm back" disabled={!validItems} onClick={() => setLessonName('')}>Lưu bài này thành giáo án</ActionButton>
@@ -510,6 +528,7 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
             </div>
             {lessonTaken && <p className="small warn-t">Thư viện đã có giáo án tên này.</p>}
           </div>}
+        </Panel>
       </form>}
 
       {/* A new workout is "chưa giao", changes to an assigned one are "chưa lưu", as the buttons that would keep them say. */}
@@ -521,7 +540,7 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
         </ConfirmDialog>
         : <ConfirmDialog title={isEdit ? 'Bỏ thay đổi?' : 'Bỏ bài đang soạn?'} confirmLabel={isEdit ? 'Bỏ thay đổi' : 'Bỏ bài này'}
           cancelLabel={isEdit ? 'Tiếp tục sửa' : 'Tiếp tục soạn'} onClose={() => setPending(null)}
-          onConfirm={() => { if (pending.kind === 'open') show(pending.next); else close(); }}>
+          onConfirm={() => { if (pending.kind === 'open') show(pending.next); else leave(); }}>
           <p>{isEdit ? `Thay đổi ở bài của ${who}` : `Bài cho ${who}`}{validDates.length ? ` · ${daysText(validDates)}` : ''} {isEdit ? 'chưa lưu' : 'chưa giao'}.</p>
         </ConfirmDialog>)}
     </>
