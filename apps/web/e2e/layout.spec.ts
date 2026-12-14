@@ -51,3 +51,30 @@ for (const [title, who, hash, steps] of SCREENS) {
     expect(report.tiny, 'text under 11px').toEqual([]);
   });
 }
+
+// spec: openspec/specs/app-shell — Mobile layout / Narrow phone (knowledge/decisions/ui-spec.md)
+test('Narrow phone: Nhóm comment toggle is a 44px target', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await openAs(page, 'Leo', 'group');
+  for (const colorScheme of ['dark', 'light'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.waitForTimeout(200);
+    const report = await page.evaluate(() => {
+      const visible = (el: Element) => {
+        const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && !el.closest('.visually-hidden');
+      };
+      const toggles = [...document.querySelectorAll('button')]
+        .filter((el) => visible(el) && (el.textContent ?? '').trim().startsWith('Bình luận'))
+        .map((el) => el.getBoundingClientRect().height);
+      const pills = [...document.querySelectorAll('button.react[aria-pressed]')]
+        .filter((el) => visible(el))
+        .map((el) => el.getBoundingClientRect().height);
+      return { toggles, pills };
+    });
+    expect(report.toggles.length, 'comment toggles found').toBeGreaterThan(0);
+    for (const h of report.toggles) expect(h, `comment toggle height (${colorScheme})`).toBeGreaterThanOrEqual(44);
+    expect(report.pills.length, 'emoji pills found').toBeGreaterThan(0);
+    for (const h of report.pills) expect(Math.round(h), `emoji pill height (${colorScheme})`).toBe(40);
+  }
+});
