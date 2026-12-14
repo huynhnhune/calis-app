@@ -18,10 +18,10 @@ Group numbers: the four FBs are groups 1 to 4, so the close group is 5.
 - [x] 1.4 Merged by TL
 
 ## 2. FB-2 · dev-3 · [ui] Domain cleanup (delete the move helpers)
-- [ ] 2.1 Tests written and seen failing
-- [ ] 2.2 Implementation green
-- [ ] 2.3 QE passed (qe-1)
-- [ ] 2.4 Merged by TL
+- [x] 2.1 Tests written and seen failing
+- [x] 2.2 Implementation green
+- [x] 2.3 QE passed (qe-1)
+- [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-1 · [e2e] Journeys and layout for the editor screen
 - [ ] 3.1 Tests written and seen failing
