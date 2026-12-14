@@ -3,10 +3,10 @@
 Looks-only change, no scenario. One wave: FB-1 and FB-2 share no file.
 
 ## 1. FB-1 · dev-1 · [ui] Confirm dialog look and fit
-- [ ] 1.1 Existing tests run green before and after (no new test)
-- [ ] 1.2 Implementation green, screens checked at 320/360/768 light and dark
-- [ ] 1.3 QE passed (qe-2)
-- [ ] 1.4 Merged by TL
+- [x] 1.1 Existing tests run green before and after (no new test)
+- [x] 1.2 Implementation green, screens checked at 320/360/768 light and dark
+- [x] 1.3 QE passed (qe-2)
+- [x] 1.4 Merged by TL
 
 ## 2. FB-2 · dev-2 · [proto] Prototype dialog look and fit
 - [x] 2.1 Prototype edited and hand-checked
