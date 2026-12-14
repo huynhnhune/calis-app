@@ -210,6 +210,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
 .day-assign { align-self: flex-start; width: auto; max-width: 100%; border-radius: var(--r-sm); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; }
 .assign-form .field { gap: var(--sp-2); }
 .assign-form .field > select, .assign-exercise > * { min-width: 0; }
+.assign-form label.field select { text-overflow: ellipsis; }
 .assign-form .chip { font-size: var(--fs-small); font-weight: 600; }
 .dategrid .dc { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0; border: 1px solid var(--line); }
 .dc small, .dc i { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--muted); }
