@@ -37,9 +37,9 @@ FB-2 is larger than 150 lines (19 test rewrites plus new tests); it cannot be sp
 - [x] 4.4 Merged by TL
 
 ## 5. FB-5 · dev-1 · [ui] Scenario names for three existing tests (fix round 1)
-- [ ] 5.1 Tests renamed and seen green
-- [ ] 5.2 QE passed (qe-1)
-- [ ] 5.3 Merged by TL
+- [x] 5.1 Tests renamed and seen green
+- [x] 5.2 QE passed (qe-1)
+- [x] 5.3 Merged by TL
 
 ## 6. FB-6 · dev-2 · [ui] Copy select placeholder fits at 320px (fix round 1)
 - [ ] 6.1 CSS changed and hand-checked
