@@ -8,7 +8,7 @@ tags: [product, overview]
 
 # App overview
 
-**Last updated:** 2026-12-14 (version 0.5.1; change `polish-unsaved-dialog` built on its branch `change/polish-unsaved-dialog` (from `change/separate-assign-editor`), not yet merged into `main`)
+**Last updated:** 2026-12-14 (version 0.5.1; change `polish-confirm-dialog-style` built on its branch `change/polish-confirm-dialog-style` (on top of `change/polish-unsaved-dialog` and `change/separate-assign-editor`), not yet merged into `main`)
 
 A one-page map of the app. Details and reasons live in the linked decisions and in `openspec/specs/`; when they disagree, they win and this page is fixed.
 
@@ -86,6 +86,7 @@ Each row is one spec in `openspec/specs/<capability>/spec.md`.
 - Giao bài made easier on 2026-12-14 (change `simplify-workout-assignment`, archived; decisions in [/decisions/simplify-assigning.md](/decisions/simplify-assigning.md)): the editor starts empty, asks before closing or copying over work, shows units and marks the wrong number (its row-move buttons were removed the same day by `separate-assign-editor`); the prototype mirrors it. Open: the day chips are 7 columns and 23px wide at 320px (the rule is 44px tall, met); a three-digit seconds value is clipped in its 44px box.
 - Giao bài editor on its own screen on 2026-12-14 (change `separate-assign-editor`, archived; decisions in [/decisions/separate-assign-editor.md](/decisions/separate-assign-editor.md)): `Bài mới` and `Sửa bài` leave the Giao bài screen, `Hủy` and the row move buttons are gone, and the move helpers are deleted from `packages/domain`; the prototype mirrors it. Open: the day chips are 7 columns and 23px wide at 320px (the rule is 44px tall, met); a three-digit seconds value is clipped in its 44px box; the copy select's placeholder is clipped at 320px.
 - Confirm dialogs polished on 2026-12-14 (change `polish-unsaved-dialog`, archived, looks only): the shared `ConfirmDialog` is a card with the app's border, radius and spacing, a title at the card-title size and a wrapping row of 44px buttons, so `Bỏ thay đổi?` no longer overflows a phone; the prototype mirrors it. Open: the prototype's dialog was checked by its CSS, not opened on screen.
+- Confirm dialogs restyled on 2026-12-14 (change `polish-confirm-dialog-style`, archived, looks only): the shared dialog now uses the app's heading, muted text, two equal 48px buttons (`btn` and `btn danger` with a danger border), and a 60% black backdrop; the prototype's unsaved-changes dialog mirrors it. The photo dialog (`Ảnh phóng to`) puts `Xóa ảnh` / `Gỡ ảnh bìa` and `Đóng` in the same footer. Open: the cover-photo label `Gỡ ảnh bìa` was not opened on screen; the prototype's photo view is still its own dark lightbox that deletes at once, with no confirm step.
 - Since 2026-12-13 every change goes through the app team (PO, SA, TL, three devs, two QEs) with `/build-feature`; see `CLAUDE.md`.
 - Visual parity with the Chakra prototype (`prototype/chakra`, built from `prototype/index.html`): all four tabs and the leader screens within the 15% limit on 2026-12-08, light and dark. What still differs is seed data (the trial group has a park session today, level rest days follow the real plans) and spec rules that win over the prototype (only the leader creates challenges or sets the cover).
 
