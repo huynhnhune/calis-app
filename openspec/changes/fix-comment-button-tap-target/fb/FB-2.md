@@ -10,6 +10,7 @@ None. The prototype has no unit tests; the check is by hand.
 ## Contract (copied from design.md)
 - `prototype/index.html` line ~1269: only the `data-act="cm"` button changes, `class="react"` becomes `class="react comment-toggle"`. The emoji pill buttons (`data-act="react"`) and everything else on the line stay.
 - Line ~602 `.react{min-height:40px}` becomes `.react{min-height:40px}.react.comment-toggle{min-height:44px}`.
+- Mid-wave addition: line 144 `.reacts{display:flex;gap:var(--sp-2);flex-wrap:wrap}` gets `;align-items:center` (otherwise the 44px toggle stretches the 40px pills to 44px when on one line, seen at 390px).
 - No new colour, token or seed change (`ver` stays).
 
 ## Files
