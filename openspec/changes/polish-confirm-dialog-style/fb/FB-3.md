@@ -1,5 +1,5 @@
 # FB-3 · Photo dialog: the owner's two buttons in the footer, equal width
-Dev: dev-1 · QE: qe-2 · Wave: 2 (fix round after the integration QE) · Lane: [ui] · Tasks: 1.1, 1.2 (fix round on group 1) · Depends on: FB-1 (merged)
+Dev: dev-1 · QE: qe-2 · Wave: 2 (fix round after the integration QE) · Lane: [ui] · Tasks: 4.1, 4.2 · Depends on: FB-1 (merged)
 
 ## Goal
 In `Ảnh phóng to`, the owner's `Xóa ảnh` (or the leader's `Gỡ ảnh bìa`) and `Đóng` are the two equal-width 48px buttons of the `ConfirmDialog` footer, not a separate button in the body.
@@ -30,7 +30,7 @@ Checked: the prototype has no same dialog. Its photo view is the `.lightbox` (`p
 ## Steps
 1. No red test (looks only). Run the e2e guard once if the machine is quiet; at least run the type check first: `npm run typecheck`.
 2. Edit per the Contract. Commit once: `feat(FB-3): photo dialog puts delete and close in the dialog footer`
-3. Run `npm run typecheck`, then `npm run e2e -w @calis/web -- --workers=1 -g "Ảnh phóng to"` is not a test name, so run the journey file's album step instead: `npm run e2e -w @calis/web -- --workers=1 journeys.spec.ts` (about 30 s; stop if the Mac is busy and say so). Then look with `npm start` in the background (http://localhost:5173, trial mode), at 320, 360 and 768px, light and dark, opening each screenshot:
+3. Run `npm run typecheck`, run the journey file (its album step opens this dialog): `npm run e2e -w @calis/web -- --workers=1 journeys.spec.ts` (about 30 s; stop if the Mac is busy and say so). Then look with `npm start` in the background (http://localhost:5173, trial mode), at 320, 360 and 768px, light and dark, opening each screenshot:
    - Group → Album → a photo of your own (switch the user to the owner, for example Leo): `Đóng` and `Xóa ảnh`, equal width; tap `Xóa ảnh` → `Ảnh sẽ bị gỡ khỏi nhóm.` with `Hủy` and `Xác nhận xóa`, equal width;
    - the same photo as another member: one full-width `Đóng`;
    - the leader on the cover photo (`Gỡ ảnh bìa`), if it is reachable.
