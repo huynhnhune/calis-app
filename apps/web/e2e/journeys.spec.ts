@@ -31,14 +31,21 @@ test('member day: confirm the park session, tick, skip with a reason, complete',
   await expect(page.getByText(/Pistol squat \(mỗi chân\): Đau hoặc chấn thương/)).toBeVisible();
 });
 
+// spec: specs/workout-assignment/spec.md — A level's new workout starts empty; Copying says where it came from; An empty workout cannot be assigned
 test('leader assigns from the weekly plan and can remove the assigned workout', async ({ page }) => {
   await openAs(page, 'Phi Le', 'assign');
   const plan = page.getByRole('group', { name: 'Kế hoạch' });
   const open = plan.getByRole('button', { name: /Nhóm Trung cấp.*chưa giao bài/ }).first();
   const where = (await open.getAttribute('aria-label'))!.split(' · ')[0]!; // "Nhóm Trung cấp, T5, 10/12"
   await open.click();
-  // A new workout starts from the group's last one, for that day only.
-  await expect(page.getByText(/^Đang dùng bài đã giao /)).toBeVisible();
+  // A new workout starts empty: no source line, and Giao bài stays disabled until an exercise is picked.
+  await expect(page.getByText(/^Đang dùng /)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Giao bài', exact: true })).toBeDisabled();
+  // Copying names its source: the first option of the recent assigned workouts.
+  const copy = page.getByLabel('Giáo án hoặc bài đã giao');
+  const recent = await copy.locator('optgroup[label="Bài đã giao gần đây"] option').first().getAttribute('value');
+  await copy.selectOption(recent!);
+  await expect(page.getByText(/^Đang dùng bài của /)).toBeVisible();
   await page.getByRole('button', { name: 'Giao bài', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText(`Đã giao bài cho ${where.replace(', ', ' · ')}.`);
   await expect(page.getByRole('form', { name: 'Soạn bài' })).toHaveCount(0);
@@ -54,6 +61,7 @@ test('leader assigns from the weekly plan and can remove the assigned workout', 
   await expect(plan.getByRole('button', { name: `${where} · chưa giao bài`, exact: true })).toBeVisible();
 });
 
+// spec: specs/workout-assignment/spec.md — An empty workout cannot be assigned
 test('a half-written workout waits while the leader looks at the library and the calendar', async ({ page }) => {
   await openAs(page, 'Phi Le', 'assign');
   const open = page.getByRole('group', { name: 'Kế hoạch' }).getByRole('button', { name: /Nhóm Trung cấp.*chưa giao bài/ }).first();
@@ -62,6 +70,7 @@ test('a half-written workout waits while the leader looks at the library and the
   const form = page.getByRole('form', { name: 'Soạn bài' });
   const note = form.getByLabel('Ghi chú cho người tập');
   await note.fill('Mang dây kháng lực, nghỉ 90 giây.');
+  await form.getByLabel('Bài tập 1').selectOption({ index: 1 });
   await page.getByRole('tab', { name: 'Thư viện' }).click();
   await expect(form).toHaveCount(0);
   await page.getByRole('tab', { name: 'Giao bài' }).click();
