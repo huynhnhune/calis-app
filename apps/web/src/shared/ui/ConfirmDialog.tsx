@@ -9,8 +9,7 @@ export function ConfirmDialog({ title, children, onClose, onConfirm, loading, co
 }) {
   return <Dialog.Root open onOpenChange={(event) => { if (!event.open && !loading) onClose(); }}>
     <Portal><Dialog.Backdrop /><Dialog.Positioner>
-      <Dialog.Content background="var(--surface)" color="fg" width="min(100% - 2 * var(--sp-4), 380px)" maxWidth="min(100% - 2 * var(--sp-4), 380px)"
-        border="1px solid var(--line)" borderRadius="var(--r-card)" padding="var(--sp-4)" gap="var(--sp-3)" display="flex" flexDirection="column" minWidth={0}>
+      <Dialog.Content background="var(--surface)" color="fg" width="min(100% - 2 * var(--sp-4), 380px)"        border="1px solid var(--line)" borderRadius="var(--r-card)" padding="var(--sp-4)" gap="var(--sp-3)" display="flex" flexDirection="column" minWidth={0}>
         <Dialog.Header padding={0} gap={0} display="block" minWidth={0}>
           <Dialog.Title fontSize="var(--fs-h2)" lineHeight="var(--lh-h2)" fontWeight={800} textAlign="left">{title}</Dialog.Title>
         </Dialog.Header>
