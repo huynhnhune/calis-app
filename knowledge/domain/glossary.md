@@ -22,6 +22,7 @@ tags: [domain, language]
 | Giáo án | lesson | A reusable workout split into five sections |
 | Combo | combo | A named round of exercises, e.g. `5md` = 5 pull-ups + 10 push-ups, done for N rounds |
 | Giao bài | assignment | A workout for a level or a person on a date |
+| Bài mới / Sửa bài | workout editor | The leader's editor for a new workout or an assigned one; opened from a plan cell, `Sửa`, the day's select, a lesson or a member |
 | Bỏ qua | skip | Not doing one exercise, always with a reason |
 | Hoàn thành | complete | Finishing the day's workout; snapshots it |
 | Nhắc | poke | A nudge to someone who has not confirmed today |
