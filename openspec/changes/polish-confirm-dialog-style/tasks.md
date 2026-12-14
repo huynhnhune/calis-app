@@ -15,11 +15,11 @@ Looks-only change, no scenario. One wave: FB-1 and FB-2 share no file.
 - [x] 2.4 Merged by TL
 
 ## 3. Close
-- [ ] 3.1 Integration test passed (qe-1 functional, qe-2 experience)
-- [ ] 3.2 Overview, log and UI spec updated
-- [ ] 3.3 Report written and change archived
+- [x] 3.1 Integration test passed (qe-1 functional, qe-2 experience)
+- [x] 3.2 Overview, log and UI spec updated
+- [x] 3.3 Report written and change archived
 
 ## 4. FB-3 · dev-1 · [ui] Photo dialog footer (fix round after the integration QE)
-- [ ] 4.1 Implementation green, owner dialog checked at 320/360/768 light and dark
-- [ ] 4.2 QE passed (qe-2)
-- [ ] 4.3 Merged by TL
+- [x] 4.1 Implementation green, owner dialog checked at 320/360/768 light and dark
+- [x] 4.2 QE passed (qe-2)
+- [x] 4.3 Merged by TL
