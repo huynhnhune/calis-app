@@ -1672,6 +1672,7 @@ function unassignedDays(){let n=0;
   return n}
 function vAssign(){
   if(ui.viewMember&&M(ui.viewMember))return vMember(M(ui.viewMember));
+  if(ui.draft.open)return vEditor(ui.draft);
   const dr=ui.draft,N7=next14().slice(0,7),isT=dr.date===TODAY;
   const rest=S.members.filter(m=>restingOn(m.id,dr.date)),train=S.members.filter(m=>!restingOn(m.id,dr.date));
   const missing=unassignedDays();
@@ -1689,7 +1690,7 @@ function vAssign(){
       const tags=[a.target.type==='member'?'bài riêng':'',resting?'nghỉ ngày này':a.target.type==='level'&&!isT?ids.map(id=>esc(M(id).name)).join(', '):''].filter(Boolean).map(x=>'· '+x).join(' ');
       // The name line: who, today's progress, and "Sửa", which opens the workout as its ✓ cell does; deleting stays in the editor.
       return`<div class="item asg-item"><div class="grow"><div class="asg-head"><p><b>${name}</b> <span class="small muted">${tags}</span></p>${isT&&!resting?`<span class="pill ${done===ids.length?'good':''}">${done}/${ids.length} xong</span>`:''}<button type="button" class="btn sm" data-act="dedit" data-id="${a.id}" aria-label="Sửa bài của ${name}">Sửa</button></div><p class="small muted">${a.items.map(it=>exI(it.ex).n+' '+dose(it)).join(' · ')}</p>${isT&&!resting?skipNotes(a,ids):''}</div></div>`}).join('')}</div>`:'<p class="muted">Chưa giao bài nào.</p>'}
-    ${!dr.open&&train.length?`<select id="dr-give" class="day-assign" aria-label="Giao bài cho"><option value="">+ Giao bài cho…</option><optgroup label="Theo nhóm level">${Object.entries(LEVELS).filter(([k])=>train.some(m=>m.level===k)).map(([k,l])=>`<option value="level:${k}">Nhóm ${l}${existingOn('level:'+k,dr.date)?' · đã có bài':''}</option>`).join('')}</optgroup><optgroup label="Từng thành viên">${train.map(m=>`<option value="member:${m.id}">${esc(m.name)} · ${LEVELS[m.level]}${existingOn('member:'+m.id,dr.date)?' · đã có bài':''}</option>`).join('')}</optgroup></select>`:''}
+    ${train.length?`<select id="dr-give" class="day-assign" aria-label="Giao bài cho"><option value="">+ Giao bài cho…</option><optgroup label="Theo nhóm level">${Object.entries(LEVELS).filter(([k])=>train.some(m=>m.level===k)).map(([k,l])=>`<option value="level:${k}">Nhóm ${l}${existingOn('level:'+k,dr.date)?' · đã có bài':''}</option>`).join('')}</optgroup><optgroup label="Từng thành viên">${train.map(m=>`<option value="member:${m.id}">${esc(m.name)} · ${LEVELS[m.level]}${existingOn('member:'+m.id,dr.date)?' · đã có bài':''}</option>`).join('')}</optgroup></select>`:''}
   </section>`;
   const asub=ui.asub||'give';
   const head=`<a class="btn ghost" href="#today" style="align-self:flex-start">← Lịch</a><h2>Giao bài</h2>
@@ -1710,18 +1711,23 @@ function vAssign(){
       <button class="btn ghost sm" data-act="newinv" style="align-self:flex-start">Tạo mã mới (mã cũ hết hiệu lực)</button>`
     :`<p class="small muted">Tạo mã mời để gửi cho bạn mới. Mã dùng được 7 ngày.</p><button class="btn pri" data-act="newinv" style="align-self:flex-start">Tạo mã mời</button>`}
   </div>`;
-  const pend=ui.pendingDraft,st=dr.open?draftState(dr):null;
   return head+`
   ${planGrid}
   ${dayCard}
-  ${dr.open?assignForm(dr,st):''}
-  ${pend&&dr.open?(()=>{const cp=!!pend.copy,title=cp?'Chép đè bài đang soạn?':st.isEdit?'Bỏ thay đổi?':'Bỏ bài đang soạn?',v=st.validDates,days=v.length<=2?v.map(dayShort).join(', '):v.length+' ngày, từ '+dayShort(v[0]);
+`;
+}
+/** The editor is a screen of its own: a back control, the heading with the delete controls, the form, and the unsaved-changes question. */
+function vEditor(dr){const st=draftState(dr),pend=ui.pendingDraft;
+  const back=dr.back==='lessons'?'← Giáo án':(!dr.back||dr.back==='give')?'← Giao bài':'← '+esc(M(dr.back).name);
+  return`<button type="button" class="btn ghost" data-act="dback" style="align-self:flex-start">${back}</button>
+  <div class="sec-h"><h2>${st.isEdit?'Sửa bài':'Bài mới'}</h2>${st.isEdit?(ui.confirmDel===st.ed.id?`<div class="row"><button type="button" class="btn sm danger" data-act="delok" data-id="${st.ed.id}">Xác nhận xóa</button><button type="button" class="btn sm" data-act="delno">Thôi</button></div>`:`<button type="button" class="btn sm ghost danger" data-act="dela" data-id="${st.ed.id}" aria-label="Xóa bài của ${esc(st.who)}">Xóa bài</button>`):''}</div>
+  ${assignForm(dr,st)}
+  ${pend?(()=>{const cp=!!pend.copy,title=cp?'Chép đè bài đang soạn?':st.isEdit?'Bỏ thay đổi?':'Bỏ bài đang soạn?',v=st.validDates,days=v.length<=2?v.map(dayShort).join(', '):v.length+' ngày, từ '+dayShort(v[0]);
     const body=cp?`Bài tập và ghi chú đã sửa sẽ được thay bằng ${esc(pend.src.from)}.`:`${st.isEdit?'Thay đổi ở bài của ':'Bài cho '}${esc(st.who)}${v.length?' · '+days:''} ${st.isEdit?'chưa lưu':'chưa giao'}.`;
     const keep=st.isEdit?'Tiếp tục sửa':'Tiếp tục soạn',go=cp?'Chép đè':st.isEdit?'Bỏ thay đổi':'Bỏ bài này';
     return`<div class="modal-bg"><div class="card modal" role="dialog" aria-modal="true" aria-label="${title}"><h3>${title}</h3>
     <p>${body}</p>
-    <div class="row"><button class="btn ghost grow" data-act="pdno">${keep}</button><button class="btn danger grow" data-act="pdok">${go}</button></div></div></div>`})():''}
-`;
+    <div class="row"><button class="btn ghost grow" data-act="pdno">${keep}</button><button class="btn danger grow" data-act="pdok">${go}</button></div></div></div>`})():''}`;
 }
 const next14=()=>Array.from({length:14},(_,i)=>off(i));
 /** "T6 27/11", or "Nay 26/11" for today. */
@@ -1764,7 +1770,7 @@ function assignForm(dr,st){const N14=next14(),d0=dr.dates[0]||dr.date;
   // Earlier workouts to copy, newest first, each distinct workout once.
   const recent=S.assignments.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)
     .filter((a,i,arr)=>arr.findIndex(b=>JSON.stringify([copyItems(b.items),b.note||''])===JSON.stringify([copyItems(a.items),a.note||'']))===i);
-  return`<form class="card assign-form" data-form="assign" aria-label="Soạn bài"><div class="sec-h"><h3>${st.isEdit?'Sửa bài':'Bài mới'}</h3>${st.isEdit?(ui.confirmDel===st.ed.id?`<div class="row"><button type="button" class="btn sm danger" data-act="delok" data-id="${st.ed.id}">Xác nhận xóa</button><button type="button" class="btn sm" data-act="delno">Thôi</button></div>`:`<button type="button" class="btn sm ghost danger" data-act="dela" data-id="${st.ed.id}" aria-label="Xóa bài của ${esc(st.who)}">Xóa bài</button>`):''}</div>
+  return`<form class="card assign-form" data-form="assign" aria-label="Soạn bài">
     <label class="field"><span>Giao cho</span><select id="dr-target">${tOpts}</select></label>
     ${st.ed&&!st.isEdit?`<p class="small muted">Bài của ${esc(targetLabel(st.ed.target))} vẫn giữ nguyên; đây sẽ là bài mới cho ${esc(st.who)}.</p>`:''}
     ${st.tt==='member'?'<p class="small muted">Bài riêng thay bài của nhóm level người này trong ngày.</p>':''}
@@ -1773,7 +1779,7 @@ function assignForm(dr,st){const N14=next14(),d0=dr.dates[0]||dr.date;
     <div class="field"><span>Bài tập</span>
       ${dr.items.map((it,i)=>{const x=exI(it.ex)||{},n=dr.items.length;return`<div class="drow-item">
         <div class="drow" style="grid-template-columns:minmax(0,1fr) 32px"><select id="dr-ex-${i}" aria-label="Bài tập ${i+1}">${dOpts(it.ex)}</select><button type="button" class="x" data-act="delrow" data-i="${i}" aria-label="Xóa dòng ${i+1}">×</button></div>
-        <div class="drow-nums"><input type="number" inputmode="numeric" min="1" step="1" id="dr-sets-${i}" value="${it.sets||''}" aria-label="${x.combo?'Số vòng':'Số hiệp'}" style="${dangerStyle(badSets(it))}"><span class="small muted">${x.combo?'vòng':'hiệp'}</span>${x.combo?'':`<input type="number" inputmode="numeric" min="1" step="1" id="dr-reps-${i}" value="${it.reps||''}" aria-label="${x.u==='s'?'Số giây':'Số rep'}" style="${dangerStyle(badReps(it))}"><span class="small muted">${x.u==='s'?'giây':'rep'}</span>`}<button type="button" class="x" data-act="uprow" data-i="${i}" aria-label="Chuyển dòng ${i+1} lên" ${i===0||n===1?'disabled':''}>↑</button><button type="button" class="x" data-act="downrow" data-i="${i}" aria-label="Chuyển dòng ${i+1} xuống" ${i===n-1||n===1?'disabled':''}>↓</button></div>
+        <div class="drow-nums"><input type="number" inputmode="numeric" min="1" step="1" id="dr-sets-${i}" value="${it.sets||''}" aria-label="${x.combo?'Số vòng':'Số hiệp'}" style="${dangerStyle(badSets(it))}"><span class="small muted">${x.combo?'vòng':'hiệp'}</span>${x.combo?'':`<input type="number" inputmode="numeric" min="1" step="1" id="dr-reps-${i}" value="${it.reps||''}" aria-label="${x.u==='s'?'Số giây':'Số rep'}" style="${dangerStyle(badReps(it))}"><span class="small muted">${x.u==='s'?'giây':'rep'}</span>`}</div>
       </div>`}).join('')}
       <button type="button" class="btn sm" data-act="addrow" style="align-self:flex-start">+ Thêm bài</button></div>
     <label class="field"><span>Ghi chú cho người tập</span><textarea id="dr-note" placeholder="Tempo, thời gian nghỉ, lưu ý chấn thương…">${esc(dr.note)}</textarea></label>
@@ -1786,7 +1792,7 @@ function assignForm(dr,st){const N14=next14(),d0=dr.dates[0]||dr.date;
       :`<button type="button" class="btn ghost sm" data-act="dmore" style="align-self:flex-start">${st.validDates.length?'+ Giao thêm ngày khác':'Chọn ngày'}</button>`}</div>
     ${dr.msg&&dr.msgAt==='form'?`<p class="small" role="status">${esc(dr.msg)}</p>`:''}
     <p class="small muted" id="assign-blocker" ${st.blocker?'':'hidden'}>${st.blocker||''}</p>
-    <div class="row"><button class="btn pri grow" id="assign-submit" ${st.blocker?'disabled':''}>${submitLabel(st)}</button><button type="button" class="btn" data-act="dclose">Hủy</button></div>
+    <div class="row"><button class="btn pri grow" id="assign-submit" ${st.blocker?'disabled':''}>${submitLabel(st)}</button></div>
     ${ui.lessonName==null?`<button type="button" class="btn ghost sm" id="ls-open" data-act="savelesson" style="align-self:flex-start" ${st.validItems?'':'disabled'}>Lưu bài này thành giáo án</button>`
     :`<div class="field"><div class="row save-ls"><input type="text" id="ls-name" value="${esc(ui.lessonName)}" placeholder="Tên giáo án, VD: Pull day B" aria-label="Tên giáo án"><button type="button" class="btn sm pri" id="ls-save" data-act="lsconfirm" ${lessonReady(st)?'':'disabled'}>Lưu</button><button type="button" class="btn sm" data-act="lscancel">Thôi</button></div>
       <p class="small warn-t" id="ls-taken" ${st.lessonTaken?'':'hidden'}>Thư viện đã có giáo án tên này.</p></div>`}
@@ -1802,7 +1808,7 @@ function syncAssignForm(){const dr=ui.draft;if(!dr.open)return;const st=draftSta
   const ls=q('ls-save');if(ls)ls.disabled=!lessonReady(st);
   const lt=q('ls-taken');if(lt)lt.hidden=!st.lessonTaken}
 /** A new workout starts blank: one empty row, no note. Copying is always the leader's choice (copyFrom). */
-function draftFor(target,ds,o={}){const base={open:true,target,date:ds,dates:[ds],more:false,msg:''};
+function draftFor(target,ds,o={}){const base={open:true,target,date:ds,dates:[ds],more:false,msg:'',back:o.back||'give'};
   if(o.editing){const items=copyItems(o.editing.items),note=o.editing.note||'';return{...base,items,note,editing:o.editing.id,from:null,base:{items:copyItems(items),note}}}
   if(o.lesson){const items=copyItems(o.lesson.items),note=o.lesson.note||'';return{...base,items,note,editing:null,from:'giáo án '+o.lesson.name,base:{items:copyItems(items),note}}}
   return{...base,items:[{ex:'',sets:3,reps:10}],note:'',editing:null,from:null,base:{items:[{ex:'',sets:3,reps:10}],note:''}}}
@@ -1821,8 +1827,9 @@ const draftOn=(target,ds)=>draftFor(target,ds,{editing:existingOn(target,ds)});
 /** Training days, in the first n, that have no workout for the target yet: what the quick picks add. */
 const freeDays=(dr,st,n)=>next14().slice(0,n).filter(ds=>st.trains(ds)&&!st.hasA(ds));
 const snapshot=d=>JSON.stringify([d.target,[...d.dates].sort(),d.items.map(x=>[x.ex,x.sets,x.reps]),d.note.trim()]);
-function showDraft(next){const N7=next14().slice(0,7);
-  ui.draft={...next,date:N7.includes(next.dates[0])?next.dates[0]:ui.draft.date};ui.draftSnap=snapshot(ui.draft);
+/** Opening a workout keeps the day looked at; only assigning, saving and deleting move it. */
+function showDraft(next){
+  ui.draft={...next,date:ui.draft.date};ui.draftSnap=snapshot(ui.draft);
   ui.pendingDraft=null;ui.lessonName=null;ui.confirmDel=null;ui.err='';
   setTimeout(()=>{const f=document.querySelector('[data-form="assign"]');if(f)f.scrollIntoView({block:'start'})},30)}
 /** Replaces the workout being written; unsaved changes are only dropped after the leader agrees. */
@@ -1833,6 +1840,11 @@ function requestDraft(next){const dr=ui.draft;
     const f=document.querySelector('[data-form="assign"]');if(f)f.scrollIntoView({block:'start'});return}
   replaceDraft(next)}
 function closeDraft(){Object.assign(ui.draft,{open:false,editing:null,more:false});ui.pendingDraft=null;ui.lessonName=null}
+/** Leaves the editor for the screen it was opened from: Giao bài, Giáo án or a member's profile. */
+function leaveDraft(){const back=ui.draft.back||'give';closeDraft();
+  if(back==='lessons')location.hash='#lessons';
+  else if(back==='give'){ui.asub='give';ui.viewMember=null;location.hash='#assign'}
+  else{ui.asub='team';ui.viewMember=back}}
 
 /* ---------- render ---------- */
 const TABS=[['today','Lịch'],['schedule','Tập chung'],['group','Nhóm'],['me','Tôi']];
@@ -1922,11 +1934,11 @@ document.addEventListener('click',e=>{
   case 'dsel':{const v=t.dataset.v,a=ui.draft.dates,i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);break}
   case 'dq':{const st=draftState(ui.draft);ui.draft.dates=[...new Set([...ui.draft.dates,...freeDays(ui.draft,st,+t.dataset.v)])];break}
   case 'plancell':{const k=t.dataset.k,v=t.dataset.v,a=S.assignments.find(x=>x.date===v&&x.target.type==='level'&&x.target.id===k);
-    requestDraft(draftFor('level:'+k,v,{editing:a}));break}
-  case 'dedit':{const a=S.assignments.find(x=>x.id===id);if(a)requestDraft(draftFor(a.target.type+':'+a.target.id,a.date,{editing:a}));break}
-  case 'dclose':if(ui.draft.open&&snapshot(ui.draft)!==ui.draftSnap){ui.pendingDraft={close:true};break}closeDraft();break;
+    requestDraft(draftFor('level:'+k,v,{editing:a,back:'give'}));break}
+  case 'dedit':{const a=S.assignments.find(x=>x.id===id);if(a)requestDraft(draftFor(a.target.type+':'+a.target.id,a.date,{editing:a,back:'give'}));break}
+  case 'dback':if(ui.draft.open&&snapshot(ui.draft)!==ui.draftSnap){ui.pendingDraft={leave:true};break}leaveDraft();break;
   case 'dmore':ui.draft.more=true;break;
-  case 'pdok':{const p=ui.pendingDraft;if(!p)break;if(p.close)closeDraft();else if(p.copy)copyFrom(p.src);else showDraft(p);break}
+  case 'pdok':{const p=ui.pendingDraft;if(!p)break;if(p.leave)leaveDraft();else if(p.copy)copyFrom(p.src);else showDraft(p);break}
   case 'pdno':ui.pendingDraft=null;break;
   case 'sday':{const own=S.plans.member[m.id],base=(own&&own.next?own.next.days:planOf(m).days);
     const a=ui.selfDays=(ui.selfDays||base).slice(),dd=+t.dataset.d,i=a.indexOf(dd);
@@ -1968,7 +1980,7 @@ document.addEventListener('click',e=>{
   case 'lgive':{const l=S.lessons.find(x=>x.id===id),from=ui.draft.date;ui.asub='give';location.hash='#assign';
     const slot=next14().slice(0,7).filter(ds=>ds>=from).flatMap(ds=>Object.keys(LEVELS).map(k=>[ds,'level:'+k])).find(([ds,tg])=>{const[,k]=tg.split(':');
       return S.members.some(m=>m.level===k&&!restingOn(m.id,ds))&&!S.assignments.some(a=>a.date===ds&&a.target.type==='level'&&a.target.id===k)});
-    replaceDraft(draftFor(slot?slot[1]:defaultTarget(from),slot?slot[0]:from,{lesson:l}));break}
+    replaceDraft(draftFor(slot?slot[1]:defaultTarget(from),slot?slot[0]:from,{lesson:l,back:'lessons'}));break}
   case 'savelesson':ui.lessonName='';setTimeout(()=>{const e=document.getElementById('ls-name');if(e)e.focus()},0);break;
   case 'lscancel':ui.lessonName=null;break;
   case 'lsconfirm':{const st=draftState(ui.draft),name=(ui.lessonName||'').trim();if(!lessonReady(st))break;
@@ -2020,7 +2032,7 @@ document.addEventListener('click',e=>{
   case 'backmem':ui.viewMember=null;break;
   // The member's next training day from the day looked at; a workout of their own already there opens for editing.
   case 'memassign':{ui.viewMember=null;ui.asub='give';const from=ui.draft.date,ds=next14().find(d=>d>=from&&!restingOn(id,d))||from;
-    requestDraft(draftFor('member:'+id,ds,{editing:S.assignments.find(a=>a.date===ds&&a.target.type==='member'&&a.target.id===id)}));break}
+    requestDraft(draftFor('member:'+id,ds,{editing:S.assignments.find(a=>a.date===ds&&a.target.type==='member'&&a.target.id===id),back:id}));break}
   case 'crewopen':ui.crewOpen=!ui.crewOpen;break;
   // The leader card on Lịch shows its day; a workout being written stays open.
   case 'leadgive':{ui.draft.date=t.dataset.v;ui.draft.msg='';ui.confirmDel=null;ui.asub='give';ui.viewMember=null;ui.err='';location.hash='#assign';break}
@@ -2036,11 +2048,9 @@ document.addEventListener('click',e=>{
   case 'cancels':{const s=S.sessions.find(x=>x.id===id);S.sessions=S.sessions.filter(x=>x.id!==id);ui.confirmCancel=null;toast('Đã hủy "'+s.title+'" và báo cả nhóm');break}
   case 'addrow':ui.draft.items.push({ex:'',sets:3,reps:10});break;
   case 'delrow':ui.draft.items.splice(+t.dataset.i,1);break;
-  case 'uprow':{const a=ui.draft.items,i=+t.dataset.i;if(i>0)[a[i-1],a[i]]=[a[i],a[i-1]];break}
-  case 'downrow':{const a=ui.draft.items,i=+t.dataset.i;if(i<a.length-1)[a[i],a[i+1]]=[a[i+1],a[i]];break}
   case 'dela':ui.confirmDel=id;break;
   case 'delno':ui.confirmDel=null;break;
-  case 'delok':{const dr=ui.draft;S.assignments=S.assignments.filter(x=>x.id!==id);ui.confirmDel=null;closeDraft();dr.msg='Đã xóa bài.';dr.msgAt='day';break} // only the workout open for editing
+  case 'delok':{const dr=ui.draft;S.assignments=S.assignments.filter(x=>x.id!==id);ui.confirmDel=null;closeDraft();dr.msg='Đã xóa bài.';dr.msgAt='day';ui.asub='give';ui.viewMember=null;location.hash='#assign';break} // only the workout open for editing
   case 'resetask':ui.confirmReset=true;break;
   case 'resetno':ui.confirmReset=false;break;
   case 'reset':{const keep=S.me,media=S.media;S=seed();S.me=keep;S.media=media;ui.confirmReset=false;toast('Đã nạp lại dữ liệu mẫu, ảnh vẫn được giữ');break}
@@ -2071,7 +2081,7 @@ document.addEventListener('change',e=>{
   if(id==='dr-give'){if(t.value)requestDraft(draftOn(t.value,ui.draft.date));render();return}
   if(id==='dr-target'){ // for one day, a target that already has a workout opens it for editing (asking about unsaved work)
     const target=t.value,there=ui.draft.dates.length===1&&existingOn(target,ui.draft.dates[0]);
-    if(there&&there.id!==ui.draft.editing){replaceDraft(draftFor(target,there.date,{editing:there}));render();return}
+    if(there&&there.id!==ui.draft.editing){replaceDraft(draftFor(target,there.date,{editing:there,back:ui.draft.back}));render();return}
     ui.draft.target=t.value;ui.err='';render();return} // editing stays: another target keeps the original
   if(id==='dr-date'){if(t.value){ui.draft.date=t.value;render()}return}
   if(id==='dr-tpl'){const v=t.value,l=v.startsWith('ls:')&&S.lessons.find(x=>x.id===v.slice(3)),a=!l&&S.assignments.find(x=>x.id===v);
@@ -2131,7 +2141,7 @@ document.addEventListener('submit',e=>{
       if(d===TODAY)coveredBy(last(S.assignments)).forEach(id=>{const dd=day(id);if(!dd.status){dd.checked=[];dd.skips={}}})});
     dr.msgAt='day';dr.msg=st.sameEdit?'Đã lưu bài của '+st.who+'.':ds.length===1?'Đã giao bài cho '+st.who+' · '+fmtD(ds[0])+'.':'Đã giao bài cho '+st.who+' · '+ds.length+' ngày.';
     if(next14().slice(0,7).includes(ds[0]))dr.date=ds[0];
-    closeDraft()}
+    closeDraft();ui.asub='give';ui.viewMember=null;location.hash='#assign'}
   render();
 });
 
