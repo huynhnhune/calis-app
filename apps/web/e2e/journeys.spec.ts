@@ -31,13 +31,14 @@ test('member day: confirm the park session, tick, skip with a reason, complete',
   await expect(page.getByText(/Pistol squat \(mỗi chân\): Đau hoặc chấn thương/)).toBeVisible();
 });
 
-// spec: specs/workout-assignment/spec.md — A level's new workout starts empty; Copying says where it came from; An empty workout cannot be assigned
+// spec: specs/workout-assignment/spec.md — A level's new workout starts empty; Copying says where it came from; An empty workout cannot be assigned; A plan cell opens the editor screen; Assigning goes back to the day; Deleting asks first
 test('leader assigns from the weekly plan and can remove the assigned workout', async ({ page }) => {
   await openAs(page, 'Phi Le', 'assign');
   const plan = page.getByRole('group', { name: 'Kế hoạch' });
   const open = plan.getByRole('button', { name: /Nhóm Trung cấp.*chưa giao bài/ }).first();
   const where = (await open.getAttribute('aria-label'))!.split(' · ')[0]!; // "Nhóm Trung cấp, T5, 10/12"
   await open.click();
+  await expect(plan).toHaveCount(0);
   // A new workout starts empty: no source line, and Giao bài stays disabled until an exercise is picked.
   await expect(page.getByText(/^Đang dùng /)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Giao bài', exact: true })).toBeDisabled();
@@ -49,6 +50,7 @@ test('leader assigns from the weekly plan and can remove the assigned workout', 
   await page.getByRole('button', { name: 'Giao bài', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText(`Đã giao bài cho ${where.replace(', ', ' · ')}.`);
   await expect(page.getByRole('form', { name: 'Soạn bài' })).toHaveCount(0);
+  await expect(plan).toBeVisible();
   // The same cell now opens that workout to edit or delete; the day card only shows it.
   const cell = plan.getByRole('button', { name: `${where} · đã giao bài`, exact: true });
   await cell.click();
@@ -61,8 +63,8 @@ test('leader assigns from the weekly plan and can remove the assigned workout', 
   await expect(plan.getByRole('button', { name: `${where} · chưa giao bài`, exact: true })).toBeVisible();
 });
 
-// spec: specs/workout-assignment/spec.md — An empty workout cannot be assigned
-test('a half-written workout waits while the leader looks at the library and the calendar', async ({ page }) => {
+// spec: specs/workout-assignment/spec.md — Another screen; A link from Lịch; Assigning goes back to the day; An empty workout cannot be assigned
+test('a half-written workout waits while the leader looks at the calendar', async ({ page }) => {
   await openAs(page, 'Phi Le', 'assign');
   const open = page.getByRole('group', { name: 'Kế hoạch' }).getByRole('button', { name: /Nhóm Trung cấp.*chưa giao bài/ }).first();
   const where = (await open.getAttribute('aria-label'))!.split(' · ')[0]!;
@@ -71,18 +73,17 @@ test('a half-written workout waits while the leader looks at the library and the
   const note = form.getByLabel('Ghi chú cho người tập');
   await note.fill('Mang dây kháng lực, nghỉ 90 giây.');
   await form.getByLabel('Bài tập 1').selectOption({ index: 1 });
-  await page.getByRole('tab', { name: 'Thư viện' }).click();
-  await expect(form).toHaveCount(0);
-  await page.getByRole('tab', { name: 'Giao bài' }).click();
-  await expect(note).toHaveValue('Mang dây kháng lực, nghỉ 90 giây.');
+  await expect(page.getByRole('tab', { name: 'Thư viện' })).toHaveCount(0);
 
   // Another screen, then back through the leader card on Lịch, which shows today.
   await tab(page, 'Lịch').click();
   await page.getByRole('link', { name: /Giao bài · hôm nay/ }).click();
-  await expect(page.getByRole('region', { name: 'Bài trong ngày' }).getByRole('heading', { name: 'Hôm nay' })).toBeVisible();
+  await expect(form).toBeVisible();
   await expect(note).toHaveValue('Mang dây kháng lực, nghỉ 90 giây.');
+  await expect(page.getByRole('region', { name: 'Bài trong ngày' })).toHaveCount(0);
   await form.getByRole('button', { name: 'Giao bài', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText(`Đã giao bài cho ${where.replace(', ', ' · ')}.`);
+  await expect(page.getByRole('group', { name: 'Kế hoạch' })).toBeVisible();
 });
 
 test('leader edits a member’s own workout and the member trains with the change', async ({ page }) => {

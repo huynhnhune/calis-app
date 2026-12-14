@@ -18,12 +18,13 @@ const SCREENS: Array<[string, string, string, Step[]]> = [
   ['Giao bài, kế hoạch', 'Phi Le', 'assign', []],
   ['Giao bài, soạn bài', 'Phi Le', 'assign', [async (p) => { await p.getByRole('group', { name: 'Kế hoạch' }).getByRole('button', { name: /chưa giao bài/ }).first().click(); }, press('+ Giao thêm ngày khác'), async (p) => { const copy = p.getByLabel('Giáo án hoặc bài đã giao'); const lesson = await copy.locator('optgroup[label="Giáo án"] option').first().getAttribute('value'); await copy.selectOption(lesson!); }]],
   ['Giao bài, thư viện', 'Phi Le', 'assign', [press('Thư viện'), async (p) => { await p.getByRole('button', { name: 'Mở thư viện giáo án' }).click(); }, press('+ Soạn giáo án')]],
+  ['Giao bài, soạn bài từ giáo án', 'Phi Le', 'assign', [press('Thư viện'), async (p) => { await p.getByRole('button', { name: 'Mở thư viện giáo án' }).click(); }, async (p) => { await p.getByRole('button', { name: 'Giao bài này' }).first().click(); }]],
   ['Giao bài, thành viên', 'Phi Le', 'assign', [press('Thành viên'), async (p) => { await p.getByRole('button', { name: 'Xem hồ sơ Leo' }).click(); }]],
   ['Tập chung, trưởng nhóm', 'Phi Le', 'schedule', [press('+ Thêm buổi')]],
   ['Nhóm, tạo challenge', 'Phi Le', 'group', [press('Challenge'), press('+ Tạo challenge')]],
 ];
 
-// spec: specs/workout-assignment/spec.md — Exercise rows say what their numbers mean; The ends of the list
+// spec: specs/workout-assignment/spec.md — Exercise rows say what their numbers mean; The editor is a screen of its own
 for (const [title, who, hash, steps] of SCREENS) {
   test(`Narrow phone: ${title}`, async ({ page }) => {
     await openAs(page, who, hash);
