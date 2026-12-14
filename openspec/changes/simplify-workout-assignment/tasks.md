@@ -19,8 +19,8 @@ FB-2 is larger than 150 lines (19 test rewrites plus new tests); it cannot be sp
 ## 2. FB-2 · dev-3 · [ui] Editor: empty start, asks before closing or copying, units, moves
 - [ ] 2.1 Tests written and seen failing
 - [ ] 2.2 Implementation green
-- [ ] 2.3 QE passed (qe-2)
-- [ ] 2.4 Merged by TL
+- [x] 2.3 QE passed (qe-2)
+- [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-1 · [e2e] Journeys and layout for the empty start
 - [ ] 3.1 Tests written and seen failing
