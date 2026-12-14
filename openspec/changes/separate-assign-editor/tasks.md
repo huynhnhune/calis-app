@@ -12,10 +12,10 @@ Follows the SA's FB-1..FB-4 and waves unchanged. FB-1 is far larger than 150 lin
 Group numbers: the four FBs are groups 1 to 4, so the close group is 5.
 
 ## 1. FB-1 · dev-1 · [ui] Editor screen
-- [ ] 1.1 Tests written and seen failing
-- [ ] 1.2 Implementation green
-- [ ] 1.3 QE passed (qe-2)
-- [ ] 1.4 Merged by TL
+- [x] 1.1 Tests written and seen failing
+- [x] 1.2 Implementation green
+- [x] 1.3 QE passed (qe-2)
+- [x] 1.4 Merged by TL
 
 ## 2. FB-2 · dev-3 · [ui] Domain cleanup (delete the move helpers)
 - [ ] 2.1 Tests written and seen failing
