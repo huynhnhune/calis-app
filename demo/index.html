@@ -631,12 +631,13 @@ select{-webkit-appearance:none;appearance:none;min-height:44px;padding-right:32p
 .drow input::-webkit-inner-spin-button,.drow input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .drow select{padding-left:var(--sp-2);padding-right:22px;text-overflow:ellipsis;background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%}
 .drow>*{min-width:0}
-.modal-bg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:var(--sp-4);background:rgba(0,0,0,.45)}
+.modal-bg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:var(--sp-4);background:rgba(0,0,0,.6)}
 .modal{width:100%;max-width:380px}
 .modal h3{font-size:var(--fs-h2);line-height:var(--lh-h2);font-weight:800;text-transform:none;letter-spacing:0}
-.modal p{font-size:var(--fs-body);line-height:var(--lh-body)}
-.modal .row{flex-wrap:wrap;gap:var(--sp-2)}
-.modal .row>.btn{flex:1 1 auto;min-width:0;min-height:44px}
+.modal p{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--muted)}
+.modal .confirm-btns{grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.modal .confirm-btns .btn{min-height:48px;min-width:0;padding:8px 14px;white-space:normal}
+.modal .btn.danger{border-color:var(--danger)}
 .crow{grid-template-columns:1fr 70px 44px}
 .reacts,.chips,.daypick,.dategrid,.cal-row,.pgrid,.thumbs,.album,.crew,.confirm-btns{gap:var(--sp-2)}
 .pgrid{grid-template-columns:64px repeat(7,minmax(0,1fr))}
@@ -1747,7 +1748,7 @@ function vEditor(dr){const st=draftState(dr),pend=ui.pendingDraft;
     const keep=st.isEdit?'Tiếp tục sửa':'Tiếp tục soạn',go=cp?'Chép đè':st.isEdit?'Bỏ thay đổi':'Bỏ bài này';
     return`<div class="modal-bg"><div class="card modal" role="dialog" aria-modal="true" aria-label="${title}"><h3>${title}</h3>
     <p>${body}</p>
-    <div class="row"><button class="btn ghost grow" data-act="pdno">${keep}</button><button class="btn danger grow" data-act="pdok">${go}</button></div></div></div>`})():''}`;
+    <div class="confirm-btns"><button class="btn" data-act="pdno">${keep}</button><button class="btn danger" data-act="pdok">${go}</button></div></div></div>`})():''}`;
 }
 const next14=()=>Array.from({length:14},(_,i)=>off(i));
 /** "T6 27/11", or "Nay 26/11" for today. */
