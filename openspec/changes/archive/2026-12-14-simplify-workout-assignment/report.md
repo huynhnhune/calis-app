@@ -68,7 +68,7 @@ Yêu cầu cũ "A new workout starts from the last one" đã bị gỡ theo quy�
 Tập hợp sóng: sóng 1 FB-1 và FB-4; sóng 2 FB-2; sóng 3 FB-3; sóng 4 (sửa sau tích hợp) FB-5 và FB-6.
 
 ## Kiểm thử (QE)
-- npm run check: exit 0. Web 116/116, domain 31/31, database 89/89, specs 12/12, type check xanh. (Chạy lại lần cuối trên nhánh sau khi lưu trữ, xem commit đóng.)
+- npm run check: exit 0. Web 116/116, domain 31/31, database 89/89, specs 11/11 (12 before archiving), type check xanh. (Chạy lại lần cuối trên nhánh sau khi lưu trữ, xem commit đóng.)
 - e2e: 30/30 (`--workers=1`), kể cả hành trình giao bài từ kế hoạch tuần.
 - Màn hình: kiểm tra 320, 360, 768, 1280px, sáng và tối, không tràn ngang, không lỗi console; qe-2 đã mở ảnh. `visual:compare` exit 0; form giao bài lệch 8,7% (sáng), đúng dự kiến vì dữ liệu mẫu.
 
