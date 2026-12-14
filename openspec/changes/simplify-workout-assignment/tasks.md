@@ -23,10 +23,10 @@ FB-2 is larger than 150 lines (19 test rewrites plus new tests); it cannot be sp
 - [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-1 · [e2e] Journeys and layout for the empty start
-- [ ] 3.1 Tests written and seen failing
-- [ ] 3.2 Implementation green
-- [ ] 3.3 QE passed (qe-2)
-- [ ] 3.4 Merged by TL
+- [x] 3.1 Tests written and seen failing
+- [x] 3.2 Implementation green
+- [x] 3.3 QE passed (qe-2)
+- [x] 3.4 Merged by TL
 
 ## 4. FB-4 · dev-2 · [proto] Prototype follows the editor
 - [ ] 4.1 Prototype edited and rebuilt (demo, Chakra)
