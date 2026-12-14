@@ -226,6 +226,17 @@ describe('AssignScreen · new workout', () => {
     expect(screen.queryByRole('heading', { name: 'Giao bài' })).not.toBeInTheDocument();
   });
 
+  // spec: The editor is a screen of its own
+  it("The day's select opens the editor screen", async () => {
+    const user = await open();
+    await user.selectOptions(within(dayCard()).getByLabelText('Giao bài cho'), 'member:minh');
+    const form = editor();
+    expect(within(form).getByRole('heading', { name: 'Bài mới' })).toBeInTheDocument();
+    expect(within(form).getByLabelText('Giao cho')).toHaveValue('member:minh');
+    expect(within(form).getByText('Nay 26/11')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Bài trong ngày' })).not.toBeInTheDocument();
+  });
+
   // spec: An empty workout cannot be assigned
   it('a group with no earlier workout starts empty and explains why it cannot be assigned yet', async () => {
     const user = await open();
@@ -504,6 +515,20 @@ describe('AssignScreen · editing', () => {
     expect(await within(dayCard()).findByText('Đã giao bài cho Nhóm Trung cấp · T6, 27/11.')).toBeInTheDocument();
     expect(screen.queryByRole('form', { name: 'Soạn bài' })).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Giao bài' })).toBeInTheDocument();
+  });
+
+  // spec: Assigning goes back to Giao bài
+  it("Assigning beyond the plan's week", async () => {
+    const user = await open();
+    await user.click(await cell('Trung cấp', 'T6, 27/11', 'chưa giao bài'));
+    await user.selectOptions(within(editor()).getByLabelText('Bài tập 1'), 'pullup');
+    await user.click(within(editor()).getByRole('button', { name: '+ Giao thêm ngày khác' }));
+    await user.click(within(editor()).getByRole('button', { name: 'T6 27/11' }));
+    await user.click(within(editor()).getByRole('button', { name: 'T2 7/12' }));
+    await user.click(within(editor()).getByRole('button', { name: 'Giao bài' }));
+    expect(h.api.assignWorkout).toHaveBeenCalledWith({ level: 'mid', user: null }, ['2026-12-07'], expect.any(Array), '');
+    expect(await within(dayCard()).findByText('Đã giao bài cho Nhóm Trung cấp · T2, 07/12.')).toBeInTheDocument();
+    expect(within(dayCard()).getByRole('heading', { name: 'Hôm nay' })).toBeInTheDocument();
   });
 
   // spec: Assigning goes back to Giao bài
@@ -843,6 +868,20 @@ describe('AssignScreen · from the other tabs', () => {
     expect(within(form).getByText('Đang dùng giáo án Leg day, sửa nếu cần.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Giao bài này' })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Thư viện' })).not.toBeInTheDocument();
+  });
+
+  // spec: Assigning goes back to Giao bài
+  it('A lesson assigned goes back to Giao bài', async () => {
+    const user = await open();
+    await user.click(screen.getByRole('tab', { name: 'Thư viện' }));
+    await user.click(await screen.findByRole('button', { name: 'Mở thư viện giáo án' }));
+    await user.click((await screen.findAllByRole('button', { name: 'Giao bài này' }))[1]!);
+    const form = await screen.findByRole('form', { name: 'Soạn bài' });
+    await user.click(within(form).getByRole('button', { name: 'Giao bài' }));
+    expect(await within(dayCard()).findByText('Đã giao bài cho Nhóm Nền tảng · T6, 27/11.')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Giao bài' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(dayCard()).getByRole('heading', { name: 'T6, 27/11' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mở thư viện giáo án' })).not.toBeInTheDocument();
   });
 
   // spec: The editor is a screen of its own
