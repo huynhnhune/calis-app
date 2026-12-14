@@ -30,10 +30,10 @@ Group numbers: the four FBs are groups 1 to 4, so the close group is 5.
 - [x] 3.4 Merged by TL
 
 ## 4. FB-4 · dev-2 · [proto] Prototype follows the editor screen
-- [ ] 4.1 Prototype edited and rebuilt (demo, Chakra)
-- [ ] 4.2 Implementation green (parity run recorded)
-- [ ] 4.3 QE passed (qe-2)
-- [ ] 4.4 Merged by TL
+- [x] 4.1 Prototype edited and rebuilt (demo, Chakra)
+- [x] 4.2 Implementation green (parity run recorded)
+- [x] 4.3 QE passed (qe-2)
+- [x] 4.4 Merged by TL
 
 ## 5. Close
 - [ ] 5.1 Integration test passed (qe-1 functional, qe-2 experience)
