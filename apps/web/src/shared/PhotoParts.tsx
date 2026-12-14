@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ConfirmDialog } from './ui/ConfirmDialog';
-import { ActionButton } from './ui/ActionButton';
 import { useMe } from './useMe';
 import { errorText } from './labels';
 import { useQuery } from '@tanstack/react-query';
@@ -36,12 +35,14 @@ export function PhotoDialog({ photo, onClose }: { photo: Photo; onClose: () => v
   });
   const canDelete = me.data && (photo.kind === 'cover' ? me.data.role === 'leader'
     : ['album', 'session'].includes(photo.kind) && (photo.ownerId ?? photo.path.split('/')[1]) === me.data.id);
+  const askDelete = canDelete && !confirm;
+  const onConfirm = confirm ? () => remove.mutate() : askDelete ? () => setConfirm(true) : undefined;
+  const confirmLabel = confirm ? 'Xác nhận xóa' : photo.kind === 'cover' ? 'Gỡ ảnh bìa' : 'Xóa ảnh';
   return <ConfirmDialog title="Ảnh phóng to" onClose={onClose} loading={remove.isPending}
-    onConfirm={confirm ? () => remove.mutate() : undefined} confirmLabel="Xác nhận xóa">
+    onConfirm={onConfirm} confirmLabel={confirmLabel} cancelLabel={askDelete ? 'Đóng' : undefined}>
     <p className="small">{photo.ownerName}</p>
     <PhotoImg kind={photo.kind} path={photo.path} alt={photo.caption || `Ảnh của ${photo.ownerName}`} />
     {photo.caption && <p>{photo.caption}</p>}
-    {canDelete && !confirm && <ActionButton className="btn danger" onClick={() => setConfirm(true)}>{photo.kind === 'cover' ? 'Gỡ ảnh bìa' : 'Xóa ảnh'}</ActionButton>}
     {confirm && <p>Ảnh sẽ bị gỡ khỏi nhóm.</p>}
     {remove.error && <p className="err" role="alert">{errorText(remove.error)}</p>}
   </ConfirmDialog>;
