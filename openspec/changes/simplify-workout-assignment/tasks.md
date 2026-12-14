@@ -13,8 +13,8 @@ FB-2 is larger than 150 lines (19 test rewrites plus new tests); it cannot be sp
 ## 1. FB-1 · dev-1 · [ui] Domain row helpers
 - [ ] 1.1 Tests written and seen failing
 - [ ] 1.2 Implementation green
-- [ ] 1.3 QE passed (qe-1)
-- [ ] 1.4 Merged by TL
+- [x] 1.3 QE passed (qe-1)
+- [x] 1.4 Merged by TL
 
 ## 2. FB-2 · dev-3 · [ui] Editor: empty start, asks before closing or copying, units, moves
 - [ ] 2.1 Tests written and seen failing
