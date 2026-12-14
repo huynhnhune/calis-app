@@ -47,6 +47,6 @@ FB-2 is larger than 150 lines (19 test rewrites plus new tests); it cannot be sp
 - [x] 6.3 Merged by TL
 
 ## 7. Close
-- [ ] 7.1 Integration test passed (qe-1 functional, qe-2 experience)
-- [ ] 7.2 Overview, log and UI spec updated
-- [ ] 7.3 Report written and change archived
+- [x] 7.1 Integration test passed (qe-1 functional, qe-2 experience)
+- [x] 7.2 Overview, log and UI spec updated
+- [x] 7.3 Report written and change archived

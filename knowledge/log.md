@@ -1,6 +1,7 @@
 # Log
 
 ## 2026-12-14
+- Change `simplify-workout-assignment` built (archived): the leader approved the five Giao bài fixes and added moving rows, a day tap that opens nothing, and a new workout that starts empty (this reverses "starts from the last one"). The editor now asks before `Hủy` and before copying over hand-made changes, rows show hiệp/rep/giây/vòng and move with `↑` `↓`, a wrong number is marked on its row, and a resting level reads `· nghỉ`. Giving one workout to several levels is left for a later change. See [/decisions/simplify-assigning.md](/decisions/simplify-assigning.md); `docs/ui-spec.md` §5 has the labels.
 - `feature/leader-photos-push-e2e` is fully merged into `main` (PR #3): notifications, the Giao bài changes, the app team's `CLAUDE.md` and the two archived changes. New changes branch from `main`.
 
 ## 2026-12-13

@@ -84,8 +84,8 @@ Compare the app against the Chakra build or `demo/index.html`, never the raw pro
 ## Known failing tests
 
 None. `npm run check` exited 0 on 2026-12-13 with the machine quiet (load about 4):
-- Knowledge: 0 problems. Specs: 11/11 valid, no active changes. Type check: green.
-- Web: 104/104. Domain: 13/13. Database: 89/89.
+- Knowledge: 0 problems. Specs: 12/12 valid, no active changes. Type check: green.
+- Web: 116/116. Domain: 31/31. Database: 89/89. (Re-measured 2026-12-14 after `simplify-workout-assignment`.)
 
 Earlier that day, under heavy load, database tests timed out (see Environment quirks); that is not a failure. A failure listed here is not blamed on a new FB; any other failure is.
 
@@ -98,4 +98,5 @@ Earlier that day, under heavy load, database tests timed out (see Environment qu
   - FB cards run only their own test files.
 - Parallel Playwright runs time out when the Mac is busy (VS Code's Playwright extension runs its own test server); `--workers=1` passes in about 30 s.
 - Start dev servers in the background and stop them by task. `pkill -f vite` also kills other vite servers, such as the :5183 Chakra preview.
+- CSS for a select: `apps/web/src/shared/ui/Select.tsx` wraps it as `label.field > div.chakra-native-select__root > select`, so a rule like `.field > select` matches nothing. Use a descendant selector (`label.field select`) and check `getComputedStyle` in the browser before cutting a CSS-only card.
 - `npm ci` warns that esbuild and fsevents install scripts are not allowed; the tests still pass, so ignore it.
