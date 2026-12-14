@@ -9,10 +9,10 @@ Looks-only change, no scenario. One wave: FB-1 and FB-2 share no file.
 - [ ] 1.4 Merged by TL
 
 ## 2. FB-2 · dev-2 · [proto] Prototype dialog look and fit
-- [ ] 2.1 Prototype edited and hand-checked
-- [ ] 2.2 Demo rebuilt
-- [ ] 2.3 QE passed (qe-2)
-- [ ] 2.4 Merged by TL
+- [x] 2.1 Prototype edited and hand-checked
+- [x] 2.2 Demo rebuilt
+- [x] 2.3 QE passed (qe-2)
+- [x] 2.4 Merged by TL
 
 ## 3. Close
 - [ ] 3.1 Integration test passed (qe-1 functional, qe-2 experience)
