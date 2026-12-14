@@ -22,7 +22,7 @@ The leader SHALL be able to assign the same items to several dates in one action
 - **THEN** each of the five dates has that assignment for level mid
 
 ### Requirement: Resting members do not receive workouts
-Members on a planned or confirmed rest day SHALL NOT be counted as receiving that day's level assignment, and assigning only to resting people SHALL be rejected. The editor SHALL say when the chosen target rests on the chosen day before the leader assigns, and a personal workout for a member who rests today SHALL start on their next training day.
+Members on a planned or confirmed rest day SHALL NOT be counted as receiving that day's level assignment, and assigning only to resting people SHALL be rejected. The editor SHALL say when the chosen target rests on the chosen day before the leader assigns, and a personal workout for a member who rests today SHALL start on their next training day. In the editor's list of targets, a level with nobody training on the chosen day SHALL be marked as resting, as a resting member is.
 
 #### Scenario: Whole level rests
 - **GIVEN** every base member rests on Thursday
@@ -38,6 +38,11 @@ Members on a planned or confirmed rest day SHALL NOT be counted as receiving tha
 - **GIVEN** Như rests today and trains on Friday
 - **WHEN** Phi Le taps "Giao bài riêng" on Như's profile
 - **THEN** the editor opens for Như on Friday
+
+#### Scenario: A resting level is marked before it is picked
+- **GIVEN** level base rests today and level mid trains today
+- **WHEN** Phi Le writes a workout for today and opens "Giao cho"
+- **THEN** level base reads "· nghỉ" and level mid does not
 
 ### Requirement: Planning view
 The leader SHALL see, for the next seven days and each level, whether a workout is assigned, missing, or not needed because everyone rests, and the number of days still missing.
@@ -55,12 +60,17 @@ Members SHALL read their own assignments and SHALL NOT create or change assignme
 - **THEN** the request is rejected
 
 ### Requirement: The editor opens only for a chosen workout
-The leader's workout editor SHALL open only when the leader picks a target (a level or a member) and a day: from the planning view, from a workout on the day, from the day's list of targets, from a lesson in the library or from a member's profile. Looking at a day SHALL only show that day's workouts and SHALL NOT open, change or delete any of them.
+The leader's workout editor SHALL open only when the leader picks a target (a level or a member) and a day: from the planning view, from a workout on the day, from the day's list of targets, from a lesson in the library or from a member's profile. Looking at a day, including tapping the day itself in the planning view, SHALL only show that day's workouts and SHALL NOT open, change or delete any of them.
 
 #### Scenario: Looking at a day
 - **GIVEN** level mid and Đông have workouts today
 - **WHEN** Phi Le opens Giao bài and looks at today and then at Friday
 - **THEN** each day shows its workouts and no editor opens
+
+#### Scenario: Tapping a day in the plan
+- **GIVEN** no workout is being written and level mid has no workout on Thursday 17
+- **WHEN** Phi Le taps "T5 17" in the plan's row of days
+- **THEN** the day card shows Thursday 17 and no editor opens
 
 #### Scenario: The day's targets
 - **WHEN** Phi Le opens the list of targets for a day
@@ -70,28 +80,6 @@ The leader's workout editor SHALL open only when the leader picks a target (a le
 - **GIVEN** every member rests on Sunday
 - **WHEN** Phi Le looks at Sunday
 - **THEN** there is no list of targets to assign to
-
-### Requirement: A new workout starts from the last one
-A new workout SHALL start from the target's most recent workout and SHALL say where it came from. For a member it SHALL start from their level's workout that day, and from a lesson it SHALL hold the lesson. A target with no earlier workout SHALL start empty, and the editor SHALL say why it cannot assign yet.
-
-#### Scenario: A level's last workout
-- **GIVEN** level mid's most recent workout is today's
-- **WHEN** Phi Le starts a new workout for level mid on Friday
-- **THEN** the editor holds today's exercises and note, and says it is using today's workout
-
-#### Scenario: A personal workout
-- **GIVEN** level mid has a workout today and Minh, who is in level mid, has none
-- **WHEN** Phi Le starts a personal workout for Minh today
-- **THEN** the editor holds level mid's workout of today and says so
-
-#### Scenario: A lesson from the library
-- **WHEN** Phi Le assigns the lesson "Leg day" from the library
-- **THEN** the editor holds "Leg day" for the first level and day that still need a workout, and says it is using "Leg day"
-
-#### Scenario: Nothing to start from
-- **GIVEN** level base has never had a workout
-- **WHEN** Phi Le starts a new workout for level base
-- **THEN** the editor is empty and its assign button is disabled, with "Chọn ít nhất một bài." under it
 
 ### Requirement: An existing workout is edited, not written over
 When the leader picks a target that already has a workout on the chosen day, the editor SHALL open that workout for editing instead of writing a new one over it. Saving an edit SHALL replace the workout for the same target and day. Giving the workout being edited to another target SHALL create a new workout for that target and keep the original.
@@ -226,3 +214,95 @@ Each workout shown for a day SHALL let the leader open it for editing, whether o
 - **GIVEN** Phi Le is changing level mid's workout of today
 - **WHEN** Phi Le taps "Sửa" on level mid's workout on the day card
 - **THEN** nothing is asked and the changes are still there
+
+### Requirement: A new workout starts empty
+A new workout SHALL start empty, with no exercise picked and no note, whatever the way in, and SHALL name no source. The leader fills it by picking exercises or by choosing a lesson or an earlier workout to copy; only after a copy SHALL the editor say what it is using. "Giao bài này" on a lesson is such a choice, so the editor holds that lesson. Until one exercise is picked, the assign button SHALL be disabled with its reason under it.
+
+#### Scenario: A level's new workout starts empty
+- **GIVEN** level mid's most recent workout is today's
+- **WHEN** Phi Le starts a new workout for level mid on Friday
+- **THEN** the editor has no exercise picked and no note, names no source, and its assign button is disabled with "Chọn ít nhất một bài." under it
+
+#### Scenario: A personal new workout starts empty
+- **GIVEN** level mid has a workout today and Minh, who is in level mid, has none
+- **WHEN** Phi Le starts a personal workout for Minh today
+- **THEN** the editor has no exercise picked and no note, and names no source
+
+#### Scenario: Copying says where it came from
+- **GIVEN** Phi Le started a new workout for level mid on Friday
+- **WHEN** Phi Le chooses to copy level mid's workout of today
+- **THEN** the editor holds today's exercises and note, and says it is using today's workout
+
+#### Scenario: A lesson chosen in the library
+- **WHEN** Phi Le assigns the lesson "Leg day" from the library
+- **THEN** the editor holds "Leg day" for the first level and day that still need a workout, and says it is using "Leg day"
+
+#### Scenario: An empty workout cannot be assigned
+- **GIVEN** level base has never had a workout
+- **WHEN** Phi Le starts a new workout for level base
+- **THEN** the editor is empty and its assign button is disabled, with "Chọn ít nhất một bài." under it
+
+### Requirement: Closing or copying over unsaved work asks first
+Closing the editor with unsaved work SHALL ask first, with the same question as opening another workout over it. Copying a lesson or an earlier workout SHALL ask first when the leader changed the rows or the note by hand since the workout opened or since the last copy, and SHALL NOT ask otherwise. Closing a workout with no changes SHALL NOT ask.
+
+#### Scenario: Closing a new workout not assigned
+- **GIVEN** Phi Le is writing a new workout for level mid for four days and has not assigned it
+- **WHEN** Phi Le closes the editor
+- **THEN** Phi Le is asked whether to drop the workout for level mid for four days, and keeping it leaves the editor as it was
+
+#### Scenario: Closing changes not saved
+- **GIVEN** Phi Le changed the sets of the first exercise of level mid's workout of today and has not saved
+- **WHEN** Phi Le closes the editor and agrees to drop the changes
+- **THEN** the editor closes and level mid's workout of today is unchanged
+
+#### Scenario: Closing an untouched workout
+- **WHEN** Phi Le opens a new workout for level mid and closes the editor without changing anything
+- **THEN** nothing is asked and the editor closes
+
+#### Scenario: Copying over rows changed by hand
+- **GIVEN** Phi Le changed the sets of the first exercise of a new workout for level mid
+- **WHEN** Phi Le copies the lesson "Leg day" into it
+- **THEN** Phi Le is asked first, keeping the work leaves the rows and note as they were, and agreeing fills the editor with "Leg day"
+
+#### Scenario: Copying over an earlier copy
+- **GIVEN** Phi Le copied the lesson "Leg day" into a new workout and changed nothing after it
+- **WHEN** Phi Le copies level mid's workout of Monday into it
+- **THEN** nothing is asked and the editor holds Monday's workout and says so
+
+### Requirement: Each exercise row says what its numbers mean
+Each exercise row in the editor SHALL show, in words beside its numbers, what each number counts: sets and reps for an exercise counted in reps, sets and seconds for a timed exercise, and rounds for a combo. The words SHALL follow the exercise picked in the row. A number that is not a whole number above zero SHALL be marked on its own row, and the reason under the disabled assign button SHALL name that row's exercise.
+
+#### Scenario: A row counted in reps
+- **WHEN** Phi Le picks "Push-up" in a row of the editor
+- **THEN** the row shows its first number as sets and its second as reps
+
+#### Scenario: A timed row
+- **WHEN** Phi Le changes a row from "Push-up" to "Plank"
+- **THEN** the row shows its first number as sets and its second as seconds
+
+#### Scenario: A combo row
+- **WHEN** Phi Le picks the combo "5md" in a row
+- **THEN** the row shows one number, as rounds
+
+#### Scenario: A wrong number is pointed at
+- **GIVEN** a new workout with "Pull-up" in row 1 and "Plank" in row 2
+- **WHEN** Phi Le clears the seconds of row 2
+- **THEN** only row 2 is marked, the assign button is disabled, and the reason under it names "Plank"
+
+### Requirement: Exercise rows can be moved
+The leader SHALL be able to move an exercise row in the editor one place up or down. The first row SHALL NOT move up and the last row SHALL NOT move down. A moved row SHALL keep its exercise and numbers, the workout SHALL be assigned in the order shown, and moving a row SHALL count as an unsaved change.
+
+#### Scenario: Moving a row up
+- **GIVEN** a new workout with "Pull-up" in row 1 and "Khởi động cổ tay" in row 2
+- **WHEN** Phi Le moves row 2 up and assigns
+- **THEN** the workout is assigned with "Khởi động cổ tay" first and "Pull-up" second, each with its own numbers
+
+#### Scenario: The ends of the list
+- **GIVEN** a workout with three exercise rows
+- **WHEN** Phi Le looks at the rows
+- **THEN** row 1 cannot move up, row 3 cannot move down, and every other move is offered
+
+#### Scenario: A moved row is an unsaved change
+- **GIVEN** Phi Le opened level mid's workout of today and moved its second row up
+- **WHEN** Phi Le closes the editor
+- **THEN** Phi Le is asked whether to drop the unsaved changes

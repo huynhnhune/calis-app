@@ -6,7 +6,7 @@ import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog';
 import { type QueryClient, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { addDays, dayLabel, dose, WEEKDAY_SHORT, weekday } from '@calis/domain';
+import { addDays, canMoveRow, dayLabel, dose, moveRow, rowProblem, type Unit, unitWords, WEEKDAY_SHORT, weekday } from '@calis/domain';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { api } from '../../shared/api';
 import type { Assignment, ItemInput, Lesson, Level } from '../../shared/api/types';
@@ -57,16 +57,19 @@ export function AssignScreen() {
 
 const LEVEL_ORDER = Object.keys(LEVELS) as Level[];
 const STATE_LABEL = { assigned: 'đã giao bài', missing: 'chưa giao bài', rest: 'nghỉ' };
-const blankItem: ItemInput = { section: 'main', exercise: null, combo: null, sets: 3, reps: 10 };
 const itemInput = ({ section, exercise, combo, sets, reps }: ItemInput): ItemInput => ({ section, exercise, combo, sets, reps });
 const assignmentTarget = (a: Assignment) => a.targetLevel ? `level:${a.targetLevel}` : `member:${a.targetUser}`;
 
 type Dated = Assignment & { day: string };
 type Row = ItemInput & { key: number };
-/** What the editor holds: who, which days, the rows, and where the rows came from (shown so the leader knows). */
-type Draft = { target: string; dates: string[]; rows: Row[]; note: string; editing: Dated | null; source: string | null };
+/** What the editor holds: who, which days, the rows, and where the rows came from (shown so the leader knows).
+ *  `base` is the rows and note the workout opened with, or was last copied to; a hand edit is any change from it. */
+type Draft = { target: string; dates: string[]; rows: Row[]; note: string; editing: Dated | null; source: string | null; base: string };
+/** A change of workout or a copy that waits for the leader to agree, since it would drop unsaved work. */
+type Pending = { kind: 'open'; next: Draft } | { kind: 'close' } | { kind: 'copy'; rows: Row[]; note: string; source: string };
 
-const whole = (n: number) => Number.isInteger(n) && n > 0;
+const blankRow = (section: ItemInput['section'] = 'main'): Row => ({ section, exercise: null, combo: null, sets: 3, reps: 10, key: rowKey++ });
+const work = (rows: ItemInput[], note: string) => JSON.stringify([rows.map(itemInput), note.trim()]);
 const snapshot = (d: Draft) => JSON.stringify([d.target, [...d.dates].sort(), d.rows.map(itemInput), d.note.trim()]);
 const sameDraft = (a: Draft, b: Draft) => a.target === b.target && a.editing?.id === b.editing?.id && a.dates[0] === b.dates[0];
 
@@ -113,7 +116,7 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
   const [day, setDay] = useState(initialDay);
   const [draft, setDraft] = useState<Draft | null>(left?.draft ?? null);
   const [pristine, setPristine] = useState(left?.pristine ?? '');
-  const [pending, setPending] = useState<Draft | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
   const [moreDays, setMoreDays] = useState(left?.moreDays ?? false);
   const [lessonName, setLessonName] = useState<string | null>(left?.lessonName ?? null);
   // Where a message belongs: the day card (assigned, deleted) or the editor (lesson saved, errors).
@@ -153,32 +156,17 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
   })) });
   const completed = new Map((roster ?? []).map((member, i) => [member.userId, outcomes[i]?.data]));
 
-  const rowsOf = (source?: Pick<Lesson, 'items'>) =>
-    (source?.items.length ? source.items.map(itemInput) : [blankItem]).map((item) => ({ ...item, key: rowKey++ }));
-  /**
-   * Where a new workout starts. For one member: what their group does that day, else their own last workout, else
-   * their group's last one. For a group: its last workout. The label tells the leader which one it was.
-   */
-  const startFrom = (target: string, d: string): { source?: Dated; label: string | null } => {
-    const [k, v] = target.split(':');
-    const lastBefore = (match: (a: Dated) => boolean) =>
-      allAssignments.filter((a) => match(a) && a.day < d).sort((a, b) => b.day.localeCompare(a.day))[0];
-    const own = lastBefore((a) => assignmentTarget(a) === target);
-    const level = k === 'member' ? everyone.find((r) => r.userId === v)?.level : undefined;
-    if (level) {
-      const group = allAssignments.find((a) => a.day === d && a.targetLevel === level);
-      if (group) return { source: group, label: `bài của Nhóm ${LEVELS[level]} ${d === today ? 'hôm nay' : `· ${dayLabel(d)}`}` };
-      const groupLast = own ? undefined : lastBefore((a) => a.targetLevel === level);
-      if (groupLast) return { source: groupLast, label: `bài của Nhóm ${LEVELS[level]} · ${dayLabel(groupLast.day)}` };
-    }
-    return own ? { source: own, label: `bài đã giao ${dayLabel(own.day)}` } : { label: null };
-  };
+  const rowsOf = (source?: Pick<Lesson, 'items'>): Row[] =>
+    source?.items.length ? source.items.map((item) => ({ ...itemInput(item), key: rowKey++ })) : [blankRow()];
+  /** A new workout starts empty: one blank row, no note, no source. Only a workout opened for editing or a lesson fills it. */
   const draftFor = (target: string, d: string, opts: { lesson?: Lesson; editing?: Dated } = {}): Draft => {
-    if (opts.editing) return { target, dates: [d], rows: rowsOf(opts.editing), note: opts.editing.note ?? '', editing: opts.editing, source: null };
-    if (opts.lesson) return { target, dates: [d], rows: rowsOf(opts.lesson), note: opts.lesson.note ?? '', editing: null, source: `giáo án ${opts.lesson.name}` };
-    const start = startFrom(target, d);
-    return { target, dates: [d], rows: rowsOf(start.source), note: start.source?.note ?? '', editing: null, source: start.label };
+    const rows = rowsOf(opts.editing ?? opts.lesson);
+    const note = (opts.editing ?? opts.lesson)?.note ?? '';
+    return { target, dates: [d], rows, note, editing: opts.editing ?? null,
+      source: opts.editing ? null : opts.lesson ? `giáo án ${opts.lesson.name}` : null, base: work(rows, note) };
   };
+  /** The unit of a row: a combo counts rounds; an exercise's own unit, or reps while it is not picked yet. */
+  const unitOf = (row: Row): Unit => row.combo ? 'round' : exercises.data?.find((x) => x.id === row.exercise)?.unit ?? 'rep';
   /** The level to suggest for a day: one that trains and has no workout yet, else one that trains. */
   const defaultTarget = (d: string) => {
     const trains = LEVEL_ORDER.filter((level) => trainsOn(`level:${level}`, d));
@@ -196,14 +184,26 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
     if (next7.includes(next.dates[0]!)) setDay(next.dates[0]!);
   };
   const dirty = Boolean(draft) && snapshot(draft!) !== pristine;
+  const handEdited = Boolean(draft) && work(draft!.rows, draft!.note) !== draft!.base;
   /** Replaces the workout being written; unsaved changes are only dropped after the leader agrees. */
-  const replace = (next: Draft) => { if (dirty) setPending(next); else show(next); };
+  const replace = (next: Draft) => { if (dirty) setPending({ kind: 'open', next }); else show(next); };
   /** Opens a workout; the one already open stays as it is. */
   const request = (next: Draft) => {
     if (draft && sameDraft(draft, next)) { form.current?.scrollIntoView?.({ block: 'start' }); return; }
     replace(next);
   };
   const close = () => { setDraft(null); setPending(null); setMoreDays(false); setLessonName(null); };
+  /** The Hủy button: a workout with unsaved changes asks first; an untouched one closes. */
+  const requestClose = () => { if (dirty) setPending({ kind: 'close' }); else close(); };
+  const applyCopy = (rows: Row[], note: string, source: string) => {
+    setPending(null);
+    change({ rows, note, source, base: work(rows, note) });
+  };
+  /** Copies rows from a lesson or an earlier workout; copying over hand edits asks first. */
+  const copy = (rows: Row[], note: string, source: string) => {
+    if (handEdited) setPending({ kind: 'copy', rows, note, source });
+    else applyCopy(rows, note, source);
+  };
   const change = (patch: Partial<Draft>) => setDraft((d) => d && { ...d, ...patch });
   const changeRow = (key: number, patch: Partial<ItemInput>) =>
     setDraft((d) => d && { ...d, rows: d.rows.map((r) => r.key === key ? { ...r, ...patch } : r) });
@@ -240,12 +240,22 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
   const hasOne = (target: string) => draft?.dates.length === 1 && existingOn(target, draft.dates[0]!) ? ' · đã có bài' : '';
   const isEdit = Boolean(draft?.editing && draft.target === assignmentTarget(draft.editing));
   const replaced = validDates.filter((d) => hasWorkout(d) && !(isEdit && d === draft?.editing?.day));
-  const items = (draft?.rows ?? []).filter((r) => r.exercise || r.combo).map(itemInput);
-  const validItems = items.length > 0 && items.every((i) => whole(i.sets) && (i.combo || whole(i.reps)));
+  // Rows without an exercise or combo are ignored: not sent, not marked. Each picked row is checked on its own.
+  const picked = (draft?.rows ?? []).map((row, index) => ({ row, n: index + 1 })).filter(({ row }) => row.exercise || row.combo);
+  const items = picked.map(({ row }) => itemInput(row));
+  const problemOf = (row: Row) => (row.exercise || row.combo) ? rowProblem({ sets: row.sets, reps: row.reps, unit: unitOf(row) }) : null;
+  const wrong = picked.find(({ row }) => problemOf(row) !== null);
+  const validItems = items.length > 0 && !wrong;
+  const nameOf = (row: Row) => row.combo ? combos.data?.find((c) => c.id === row.combo)?.code ?? '' : exercises.data?.find((x) => x.id === row.exercise)?.name ?? '';
   const editingSame = isEdit && validDates.length === 1 && validDates[0] === draft?.editing?.day;
-  const blocker = !draft ? null : !items.length ? 'Chọn ít nhất một bài.'
-    : !validItems ? 'Số hiệp, số rep hoặc giây phải là số nguyên lớn hơn 0.'
-    : validDates.length ? null : draft.dates.length ? `${who} nghỉ vào ngày đã chọn, chọn ngày khác.` : 'Chọn ít nhất một ngày.';
+  const blocker = !draft ? null
+    : draft.dates.length && !validDates.length ? `${who} nghỉ vào ngày đã chọn, chọn ngày khác.`
+    : !draft.dates.length ? 'Chọn ít nhất một ngày.'
+    : !items.length ? 'Chọn ít nhất một bài.'
+    : wrong ? `${nameOf(wrong.row)} ở dòng ${wrong.n}: số ${problemOf(wrong.row) === 'sets' ? unitWords(unitOf(wrong.row)).sets : unitWords(unitOf(wrong.row)).reps ?? ''} phải là số nguyên lớn hơn 0.`
+    : null;
+  /** Each level says it rests when nobody of it trains on the day the workout starts; the roster may still be loading. */
+  const restsOn = (level: Level) => { const r = rosterOf(draft?.dates[0] ?? day); return Boolean(r) && !r!.some((x) => x.level === level && x.status !== 'rest'); };
   const lessonTaken = lessonName !== null && (lessons.data ?? []).some((l) => l.name.trim().toLocaleLowerCase('vi') === lessonName.trim().toLocaleLowerCase('vi'));
   const lessonReady = (name: string | null): name is string => name !== null && validItems && Boolean(name.trim()) && !lessonTaken;
 
@@ -394,7 +404,7 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
             if (there && there.id !== draft.editing?.id) replace(draftFor(target, there.day, { editing: there }));
             else change({ target });
           }}>
-            <optgroup label="Theo nhóm level">{LEVEL_ORDER.map((level) => <option key={level} value={`level:${level}`}>Nhóm {LEVELS[level]}{hasOne(`level:${level}`)}</option>)}</optgroup>
+            <optgroup label="Theo nhóm level">{LEVEL_ORDER.map((level) => <option key={level} value={`level:${level}`}>Nhóm {LEVELS[level]}{restsOn(level) ? ' · nghỉ' : ''}{hasOne(`level:${level}`)}</option>)}</optgroup>
             <optgroup label="Từng thành viên">{(rosterOf(draft.dates[0] ?? day) ?? everyone).map((r) => <option key={r.userId} value={`member:${r.userId}`}>{r.name} · {LEVELS[r.level]}{r.status === 'rest' ? ' · nghỉ' : ''}{hasOne(`member:${r.userId}`)}</option>)}</optgroup>
           </Select>
         </label>
@@ -405,8 +415,8 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
             const value = e.target.value;
             const lesson = value.startsWith('ls:') ? lessons.data?.find((l) => l.id === value.slice(3)) : undefined;
             const done = lesson ? undefined : allAssignments.find((a) => a.id === value);
-            if (lesson) change({ rows: rowsOf(lesson), note: lesson.note ?? '', source: `giáo án ${lesson.name}` });
-            if (done) change({ rows: rowsOf(done), note: done.note ?? '', source: `bài của ${targetName(done)} · ${dayLabel(done.day)}` });
+            if (lesson) copy(rowsOf(lesson), lesson.note ?? '', `giáo án ${lesson.name}`);
+            if (done) copy(rowsOf(done), done.note ?? '', `bài của ${targetName(done)} · ${dayLabel(done.day)}`);
           }}>
             <option value="">Chọn giáo án hoặc bài đã giao…</option>
             <optgroup label="Giáo án">{(lessons.data ?? []).map((l) => <option key={l.id} value={`ls:${l.id}`}>{l.name} · {l.items.length} bài</option>)}</optgroup>
@@ -415,25 +425,41 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
           </Select>
         </label>
         {draft.source && <p className="small muted">Đang dùng {draft.source}, sửa nếu cần.</p>}
-        <div className="field"><span>Bài tập · hiệp (hoặc vòng) · rep hoặc giây</span>
-          {draft.rows.map((r, index) => (
-            <div key={r.key} className="assign-exercise">
-              <Select aria-label={`Bài tập ${index + 1}`} value={r.combo ? `combo:${r.combo}` : r.exercise ?? ''} onChange={(e) => {
-                const pick = e.target.value;
-                changeRow(r.key, pick.startsWith('combo:') ? { exercise: null, combo: pick.slice(6) } : { exercise: pick || null, combo: null });
-              }}>
-                <option value="">Chọn bài…</option>
-                {(combos.data ?? []).length > 0 && <optgroup label="Combo">{combos.data?.map((c) => <option key={c.id} value={`combo:${c.id}`}>{c.code}</option>)}</optgroup>}
-                <optgroup label="Bài lẻ">{(exercises.data ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
-              </Select>
-              <Input type="number" inputMode="numeric" min={1} step={1} aria-label={r.combo ? 'Số vòng' : 'Số hiệp'} value={r.sets || ''} onChange={(e) => changeRow(r.key, { sets: Number(e.target.value) })} />
-              {r.combo ? <span className="small muted">vòng</span> : <Input type="number" inputMode="numeric" min={1} step={1}
-                aria-label={exercises.data?.find((x) => x.id === r.exercise)?.unit === 's' ? 'Số giây' : 'Số rep'}
-                value={r.reps || ''} onChange={(e) => changeRow(r.key, { reps: Number(e.target.value) })} />}
-              <ActionButton type="button" className="btn ghost" aria-label={`Xóa dòng ${index + 1}`} onClick={() => change({ rows: draft.rows.filter((x) => x.key !== r.key) })}>×</ActionButton>
-            </div>
-          ))}
-          <ActionButton type="button" className="btn sm back" onClick={() => change({ rows: [...draft.rows, { ...blankItem, key: rowKey++ }] })}>+ Thêm bài</ActionButton>
+        <div className="field"><span>Bài tập</span>
+          {draft.rows.map((r, index) => {
+            const unit = unitOf(r);
+            const words = unitWords(unit);
+            const problem = problemOf(r);
+            return (
+              <div key={r.key} className={`assign-exercise${problem ? ' invalid' : ''}`}>
+                <Select aria-label={`Bài tập ${index + 1}`} value={r.combo ? `combo:${r.combo}` : r.exercise ?? ''} onChange={(e) => {
+                  const pick = e.target.value;
+                  changeRow(r.key, pick.startsWith('combo:') ? { exercise: null, combo: pick.slice(6) } : { exercise: pick || null, combo: null });
+                }}>
+                  <option value="">Chọn bài…</option>
+                  {(combos.data ?? []).length > 0 && <optgroup label="Combo">{combos.data?.map((c) => <option key={c.id} value={`combo:${c.id}`}>{c.code}</option>)}</optgroup>}
+                  <optgroup label="Bài lẻ">{(exercises.data ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
+                </Select>
+                <ActionButton type="button" className="btn ghost" aria-label={`Xóa dòng ${index + 1}`} onClick={() => change({ rows: draft.rows.filter((x) => x.key !== r.key) })}>×</ActionButton>
+                <div className="assign-nums">
+                  <Input type="number" inputMode="numeric" min={1} step={1} aria-label={r.combo ? 'Số vòng' : 'Số hiệp'}
+                    aria-invalid={problem === 'sets' ? true : undefined} value={r.sets || ''} onChange={(e) => changeRow(r.key, { sets: Number(e.target.value) })} />
+                  <span className="unit small muted">{r.combo ? 'vòng' : words.sets}</span>
+                  {!r.combo && <>
+                    <Input type="number" inputMode="numeric" min={1} step={1}
+                      aria-label={unit === 's' ? 'Số giây' : 'Số rep'} aria-invalid={problem === 'reps' ? true : undefined}
+                      value={r.reps || ''} onChange={(e) => changeRow(r.key, { reps: Number(e.target.value) })} />
+                    <span className="unit small muted">{words.reps}</span>
+                  </>}
+                  <ActionButton type="button" className="btn ghost" aria-label={`Chuyển dòng ${index + 1} lên`}
+                    disabled={!canMoveRow(index, draft.rows.length, -1)} onClick={() => change({ rows: moveRow(draft.rows, index, -1) })}>↑</ActionButton>
+                  <ActionButton type="button" className="btn ghost" aria-label={`Chuyển dòng ${index + 1} xuống`}
+                    disabled={!canMoveRow(index, draft.rows.length, 1)} onClick={() => change({ rows: moveRow(draft.rows, index, 1) })}>↓</ActionButton>
+                </div>
+              </div>
+            );
+          })}
+          <ActionButton type="button" className="btn sm back" onClick={() => change({ rows: [...draft.rows, blankRow(draft.rows.at(-1)?.section ?? 'main')] })}>+ Thêm bài</ActionButton>
         </div>
         <label className="field"><span>Ghi chú cho người tập</span>
           <Textarea value={draft.note} placeholder="Tempo, thời gian nghỉ, lưu ý chấn thương…" onChange={(e) => change({ note: e.target.value })} />
@@ -470,7 +496,7 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
             disabled={Boolean(blocker) || assign.isPending}>
             {editingSame ? 'Lưu thay đổi' : validDates.length > 1 ? `Giao bài cho ${validDates.length} ngày` : 'Giao bài'}
           </ActionButton>
-          <ActionButton type="button" className="btn" onClick={close}>Hủy</ActionButton>
+          <ActionButton type="button" className="btn" onClick={requestClose}>Hủy</ActionButton>
         </div>
         {lessonName === null ?
           <ActionButton type="button" className="btn ghost sm back" disabled={!validItems} onClick={() => setLessonName('')}>Lưu bài này thành giáo án</ActionButton>
@@ -487,10 +513,17 @@ function AssignPanel({ preset, userId, visit }: { preset: { lesson?: Lesson; mem
       </form>}
 
       {/* A new workout is "chưa giao", changes to an assigned one are "chưa lưu", as the buttons that would keep them say. */}
-      {pending && draft && <ConfirmDialog title={isEdit ? 'Bỏ thay đổi?' : 'Bỏ bài đang soạn?'} confirmLabel={isEdit ? 'Bỏ thay đổi' : 'Bỏ bài này'}
-        cancelLabel={isEdit ? 'Tiếp tục sửa' : 'Tiếp tục soạn'} onClose={() => setPending(null)} onConfirm={() => show(pending)}>
-        <p>{isEdit ? `Thay đổi ở bài của ${who}` : `Bài cho ${who}`}{validDates.length ? ` · ${daysText(validDates)}` : ''} {isEdit ? 'chưa lưu' : 'chưa giao'}.</p>
-      </ConfirmDialog>}
+      {/* A new workout is "chưa giao", changes to an assigned one are "chưa lưu", as the buttons that would keep them say. */}
+      {pending && draft && (pending.kind === 'copy'
+        ? <ConfirmDialog title="Chép đè bài đang soạn?" confirmLabel="Chép đè" cancelLabel={isEdit ? 'Tiếp tục sửa' : 'Tiếp tục soạn'}
+          onClose={() => setPending(null)} onConfirm={() => applyCopy(pending.rows, pending.note, pending.source)}>
+          <p>{`Bài tập và ghi chú đã sửa sẽ được thay bằng ${pending.source}.`}</p>
+        </ConfirmDialog>
+        : <ConfirmDialog title={isEdit ? 'Bỏ thay đổi?' : 'Bỏ bài đang soạn?'} confirmLabel={isEdit ? 'Bỏ thay đổi' : 'Bỏ bài này'}
+          cancelLabel={isEdit ? 'Tiếp tục sửa' : 'Tiếp tục soạn'} onClose={() => setPending(null)}
+          onConfirm={() => { if (pending.kind === 'open') show(pending.next); else close(); }}>
+          <p>{isEdit ? `Thay đổi ở bài của ${who}` : `Bài cho ${who}`}{validDates.length ? ` · ${daysText(validDates)}` : ''} {isEdit ? 'chưa lưu' : 'chưa giao'}.</p>
+        </ConfirmDialog>)}
     </>
   );
 }

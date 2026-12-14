@@ -40,6 +40,7 @@ Why the app is the way it is. Requirements live in `openspec/specs/`; this bundl
 | [/decisions/skill-verification.md](/decisions/skill-verification.md) | draft |
 | [/decisions/challenge-penalty.md](/decisions/challenge-penalty.md) | draft |
 | [/decisions/member-levels.md](/decisions/member-levels.md) | draft |
+| [/decisions/simplify-assigning.md](/decisions/simplify-assigning.md) | stable |
 
 ## References
 - [/references/prototype.md](/references/prototype.md) — the reviewed prototype and demo releases
