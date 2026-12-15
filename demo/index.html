@@ -155,7 +155,7 @@ p{margin:0}
 
 /* feed */
 .post .txt{font-size:var(--fs-body);line-height:var(--lh-body)}
-.reacts{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.reacts{display:flex;gap:var(--sp-2);flex-wrap:wrap;align-items:center}
 .react{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-pill);padding:2px 10px;font-size:var(--fs-small);line-height:var(--lh-small);cursor:pointer}
 .react[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
 .cm{font-size:var(--fs-small);line-height:var(--lh-small);background:var(--surface-2);border-radius:var(--r-btn);padding:6px 10px}
@@ -613,7 +613,7 @@ h3{font-size:var(--fs-h2);line-height:var(--lh-h2)}
 .level-row{align-items:flex-end}.level-row .field{min-width:140px}.level-row .btn.pri{min-height:44px;height:44px}
 .btn.pri{min-height:52px}
 .btn.sm,.btn.ghost{min-height:44px}
-.react{min-height:40px}
+.react{min-height:40px}.react.comment-toggle{min-height:44px}
 .ex{min-height:56px}
 .ex input{width:24px;height:24px}
 .chip,.seg button,.dp,.dc,.cal-d,.pg,.skip-btn,.disclose,.crew-head,.sr-main,.mem-open,.x,.nav a,button.crew-i,.tile,.link-card,.menu-row,
@@ -1282,7 +1282,7 @@ function vFeed(){
   ${S.feed.map(p=>{const w=M(p.who),ph=p.img&&al.find(x=>x.id===p.img),open=ui.openCm[p.id];return`<article class="card post">
     <div class="row">${av(w)}<div class="grow"><p class="txt"><b>${esc(w.name)}</b> ${p.text}</p><p class="small muted">${ago(p.ts)}</p></div></div>
     ${ph?`<button class="post-img" data-act="view" data-id="${ph.id}" aria-label="Xem ảnh lớn"><img src="${ph.url}" alt="${esc(ph.cap||'Ảnh của '+w.name)}"></button>${ph.cap?`<p>${esc(ph.cap)}</p>`:''}`:''}
-    <div class="reacts">${REACTS.map(r=>{const l=p.re[r]||[];const on=l.includes(m.id);return`<button class="react" data-act="react" data-id="${p.id}" data-r="${r}" aria-pressed="${on}" aria-label="${r} ${l.length}">${r} ${l.length||''}</button>`}).join('')}<button class="react" data-act="cm" data-id="${p.id}" aria-expanded="${!!open}">Bình luận${p.cm.length?' '+p.cm.length:''}</button></div>
+    <div class="reacts">${REACTS.map(r=>{const l=p.re[r]||[];const on=l.includes(m.id);return`<button class="react" data-act="react" data-id="${p.id}" data-r="${r}" aria-pressed="${on}" aria-label="${r} ${l.length}">${r} ${l.length||''}</button>`}).join('')}<button class="react comment-toggle" data-act="cm" data-id="${p.id}" aria-expanded="${!!open}">Bình luận${p.cm.length?' '+p.cm.length:''}</button></div>
     ${open?`${p.cm.map(c=>`<div class="cm"><b>${esc(M(c.who).name)}</b> ${esc(c.t)}</div>`).join('')}
     <form class="inline-form" data-form="comment" data-id="${p.id}"><input type="text" id="cm-${p.id}" placeholder="Viết bình luận…" aria-label="Bình luận"><button class="btn sm">Gửi</button></form>`:''}
   </article>`}).join('')}`;
