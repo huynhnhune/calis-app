@@ -8,7 +8,7 @@ tags: [product, overview]
 
 # App overview
 
-**Last updated:** 2026-12-15 (version 0.5.2; change `fix-comment-button-tap-target` built on its branch `change/fix-comment-button-tap-target`, not yet merged into `main`)
+**Last updated:** 2026-12-16 (version 0.5.2; change `seed-minimum-unreachable-fixture` built on its branch `change/seed-minimum-unreachable-fixture`, not yet merged into `main`)
 
 A one-page map of the app. Details and reasons live in the linked decisions and in `openspec/specs/`; when they disagree, they win and this page is fixed.
 
@@ -82,6 +82,7 @@ Each row is one spec in `openspec/specs/<capability>/spec.md`.
 - Version 0.5.1 (2026-12-08, tag `v0.5.1`): Giao bài keeps the workout being written across tabs and screens. 0.5.0 (tag `v0.5.0`) was the first numbered version (root and `apps/web` `package.json`).
 - Duplicate information removed screen by screen on 2026-12-07 (rule in `docs/ui-spec.md` §5, "Say it once per screen"), and the prototype follows the same rule since 2026-12-08.
 - Giao bài simplified for the leader on 2026-12-08 (rules in `docs/ui-spec.md` §5); the prototype mirrors it. Trial data now gives each level its own workout and note today (the same as the prototype seed, v11), the last workout of each level, two days planned ahead and Đông's own workout.
+- Trial sample data (2026-12-16) also has a commitment challenge "Thử thách 23 ngày" (min_rate 0.96) in which Đông has 12 entries, so the minimum is already unreachable and the row shows the pill "Không thể đạt 96%". The prototype mirrors it (seed v12) and `demo/index.html` is rebuilt.
 - `workout-assignment` describes the Giao bài editor as built (opening, starting point, editing instead of overwriting, deliberate replacing, keeping and dropping unsaved work, deleting) since 2026-12-13; `docs/ui-spec.md` §5 keeps only its labels and layout.
 - Giao bài made easier on 2026-12-14 (change `simplify-workout-assignment`, archived; decisions in [/decisions/simplify-assigning.md](/decisions/simplify-assigning.md)): the editor starts empty, asks before closing or copying over work, shows units and marks the wrong number (its row-move buttons were removed the same day by `separate-assign-editor`); the prototype mirrors it. Open: the day chips are 7 columns and 23px wide at 320px (the rule is 44px tall, met); a three-digit seconds value is clipped in its 44px box.
 - Giao bài editor on its own screen on 2026-12-14 (change `separate-assign-editor`, archived; decisions in [/decisions/separate-assign-editor.md](/decisions/separate-assign-editor.md)): `Bài mới` and `Sửa bài` leave the Giao bài screen, `Hủy` and the row move buttons are gone, and the move helpers are deleted from `packages/domain`; the prototype mirrors it. Open: the day chips are 7 columns and 23px wide at 320px (the rule is 44px tall, met); a three-digit seconds value is clipped in its 44px box; the copy select's placeholder is clipped at 320px.
