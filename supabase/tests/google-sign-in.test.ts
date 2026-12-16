@@ -72,6 +72,7 @@ describe('membership', () => {
   });
 
   it("Leader's Google account becomes the leader", async () => {
+    const member = await g.member('Leo');
     const google = await g.db.account('google@example.com');
     await g.db.admin('select public.hand_over_leader($1, $2, $3)', [g.id, google, 'Phi Le']);
 
@@ -90,7 +91,6 @@ describe('membership', () => {
     const [{ code }] = await g.db.as<{ code: string }>(google, 'select public.create_invite() as code');
     expect(code).toMatch(/^LVT-[A-Z2-9]{4}$/);
 
-    const member = await g.member('Leo');
     await rejects(g.db.as(member, 'select public.hand_over_leader($1, $2, $3)', [g.id, member, 'Leo']), 'permission denied');
     await rejects(g.db.anon('select public.hand_over_leader($1, $2, $3)', [g.id, member, 'Leo']), 'permission denied');
 
