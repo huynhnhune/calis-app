@@ -396,6 +396,10 @@ Trial mode and PGlite have no Supabase Auth. Database rules are tested on PGlite
 - `npm test -w @calis/web -- src/shared/signOut.test.tsx src/features/assignments/assign.test.tsx src/features/profile/profile.test.tsx` (Part 3)
 - Integration: `npm run check`, then `npm run e2e -w @calis/web -- --workers=1` (trial mode unchanged; must stay green). Visual parity is not affected (Decision 8).
 
+## Accepted exception
+
+The scenario `Same email does not link accounts` has no automated test: PGlite's Auth shim cannot link identities. The stakeholder accepted manual check M7 as its only proof on 2026-12-16. Every other scenario of the change has a test.
+
 ## Risks / Trade-offs
 
 - [Supabase links same-email accounts and cannot be told not to] → Email provider off (S4) plus the one-time O2 step before any Google sign-in; M7 proves it. If O2 is skipped in a project and an old account shares Phi Le's Gmail, his Google sign-in lands in the old account; the fix is O2 then a sign-out and sign-in.

@@ -1,6 +1,7 @@
 # Log
 
 ## 2026-12-16
+- Change `google-sign-in` built (archived, not merged into `main`): the sign-in screen has one `Đăng nhập bằng Google` button (PKCE), `Đăng xuất` on Tôi and on `Vào nhóm`, an unsaved workout asks first, the owner-only `hand_over_leader` function is added. Email sign-in code is removed, so Resend is no longer needed for sign-in. Real Google sign-in (M1–M10) and the Supabase and Google setup are the stakeholder's manual work; the scenario `Same email does not link accounts` is covered by M7 only (accepted exception). Report: `openspec/changes/archive/2026-12-16-google-sign-in/report.md`.
 - BR of change `google-sign-in` approved by the stakeholder: sign-out on the Tôi tab and on `Vào nhóm`, signing out with an unsaved workout asks first, Phi Le's Google account becomes the leader in a one-time step with no linking by email, invite codes stay reusable for seven days, everyone uses Google. [/decisions/google-sign-in.md](/decisions/google-sign-in.md) is now stable.
 - Change `google-sign-in` proposed: the stakeholder asked to replace the emailed one-time code with Google sign-in through Supabase Auth, because nothing sends email yet. The invite code still decides membership. See [/decisions/google-sign-in.md](/decisions/google-sign-in.md); [/decisions/member-invite.md](/decisions/member-invite.md) now says Google instead of email.
 
