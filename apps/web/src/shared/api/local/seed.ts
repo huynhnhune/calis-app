@@ -1,5 +1,5 @@
 // Sample group for trial mode: Phi Le and nine members, a park session today, a different workout per level today
-// (as in the prototype) and the one each level did last, a few days planned ahead, Đông's own workout and "Core 30 ngày".
+// (as in the prototype) and the one each level did last, a few days planned ahead, Đông's own workout and "Core 30 ngày", and "Thử thách 23 ngày", where Đông can no longer reach the minimum.
 import type { LocalDb, Tx } from './localDb';
 
 const MEMBERS: Array<[string, 'base' | 'mid' | 'adv']> = [
@@ -109,6 +109,11 @@ export async function seed(db: LocalDb): Promise<Record<string, string>> {
       // Started two days ago so the sample check-ins below fall inside it (a check-in before the start would rank above 100%).
       start_day: addDays(today, -2), end_day: addDays(today, 27), lesson_id: coreLesson.id,
     })]);
+    // Đông has 12 of the 23 days and 10 days remain, so 96% is out of reach (challenges: "Minimum no longer reachable").
+    const minimumChallenge = await one<{ id: string }>(tx, `select public.create_challenge($1::jsonb) as id`, [JSON.stringify({
+      name: 'Thử thách 23 ngày', type: 'commit', min_rate: 0.96, penalty: 'Bao nước cả nhóm một buổi',
+      start_day: addDays(today, -13), end_day: addDays(today, 9),
+    })]);
     const totalChallenge = await one<{ id: string }>(tx, `select public.create_challenge($1::jsonb) as id`, [JSON.stringify({
       name: `${monthName(today)} – 7.000 Push-up`, type: 'total', exercise_id: 'pushup', target: 700, team_target: 7000,
       start_day: addDays(today, -15), end_day: addDays(today, 15), penalty: 'Người về chót bao cà phê.',
@@ -125,7 +130,7 @@ export async function seed(db: LocalDb): Promise<Record<string, string>> {
       name: `${monthName(addDays(today, -45))} – Squat 3.000`, type: 'total', exercise_id: 'squat', target: 500, team_target: 3000,
       start_day: addDays(today, -60), end_day: addDays(today, -31),
     })]);
-    return { coreChallenge: coreChallenge.id, totalChallenge: totalChallenge.id,
+    return { coreChallenge: coreChallenge.id, minimumChallenge: minimumChallenge.id, totalChallenge: totalChallenge.id,
       progressChallenge: progressChallenge.id, futureChallenge: futureChallenge.id, endedChallenge: endedChallenge.id };
   });
   await seedChallengeProgress(db, ids, samples, today);
@@ -157,7 +162,7 @@ export async function seed(db: LocalDb): Promise<Record<string, string>> {
 async function seedChallengeProgress(
   db: LocalDb,
   ids: Record<string, string>,
-  challenges: { coreChallenge: string; totalChallenge: string; progressChallenge: string; futureChallenge: string; endedChallenge: string },
+  challenges: { coreChallenge: string; minimumChallenge: string; totalChallenge: string; progressChallenge: string; futureChallenge: string; endedChallenge: string },
   today: string,
 ): Promise<void> {
   const all = ['Phi Le', ...MEMBERS.map(([name]) => name)];
@@ -168,6 +173,7 @@ async function seedChallengeProgress(
   const baseline = [95, 88, 52, 40, 60, 25, 70, 30];
   const membershipRows = [
     ...core.map((name) => [challenges.coreChallenge, ids[name]!, null]),
+    ...[[challenges.minimumChallenge, ids['Đông']!, null]],
     ...all.map((name) => [challenges.totalChallenge, ids[name]!, null]),
     ...progress.map((name, i) => [challenges.progressChallenge, ids[name]!, baseline[i]!]),
     ...future.map((name) => [challenges.futureChallenge, ids[name]!, null]),
@@ -179,6 +185,7 @@ async function seedChallengeProgress(
     [challenges.coreChallenge, ids[name]!, addDays(today, -2), 1],
     ...(i < 2 ? [[challenges.coreChallenge, ids[name]!, addDays(today, -1), 1]] : []),
   ]);
+  const minimumEntries = Array.from({ length: 12 }, (_, i) => [challenges.minimumChallenge, ids['Đông']!, addDays(today, -13 + i), 1]);
   const totalEntries = all.flatMap((name, i) => [
     [challenges.totalChallenge, ids[name]!, addDays(today, -10), [160, 130, 120, 110, 100, 90, 85, 75, 65, 55][i]!],
     [challenges.totalChallenge, ids[name]!, addDays(today, -1), [110, 100, 90, 85, 80, 75, 70, 65, 60, 55][i]!],
@@ -190,7 +197,7 @@ async function seedChallengeProgress(
     challenges.endedChallenge, ids[name]!, addDays(today, -40), [300, 240, 230, 260, 200, 150][i]!,
   ]);
   await insertRows(db, 'challenge_entries', ['challenge_id', 'user_id', 'day', 'value'],
-    [...coreEntries, ...totalEntries, ...progressEntries, ...endedEntries]);
+    [...coreEntries, ...minimumEntries, ...totalEntries, ...progressEntries, ...endedEntries]);
 }
 
 async function seedProfileHistory(db: LocalDb, ids: Record<string, string>, today: string, group: string): Promise<void> {
