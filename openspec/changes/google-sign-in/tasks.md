@@ -32,10 +32,10 @@ Scenario ownership: "Invalid code shows a Vietnamese message" has a database hal
 - [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-3 · [ui] Sign-out and the unsaved workout
-- [ ] 3.1 Tests written and seen failing
-- [ ] 3.2 Implementation green
-- [ ] 3.3 QE passed (qe-1)
-- [ ] 3.4 Merged by TL
+- [x] 3.1 Tests written and seen failing
+- [x] 3.2 Implementation green
+- [x] 3.3 QE passed (qe-1)
+- [x] 3.4 Merged by TL
 
 ## 4. Close
 - [ ] 4.1 Integration test passed (qe-1 functional, qe-2 experience): `npm run check`, then `npm run e2e -w @calis/web -- --workers=1`
