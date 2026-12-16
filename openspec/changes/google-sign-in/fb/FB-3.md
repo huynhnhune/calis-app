@@ -102,6 +102,7 @@ Mock `./api` (relative to `shared/`) with `trial: false` and the fake API (same 
 ## Files
 Create: `apps/web/src/shared/keptWork.ts`, `apps/web/src/shared/useSignOut.ts`, `apps/web/src/shared/signOut.test.tsx`
 Edit: `apps/web/src/features/assignments/AssignScreen.tsx`, `apps/web/src/features/profile/ProfileScreen.tsx`, `apps/web/src/features/onboarding/JoinGroup.tsx`, `apps/web/src/features/assignments/assign.test.tsx`
+Amendment (TL, 2026-12-16): in `assign.test.tsx` you may also change the one existing `vi.mock('../../shared/api', …)` factory (line ~35) by adding `trial: false` to the object it returns, because `ProfileScreen` reads `trial` from that module and the three new tests render it. No other line of the existing tests, mocks or assertions changes.
 Touch nothing else. In particular do not edit `types.ts`, `fakeApi.ts`, `supabaseApi.ts`, `localApi.ts`, `SignIn.tsx`, `App.tsx` or `onboarding.test.tsx` (FB-2 owns them; both FBs run in wave 1 and share no file).
 
 ## Pattern to follow
@@ -127,7 +128,7 @@ Type check: `export PATH=/usr/local/bin:$PATH && npm run typecheck`
 ## Acceptance (QE checks each line)
 - [ ] The six tests exist, each named exactly as its scenario, in `signOut.test.tsx` and `assign.test.tsx`; `signOut.test.tsx` has the `// spec:` header above; `assign.test.tsx` header has the new line.
 - [ ] `test(FB-3)` commit comes before `feat(FB-3)`.
-- [ ] Every test that was green in `assign.test.tsx` and `profile.test.tsx` before this FB is still green; none was edited except the header line and the three added tests.
+- [ ] Every test that was green in `assign.test.tsx` and `profile.test.tsx` before this FB is still green; none was edited except the header line, the three added tests and the one-line `trial: false` added to the `../../shared/api` mock factory (see Files, Amendment).
 - [ ] `AssignScreen.tsx` has no module-level `WeakMap` any more; `grep -n "kept.set\|kept.get" apps/web/src/features/assignments/AssignScreen.tsx` finds nothing; the dialog text is the same string as before, built once as `unsaved.text`.
 - [ ] `useSignOut.ts` equals the contract: `forgetWork`, `history.replaceState`, `removeQueries` for every key but `['me']`, `resetQueries(['me'])`, all in the hook's `onSuccess`.
 - [ ] The Tôi `Đăng xuất` row is a `menu-row` button right after the notification settings, absent when `trial` is true; with an unsaved workout it opens `ConfirmDialog` with title `Bỏ thay đổi?` (edit) or `Bỏ bài đang soạn?` (new), labels exactly as in the contract; without one it signs out at once.
