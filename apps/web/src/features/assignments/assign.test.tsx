@@ -23,7 +23,11 @@
 //   Resting members do not receive workouts: "a target that rests on the chosen day…",
 //     '"Giao bài riêng" for someone resting today…'.
 // Labels and layout are in docs/ui-spec.md (Giao bài).
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { ChakraProvider } from '@chakra-ui/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
+import { system } from '../../shared/ui/theme';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -34,7 +38,7 @@ import { AssignScreen } from './AssignScreen';
 import { ProfileScreen } from '../profile/ProfileScreen';
 
 const h = vi.hoisted(() => ({ api: null as unknown as Api }));
-vi.mock('../../shared/api', () => ({ get api() { return h.api; } }));
+vi.mock('../../shared/api', () => ({ trial: false, get api() { return h.api; } }));
 
 // A small group where every name, workout and note is different, so a test can only pass on the right one.
 // TODAY is Thursday 26/11. Nền tảng trains Mon/Wed/Fri, Trung cấp Mon/Tue/Thu/Fri/Sat, Leo every day but Sunday.
@@ -1047,19 +1051,24 @@ describe('AssignScreen · sign-out', () => {
     expect(h.api.signOut).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Về Giao bài' }));
-    expect(note()).toHaveValue(' Thêm 2 hiệp.');
+    expect(note()).toHaveValue('Nghỉ 2 phút giữa các hiệp. Thêm 2 hiệp.');
   });
 
   it('Dropping the workout signs out', async () => {
     const user = userEvent.setup();
-    renderWithQuery(<WithProfile />);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    const wrap = (ui: ReactElement) => <ChakraProvider value={system}><QueryClientProvider client={client}>{ui}</QueryClientProvider></ChakraProvider>;
+    const first = render(wrap(<WithProfile />));
     await user.click(await cell('Trung cấp', 'T5, 26/11', 'đã giao bài'));
     await user.type(note(), ' Thêm 2 hiệp.');
     await user.click(screen.getByRole('button', { name: 'Sang Tôi' }));
     await user.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
     await user.click(within(await screen.findByRole('dialog', { name: 'Bỏ thay đổi?' })).getByRole('button', { name: 'Bỏ thay đổi' }));
     await waitFor(() => expect(h.api.signOut).toHaveBeenCalledTimes(1));
-    await user.click(await screen.findByRole('button', { name: 'Về Giao bài' }));
+    await waitFor(() => expect(client.isMutating()).toBe(0));
+    first.unmount();
+    render(wrap(<AssignScreen />));
+    await cell('Trung cấp', 'T5, 26/11', 'đã giao bài');
     expect(screen.queryByRole('form', { name: 'Soạn bài' })).not.toBeInTheDocument();
   });
 });
