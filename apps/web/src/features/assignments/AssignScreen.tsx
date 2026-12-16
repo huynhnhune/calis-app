@@ -5,10 +5,11 @@ import { DayGrid } from '../../shared/ui/DayGrid';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog';
-import { type QueryClient, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, dayLabel, dose, rowProblem, type Unit, unitWords, WEEKDAY_SHORT, weekday } from '@calis/domain';
 import { Fragment, useEffect, useLayoutEffect, useState } from 'react';
 import { api } from '../../shared/api';
+import { keepWork, keptWork, type UnsavedWorkout } from '../../shared/keptWork';
 import type { Assignment, ItemInput, Lesson, Level } from '../../shared/api/types';
 import { errorText, LEVEL_NAME } from '../../shared/labels';
 import { LibraryPanel } from './LibraryPanel';
@@ -85,8 +86,6 @@ const snapshot = (d: Draft) => JSON.stringify([d.target, [...d.dates].sort(), d.
 type Visit = { day?: string };
 /** What the leader leaves on Giao bài: the day looked at and the workout being written, with its unsaved state. */
 type Kept = { userId: string; visit: Visit; day: string; draft: Draft | null; pristine: string; moreDays: boolean; lessonName: string | null; returnTo: ReturnTo };
-// Kept per query client, so until the page reloads, another tab or screen never drops a workout being written.
-const kept = new WeakMap<QueryClient, Kept>();
 // Shared by every visit, so rows kept from an earlier one never share a key with new rows.
 let rowKey = 0;
 
@@ -107,7 +106,7 @@ function AssignPanel({ preset, userId, visit, onEditorChange, onBack }: {
   const qc = useQueryClient();
   // What this leader left here before, without the days that have passed since.
   const [left] = useState(() => {
-    const before = kept.get(qc);
+    const before = keptWork(qc)?.state as Kept | undefined;
     if (before?.userId !== userId) return undefined;
     if (!before.draft) return before;
     const draft = { ...before.draft, dates: before.draft.dates.filter((d) => d >= today) };
@@ -135,8 +134,6 @@ function AssignPanel({ preset, userId, visit, onEditorChange, onBack }: {
   // Where a message belongs: the day card (assigned, deleted) or the editor (lesson saved, errors).
   const [message, setMessage] = useState<{ text: string; at: 'day' | 'form' } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-  useEffect(() => { kept.set(qc, { userId, visit, day, draft, pristine, moreDays, lessonName, returnTo }); },
-    [qc, userId, visit, day, draft, pristine, moreDays, lessonName, returnTo]);
   // The tabs and the Giao bài heading hide while the editor takes the screen; useLayoutEffect keeps them from flashing.
   const editing = Boolean(draft);
   useLayoutEffect(() => onEditorChange(editing), [editing, onEditorChange]);
@@ -202,7 +199,7 @@ function AssignPanel({ preset, userId, visit, onEditorChange, onBack }: {
   /** Leaves the editor for the screen it came from. The kept draft is cleared first: going back to another tab unmounts
    *  this panel in the same batch, so its effect would never see the cleared draft and the dropped one would reappear. */
   const leave = () => {
-    kept.set(qc, { userId, visit, day, draft: null, pristine: '', moreDays: false, lessonName: null, returnTo: { kind: 'assign' } });
+    keepWork(qc, { userId, unsaved: null, state: { userId, visit, day, draft: null, pristine: '', moreDays: false, lessonName: null, returnTo: { kind: 'assign' } } satisfies Kept });
     const to = returnTo;
     close(); setMessage(null); setConfirmDelete(null); setReturnTo({ kind: 'assign' });
     onBack(to);
@@ -323,6 +320,13 @@ function AssignPanel({ preset, userId, visit, onEditorChange, onBack }: {
   const picksNothing = (n: number) => freeDays(n).every((d) => draft?.dates.includes(d));
   /** One or two days by name; more as a count from the first, so a sentence stays short. */
   const daysText = (days: string[]) => days.length <= 2 ? dayList(days) : `${days.length} ngày, từ ${dayList(days.slice(0, 1))}`;
+  /** The question asked before this workout is dropped, here and when the leader signs out (keptWork.ts). */
+  const unsaved: UnsavedWorkout | null = dirty ? {
+    isEdit,
+    text: `${isEdit ? `Thay đổi ở bài của ${who}` : `Bài cho ${who}`}${validDates.length ? ` · ${daysText(validDates)}` : ''} ${isEdit ? 'chưa lưu' : 'chưa giao'}.`,
+  } : null;
+  useEffect(() => { keepWork(qc, { userId, unsaved, state: { userId, visit, day, draft, pristine, moreDays, lessonName, returnTo } satisfies Kept }); },
+    [qc, userId, visit, day, draft, pristine, moreDays, lessonName, returnTo, unsaved?.isEdit, unsaved?.text]);
   // Recent workouts to copy, newest first, each distinct workout once.
   const recent = [...allAssignments].sort((a, b) => b.day.localeCompare(a.day))
     .filter((a, i, list) => list.findIndex((b) => JSON.stringify([b.items.map(itemInput), b.note]) === JSON.stringify([a.items.map(itemInput), a.note])) === i);
@@ -541,7 +545,7 @@ function AssignPanel({ preset, userId, visit, onEditorChange, onBack }: {
         : <ConfirmDialog title={isEdit ? 'Bỏ thay đổi?' : 'Bỏ bài đang soạn?'} confirmLabel={isEdit ? 'Bỏ thay đổi' : 'Bỏ bài này'}
           cancelLabel={isEdit ? 'Tiếp tục sửa' : 'Tiếp tục soạn'} onClose={() => setPending(null)}
           onConfirm={() => { if (pending.kind === 'open') show(pending.next); else leave(); }}>
-          <p>{isEdit ? `Thay đổi ở bài của ${who}` : `Bài cho ${who}`}{validDates.length ? ` · ${daysText(validDates)}` : ''} {isEdit ? 'chưa lưu' : 'chưa giao'}.</p>
+          <p>{unsaved?.text}</p>
         </ConfirmDialog>)}
     </>
   );

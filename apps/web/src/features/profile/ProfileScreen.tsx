@@ -15,6 +15,8 @@ import { Avatar } from '../../shared/Avatar';
 import { BODY_METRIC, errorText, LEVEL_NAME, SKILL_NAME, TEST_NAME, WEEKDAY_FULL } from '../../shared/labels';
 import { useMe } from '../../shared/useMe';
 import { NotificationSettings } from './NotificationSettings';
+import { type UnsavedWorkout, unsavedWorkout } from '../../shared/keptWork';
+import { useSignOut } from '../../shared/useSignOut';
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const AREA = { pull: 'Kéo', push: 'Đẩy', core: 'Core' } as const;
@@ -64,6 +66,9 @@ function ProfileContent({ me }: { me: Me }) {
   const [habit, setHabit] = useState(false);
   const [record, setRecord] = useState(false);
   const [resetTrial, setResetTrial] = useState(false);
+  const signOut = useSignOut();
+  const [ask, setAsk] = useState<UnsavedWorkout | null>(null);
+  const requestSignOut = () => { const u = unsavedWorkout(qc, id); if (u) setAsk(u); else signOut.mutate(); };
   const owned = profile.data;
   const skillRows = SKILL_KEYS.map((key) => {
     const progress = owned?.skills.find((s) => s.skill === key);
@@ -222,6 +227,11 @@ function ProfileContent({ me }: { me: Me }) {
           {privacy.error && <p className="err" role="alert">{errorText(privacy.error)}</p>}
         </div>}
         <NotificationSettings />
+        {!trial && <ActionButton type="button" className="menu-row" disabled={signOut.isPending} onClick={requestSignOut}>Đăng xuất</ActionButton>}
+        {!trial && signOut.isError && <p className="err" role="alert">Chưa đăng xuất được. Kiểm tra mạng rồi thử lại.</p>}
+        {ask && <ConfirmDialog title={ask.isEdit ? 'Bỏ thay đổi?' : 'Bỏ bài đang soạn?'} confirmLabel={ask.isEdit ? 'Bỏ thay đổi' : 'Bỏ bài này'}
+          cancelLabel={ask.isEdit ? 'Tiếp tục sửa' : 'Tiếp tục soạn'} loading={signOut.isPending}
+          onClose={() => setAsk(null)} onConfirm={() => signOut.mutate()}><p>{ask.text}</p></ConfirmDialog>}
         {trial && <ActionButton className="menu-row" onClick={() => setResetTrial(true)}>Khôi phục dữ liệu mẫu</ActionButton>}
         {trial && resetTrial && <ConfirmDialog title="Khôi phục dữ liệu mẫu" onClose={() => setResetTrial(false)}
           onConfirm={() => location.reload()} confirmLabel="Khôi phục"><p>App sẽ tải lại bộ dữ liệu thử ban đầu.</p></ConfirmDialog>}
