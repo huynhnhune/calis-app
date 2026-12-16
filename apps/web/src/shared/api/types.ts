@@ -211,8 +211,11 @@ export interface Api {
   activeInvite(): Promise<InviteInfo | null>;
   deleteGroupPhoto(id: string): Promise<void>;
   today(): string;
-  signIn(email: string): Promise<void>;
-  verifyCode(email: string, code: string): Promise<void>;
+  /** Sends the browser to Google; resolves only if the redirect could not start (then it rejects). */
+  signInWithGoogle(): Promise<void>;
+  /** True once after a Google sign-in that was cancelled or failed; clears what it read. */
+  lastSignInFailed(): Promise<boolean>;
+  /** Ends this device's session; rejects when the server could not be reached. */
   signOut(): Promise<void>;
   /** The signed-in member, or null when signed in but not yet in a group. */
   me(): Promise<Me | null>;

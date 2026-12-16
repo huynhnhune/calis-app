@@ -46,7 +46,7 @@ export function App() {
 
   if (!configured) return <main className="app"><p>Chưa cấu hình Supabase. Xem <code>apps/web/.env.example</code>.</p></main>;
   if (me.isPending) return <main className="app"><p className="muted">Đang tải…</p></main>;
-  if (me.isError) return <main className="app"><SignIn onSignedIn={() => me.refetch()} /></main>;
+  if (me.isError) return <main className="app"><SignIn /></main>;
   if (!me.data) return <main className="app"><JoinGroup onJoined={() => me.refetch()} /></main>;
 
   const screens: Record<string, ReactElement> = {
