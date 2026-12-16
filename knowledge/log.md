@@ -1,5 +1,8 @@
 # Log
 
+## 2026-12-16
+- Change `seed-minimum-unreachable-fixture` built (archived, no spec delta): the trial seed gained the commit challenge "Thử thách 23 ngày" (min_rate 0.96, Đông with 12 entries) so the "Không thể đạt 96%" state can be seen and tested; the prototype mirrors it (ver 12) and the demo is rebuilt; new e2e test "Minimum no longer reachable". Integration: `npm run check` exit 0 (web 119, domain 22, database 89), e2e 33/33 on a private port. `docs/ui-spec.md` unchanged. Not merged into `main`.
+
 ## 2026-12-15
 - Change `fix-comment-button-tap-target` built (archived, looks only, fast lane): the full user-role QA found the Nhóm comment toggle at 40px (it shared `.react` with the emoji pills; ui-spec §3 allows 40px only for reactions). The toggle is now 44px, `.reacts` got `align-items: center` so the pills stay 40px, the prototype mirrors it, and `layout.spec.ts` exempts only the emoji pills and measures the feed at 320, 360 and 390px. Integration: `npm run check` exit 0, e2e 32/32, visual:compare 2 seed-data diffs.
 

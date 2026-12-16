@@ -144,6 +144,16 @@ test('challenge: join Core 30 ngày with a before photo, then check in', async (
   await expect(page.getByText(/^Chưa có ảnh nào\./)).toBeVisible();
 });
 
+test('Minimum no longer reachable', async ({ page }) => {
+  await openAs(page, 'Đông', 'group');
+  await page.getByRole('tab', { name: 'Challenge' }).click();
+  await page.getByRole('button', { name: /Thử thách 23 ngày/ }).click();
+  const card = page.getByRole('article', { name: 'Thử thách 23 ngày' });
+  await expect(card.getByText('Không thể đạt 96%', { exact: true })).toBeVisible();
+  await expect(card).toContainText('12/23 ngày cần đạt · còn 10 ngày');
+  await expect(card).toContainText('Không còn đủ ngày để đạt mức tối thiểu.');
+});
+
 test('album photo is resized to 1600px before upload', async ({ page }) => {
   await openAs(page, 'Leo', 'group');
   await page.getByRole('tab', { name: 'Album' }).click();
