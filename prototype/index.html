@@ -798,6 +798,9 @@ function seed(){
      desc:'Mỗi ngày tập bài core anh Phi Le soạn riêng cho challenge (khoảng 15 phút), xong thì bấm điểm danh. Tham gia phải nộp ảnh bụng trước khi bắt đầu, kết thúc nộp ảnh sau để so sánh.',
      reward:'Huy hiệu Bụng thép cho ai tập từ 90% số ngày',
      participants:['phi','nhat','dai','dong'],progress:{phi:{v:1,days:[TODAY],before:'sample',last:TODAY},nhat:{v:1,days:[TODAY],before:'sample',last:TODAY},dai:{v:1,days:[TODAY],before:'sample',last:TODAY},dong:{v:0,days:[],before:'sample',last:null}},prevRank:{}},
+    {id:'c-min',name:'Thử thách 23 ngày',type:'commit',ex:null,start:off(-13),end:off(9),target:0,team:0,by:'phi',minRate:.96,lesson:null,
+     penalty:'Bao nước cả nhóm một buổi',
+     participants:['dong'],progress:{dong:{v:12,days:Array.from({length:12},(_,j)=>off(-13+j)),before:'sample',last:off(-2)}},prevRank:{}},
     {id:'c1',name:monthName(TODAY)+' – 7.000 Push-up',type:'total',ex:'pushup',start:mStart,end:mEnd,target:700,team:7000,by:'phi',
      desc:'Cộng dồn số push-up cả tháng. Mỗi rep chỉ được tính khi ngực chạm nắm tay và khuỷu tay khóa hết ở trên.',reward:'Người về chót bao cả nhóm cà phê sau buổi tập Chủ nhật',
      participants:all.slice(),progress:prog({phi:820,nhat:790,leo:760,dong:610,becky:590,phat:575,dai:540,nhu:480,ngoc:430,quay:210}),prevRank:{phi:1,nhat:2,leo:3,dong:4,becky:6,phat:5,dai:7,nhu:8,ngoc:9,quay:10}},
@@ -851,13 +854,13 @@ function seed(){
     const ok={mode:'park',checked:[1,1,1],status:'done'};
     daily[pd]={phi:{...ok},leo:{...ok},nhat:{...ok},dai:{...ok},phat:{...ok,checked:[1,1,0],skips:{2:'Hết giờ, trời tối'}},nhu:{...ok},dong:{...ok,checked:[1,0,1],skips:{1:'Vai trái còn đau'}}};}
   const pokes={};pokes[TODAY]={'phi>leo':1};
-  return{ver:11,seedDate:TODAY,me:'leo',members,challenges,sessions,assignments,feed,daily,pokes,groupStreak:4,groupDone:null};
+  return{ver:12,seedDate:TODAY,me:'leo',members,challenges,sessions,assignments,feed,daily,pokes,groupStreak:4,groupDone:null};
 }
 
 /* ---------- state ---------- */
 const KEY='calis-lvt-proto-v2';
 let S,old=null;
-try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.ver===11&&s.seedDate===TODAY)S=s;else old=s}}catch(e){}
+try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.ver===12&&s.seedDate===TODAY)S=s;else old=s}}catch(e){}
 if(!S){S=seed();if(old){if(old.media)S.media=old.media;if(old.combos)S.combos=old.combos;if(old.lessons)S.lessons=old.lessons;if(old.recurring)S.recurring=old.recurring;if(old.invite)S.invite=old.invite;if(old.plans)S.plans=old.plans}}
 S.media=S.media||{cover:null,avatars:{},album:[]};
 S.combos=S.combos||[{id:'5md',code:'5md',parts:[{ex:'pullup',reps:5},{ex:'pushup',reps:10}]}];
