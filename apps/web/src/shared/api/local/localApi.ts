@@ -76,7 +76,7 @@ export const localApi: Api = {
     files.delete(path);
   },
   today: () => vnToday(),
-  async signIn() {}, async verifyCode() {}, async signOut() {},
+  async signInWithGoogle() {}, async lastSignInFailed() { return false; }, async signOut() {},
 
   async me(): Promise<Me | null> {
     await boot();
