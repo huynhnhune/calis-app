@@ -30,6 +30,8 @@ Why the app is the way it is. Requirements live in `openspec/specs/`; this bundl
 | [/decisions/skip-with-reason.md](/decisions/skip-with-reason.md) | stable |
 | [/decisions/history-snapshots.md](/decisions/history-snapshots.md) | stable |
 | [/decisions/member-invite.md](/decisions/member-invite.md) | stable |
+| [/decisions/google-sign-in.md](/decisions/google-sign-in.md) | stable |
+| [/decisions/google-account-linking.md](/decisions/google-account-linking.md) | stable |
 | [/decisions/privacy.md](/decisions/privacy.md) | stable |
 | [/decisions/commit-challenge.md](/decisions/commit-challenge.md) | stable |
 | [/decisions/ui-spec.md](/decisions/ui-spec.md) | stable |

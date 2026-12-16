@@ -8,7 +8,7 @@ tags: [product, overview]
 
 # App overview
 
-**Last updated:** 2026-12-16 (version 0.5.2; change `seed-minimum-unreachable-fixture` built on its branch `change/seed-minimum-unreachable-fixture`, not yet merged into `main`)
+**Last updated:** 2026-12-16 (version 0.5.2; changes `seed-minimum-unreachable-fixture` and `google-sign-in` built and both merged into local `main`, not pushed; real Google sign-in not yet checked on a Supabase project)
 
 A one-page map of the app. Details and reasons live in the linked decisions and in `openspec/specs/`; when they disagree, they win and this page is fixed.
 
@@ -29,7 +29,7 @@ Each row is one spec in `openspec/specs/<capability>/spec.md`.
 
 | Capability | What it covers |
 |---|---|
-| `membership` | One leader per group. Invite codes like `LVT-7Q2K`, valid seven days, a new one invalidates the old. Joining by email + code puts the member at level `base`. Levels: Foundation `base`, Intermediate `mid`, Advanced `adv`, set by the leader ([/decisions/member-invite.md](/decisions/member-invite.md)). |
+| `membership` | One leader per group. Invite codes like `LVT-7Q2K`, valid seven days, a new one invalidates the old. Everyone signs in with Google (no email, code or password; `Đăng xuất` on Tôi and on `Vào nhóm`; an unsaved workout is asked about first). Joining by code puts the member at level `base`. Phi Le's Google account becomes the leader in a one-time owner step (`bootstrap_group`, or `hand_over_leader` when a group exists); accounts are never linked by email. Levels: Foundation `base`, Intermediate `mid`, Advanced `adv`, set by the leader ([/decisions/member-invite.md](/decisions/member-invite.md)). |
 | `training-calendar` | Default training days per level; members choose their own days, effective **tomorrow**; leader override is immediate ([/decisions/self-schedule.md](/decisions/self-schedule.md)). Daily confirmation: park / self / rest. Streak only for daily trainers, reset on any missed or rest day, no freezes ([/decisions/streak-rules.md](/decisions/streak-rules.md)); others see a weekly count. Training on a rest day shows as "thêm" ([/decisions/voluntary-rest.md](/decisions/voluntary-rest.md)). |
 | `daily-log` | Tick each item or skip it with a reason; the day completes when every item is done or skipped ([/decisions/skip-with-reason.md](/decisions/skip-with-reason.md)). Completing stores a snapshot that history shows instead of the current plan ([/decisions/history-snapshots.md](/decisions/history-snapshots.md)). The leader sees skips. |
 | `park-sessions` | Tuesday and Thursday 18:00, generated 14 days ahead. Leader changes weekdays/time, adds extra sessions, cancels with a required reason (cancelled sessions stay visible). RSVP is "Tham gia" or "Không". Check-in and session photos. The home park is never displayed ([/decisions/park-sessions.md](/decisions/park-sessions.md)). |
@@ -51,7 +51,7 @@ Each row is one spec in `openspec/specs/<capability>/spec.md`.
 |---|---|
 | Web app | React 19, Vite 8, TypeScript 7, TanStack React Query 5, PWA manifest (`apps/web`, package `@calis/web`) |
 | Shared logic | Pure TypeScript presentation helpers (`packages/domain`, `@calis/domain`) |
-| Backend | Supabase Free: Postgres with RLS, Auth (email via Resend SMTP), Storage, Edge Functions, pg_cron + pg_net (`supabase/`, `@calis/db`) ([/decisions/infrastructure.md](/decisions/infrastructure.md)) |
+| Backend | Supabase Free: Postgres with RLS, Auth (Google, PKCE redirect), Storage, Edge Functions, pg_cron + pg_net (`supabase/`, `@calis/db`) ([/decisions/infrastructure.md](/decisions/infrastructure.md)) |
 | Photos | Private buckets `group-media` and `challenge-photos`, paths `<group id>/<owner id>/`, resized on the phone to 1600px JPEG 0.8, shown through one-hour signed links ([/decisions/photo-storage.md](/decisions/photo-storage.md)) |
 | Push | Standard Web Push with VAPID. Triggers and the 21:00 job write `notification_queue`; the `send-push` Edge Function runs every minute, claims rows so each is sent once, and drops subscriptions answered with 404/410. iPhone needs Home Screen install (iOS 16.4+) |
 | Hosting | Cloudflare Pages, 0 VND per month |

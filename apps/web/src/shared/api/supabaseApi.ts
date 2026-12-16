@@ -9,7 +9,9 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 export const configured = Boolean(url && anonKey);
 
-const sb: SupabaseClient | null = configured ? createClient(url!, anonKey!) : null;
+const sb: SupabaseClient | null = configured
+  ? createClient(url!, anonKey!, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  : null;
 function db(): SupabaseClient {
   if (!sb) throw new Error('Supabase is not configured (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)');
   return sb;
@@ -27,6 +29,16 @@ async function uid(): Promise<string> {
   const { data } = await db().auth.getUser();
   if (!data.user) throw new Error('not signed in');
   return data.user.id;
+}
+const SIGN_IN_KEY = 'calis.google-sign-in';
+const AUTH_PARAMS = ['code', 'error', 'error_code', 'error_description'];
+const redirectTo = () => location.origin + location.pathname;
+function cleanAuthParams(): void {
+  const params = new URLSearchParams(location.search);
+  if (!AUTH_PARAMS.some((p) => params.has(p))) return;
+  for (const p of AUTH_PARAMS) params.delete(p);
+  const search = params.toString();
+  history.replaceState(history.state, '', location.pathname + (search ? `?${search}` : '') + location.hash);
 }
 const hhmm = (t: string) => t.slice(0, 5);
 const toItems = (raw: unknown): Item[] => (raw as Item[] | null) ?? [];
@@ -54,18 +66,32 @@ export const supabaseApi: Api = {
   },
   today: () => vnToday(),
 
-  async signIn(email) {
-    check(await db().auth.signInWithOtp({ email, options: { shouldCreateUser: true } }));
+  async signInWithGoogle() {
+    sessionStorage.setItem(SIGN_IN_KEY, 'pending');
+    const { error } = await db().auth.signInWithOAuth({
+      provider: 'google', options: { redirectTo: redirectTo(), queryParams: { prompt: 'select_account' } },
+    });
+    if (error) { sessionStorage.removeItem(SIGN_IN_KEY); throw new Error(error.message); }
   },
-  async verifyCode(email, code) {
-    check(await db().auth.verifyOtp({ email, token: code, type: 'email' }));
+  async lastSignInFailed() {
+    const params = new URLSearchParams(location.search);
+    const urlError = params.has('error') || params.has('error_description');
+    const { data } = await db().auth.getSession();
+    const pending = sessionStorage.getItem(SIGN_IN_KEY) === 'pending';
+    sessionStorage.removeItem(SIGN_IN_KEY);
+    cleanAuthParams();
+    return !data.session && (urlError || pending);
   },
   async signOut() {
-    await db().auth.signOut();
+    sessionStorage.removeItem(SIGN_IN_KEY);
+    const { error } = await db().auth.signOut({ scope: 'local' });
+    if (error) throw new Error(error.message);
   },
 
   async me(): Promise<Me | null> {
     const id = await uid();
+    sessionStorage.removeItem(SIGN_IN_KEY);
+    cleanAuthParams();
     const m = check(await db().from('memberships')
       .select('role, level, group_id, profiles!inner(display_name, privacy, streak_goal)').eq('user_id', id).maybeSingle());
     if (!m) return null;

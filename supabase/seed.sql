@@ -1,4 +1,6 @@
--- Development seed. Run after the first sign-in of the leader's account:
+-- Development seed. Run after the first Google sign-in of the leader's account:
 --   select public.bootstrap_group('Calis Lê Văn Tám', '<auth user id of Phi Le>', 'Phi Le');
+-- For an existing group, hand the leader role to the Google account instead:
+--   select public.hand_over_leader((select id from public.groups limit 1), '<google account id>', 'Phi Le');
 -- Then create an invite in the app (Giao bài → Thành viên) and let members join with it.
 -- Exercises are seeded by migration 20261128000400_workouts.sql.

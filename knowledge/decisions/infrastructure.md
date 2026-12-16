@@ -8,7 +8,7 @@ tags: [infrastructure, cost]
 
 # Infrastructure
 
-**Decision (2026-11-26):** Supabase Free (Postgres, Auth, Storage, Realtime, Edge Functions, pg_cron) and Cloudflare Pages for the PWA. Email via Resend SMTP. Web Push with VAPID.
+**Decision (2026-11-26):** Supabase Free (Postgres, Auth, Storage, Realtime, Edge Functions, pg_cron) and Cloudflare Pages for the PWA. Email via Resend SMTP (no longer needed for sign-in since `google-sign-in`, 2026-12-16; sign-in is Google only). Web Push with VAPID.
 
 **Why:** 0 VND per month for ten people, standard Postgres (portable), unlimited static bandwidth.
 
