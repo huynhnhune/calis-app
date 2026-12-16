@@ -28,5 +28,8 @@ tags: [domain, language]
 | Nhắc | poke | A nudge to someone who has not confirmed today |
 | Challenge tích lũy / tiến bộ / kiên trì / cam kết | challenge type `total` / `progress` / `consistency` / `commit` | See [/decisions/commit-challenge.md](/decisions/commit-challenge.md) |
 | Mã mời | invite code | Seven-day code for joining the group |
+| Đăng nhập bằng Google | Google sign-in | The only way to sign in (change `google-sign-in`) |
+| Vào nhóm | code entry / join | The screen where a signed-in non-member enters `Mã mời` and `Tên hiển thị` |
+| Đăng xuất | sign out | Ends the session and returns to the sign-in screen |
 
 Metric names stay English in the UI: Body Weight, Waist, Max Pull-ups, Max Push-ups, Max Dips, Plank, Dead Hang, Chest, Arm, Resting HR, Waist-to-Height, Strength Score.
