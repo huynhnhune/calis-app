@@ -14,6 +14,7 @@ Test names equal the scenario names.
   - Sign-out with an unsaved workout asks first: Phi with `Sửa bài` dirty, switch to `<ProfileScreen />`, click `Đăng xuất`: dialog `Bỏ thay đổi?` with the editor's text; `signOut` not called.
   - Keeping the workout cancels sign-out: then `Tiếp tục sửa`: no dialog, `signOut` not called, `Đăng xuất` still there; back to Giao bài shows the editor with the typed note.
   - Dropping the workout signs out: then `Bỏ thay đổi`: `signOut` called; back to Giao bài shows no editor (`forgetWork`).
+    Amendment (TL, 2026-12-16): `ProfileScreen` does not close the dialog after a successful sign-out (in the real App the screen unmounts when `me` resets). Do not change that behaviour and do not assert the dialog is gone. Assert `signOut` called once, then unmount `<ProfileScreen />` and render Giao bài fresh with the same query client: no editor is shown (the kept workout was forgotten).
 
 ## Contract (copied from design.md, only what this FB needs)
 ### `apps/web/src/shared/keptWork.ts` (new)

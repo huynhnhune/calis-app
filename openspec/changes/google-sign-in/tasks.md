@@ -20,10 +20,10 @@ Scenario ownership: "Invalid code shows a Vietnamese message" has a database hal
 - [ ] P5 Real Google sign-in checks M1–M10 on the dev project (trial mode does not cover it). The TL's report lists each result.
 
 ## 1. FB-1 · dev-1 · [db] Leader handover and access proofs
-- [ ] 1.1 Tests written and seen failing
-- [ ] 1.2 Implementation green
-- [ ] 1.3 QE passed (qe-1)
-- [ ] 1.4 Merged by TL
+- [x] 1.1 Tests written and seen failing
+- [x] 1.2 Implementation green
+- [x] 1.3 QE passed (qe-1)
+- [x] 1.4 Merged by TL
 
 ## 2. FB-2 · dev-2 · [ui] Google sign-in and the gate
 - [x] 2.1 Tests written and seen failing

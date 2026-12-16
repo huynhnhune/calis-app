@@ -49,6 +49,18 @@ export class TestDb {
     }
   }
 
+  /** Runs SQL as a request without a signed-in user (the anon role), with row-level security enforced. */
+  async anon<T extends Row = Row>(sql: string, params: unknown[] = []): Promise<T[]> {
+    await this.pg.exec(`reset role;`);
+    await this.pg.query(`select set_config('request.jwt.claim.sub', '', false)`);
+    await this.pg.exec(`set role anon;`);
+    try {
+      return (await this.pg.query<T>(sql, params)).rows;
+    } finally {
+      await this.pg.exec(`reset role;`);
+    }
+  }
+
   /** Pins "today" (Asia/Ho_Chi_Minh) for the rest of the test. */
   async setToday(isoDate: string): Promise<void> {
     await this.pg.exec(`reset role;`);
