@@ -6,7 +6,7 @@ A training app for a group of ten friends who do calisthenics at Công viên Lê
 
 - Chat with the stakeholder in Vietnamese. Code, specs and documents are in English. The interface is in Vietnamese; standard metric names stay English.
 - **This repo uses the app team on the SDD/OpenSpec backbone.** Run every change through the `/build-feature` skill:
-  PO (BR) → stakeholder approves → SA (EA) → TL (FB cards) → dev-1..3 (worktrees) → qe-1..2 → TL merge → integration QE → TL report.
+  PO (BR) → SA spec review → stakeholder answers and approves → SA (EA) → TL (FB cards) → dev-1..3 (worktrees) → qe-1..2 → TL merge → integration QE → TL report.
   A typo or a log line can be done directly. A change already in `openspec/changes/` is resumed from where its artifacts stand.
 - Nothing is built without an approved scenario. Nothing is designed outside `design.md`. No dev works without an FB card. Every test carries its scenario's name (each test file lists its requirements in a `// spec:` header).
 - Business rules live in the database (SQL functions, views, RLS). Clients render data and call RPCs. "Today" is computed in `Asia/Ho_Chi_Minh`.
@@ -18,7 +18,7 @@ A training app for a group of ten friends who do calisthenics at Công viên Lê
 | Role | Agent | Model · effort | Owns |
 |---|---|---|---|
 | PO | app-po | Opus 5.5 · medium | BR: `proposal.md`, `specs/`, product decisions |
-| SA | app-sa | Opus 5.5 · medium | EA: `design.md`, architecture decisions |
+| SA | app-sa | Opus 5.5 · medium | Spec review before approval (`spec-review.md`); EA: `design.md`, architecture decisions |
 | TL | app-tl | Sonnet 5.5 · medium | FB: `fb/*.md`, `tasks.md`; review and merge; `report.md` |
 | dev-1..3 | app-dev | Haiku 5.5 · low | one FB card each, in its own worktree |
 | qe-1..2 | app-qe | Haiku 5.5 · low | qe-1 functional, qe-2 experience |
