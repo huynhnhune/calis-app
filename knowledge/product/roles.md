@@ -22,4 +22,4 @@ tags: [product, permissions]
 | See a member profile: training data always, body metrics per the member's privacy | | ✓ |
 | See commitment-challenge photos | own | all participants |
 
-There is exactly one leader per group in version 1. Permissions are enforced by row-level security; see [/decisions/architecture.md](/decisions/architecture.md).
+There is exactly one leader per group in version 1. Permissions are enforced by row-level security; see [/decisions/architecture.md](../decisions/architecture.md).

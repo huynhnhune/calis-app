@@ -25,4 +25,4 @@ Set by the leader, Phi Le, on 2026-11-26.
 ## Navigation
 Bottom tabs: **Lịch · Tập chung · Nhóm · Tôi**, plus **Giao bài** for the leader. The leader tab is neutral and shows a small badge only when a day in the next week has no workout.
 
-See also [/product/roles.md](/product/roles.md) and [/decisions/ui-spec.md](/decisions/ui-spec.md).
+See also [/product/roles.md](roles.md) and [/decisions/ui-spec.md](../decisions/ui-spec.md).

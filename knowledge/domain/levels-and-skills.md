@@ -14,4 +14,4 @@ tags: [domain, progress]
 - **Strength Score** = (max pull-ups + max push-ups + max dips) / body weight.
 - **Strengths** compare each area (pull, push, core) with a target above the Advanced level, so differences stay visible.
 
-How skill level-ups are verified is still open: [/decisions/skill-verification.md](/decisions/skill-verification.md).
+How skill level-ups are verified is still open: [/decisions/skill-verification.md](../decisions/skill-verification.md).

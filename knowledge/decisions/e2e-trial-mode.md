@@ -10,9 +10,9 @@ tags: [testing, process]
 
 **Decision (2026-11-28):** The app has a trial mode (`VITE_LOCAL_DB=1`, `npm run dev:local`). Instead of Supabase it starts PGlite in the browser, applies the same migrations as production (except the Supabase-only ones), seeds the ten-member group with workouts, challenge types, feed activity, check-ins, training history, and profile measurements, and signs in as a chosen member. The header's “Đang xem với tư cách” picker switches between members, as in the prototype.
 
-Playwright tests drive trial mode on a 360–390px phone screen in Chromium. They follow whole journeys across screens (confirm, train, skip with a reason, complete; leader cancels a session; join a challenge with a photo) and check the layout rules of [/decisions/ui-spec.md](/decisions/ui-spec.md).
+Playwright tests drive trial mode on a 360–390px phone screen in Chromium. They follow whole journeys across screens (confirm, train, skip with a reason, complete; leader cancels a session; join a challenge with a photo) and check the layout rules of [/decisions/ui-spec.md](ui-spec.md).
 
-**Why:** Docker is not available, and the free plan has one Supabase project per environment ([/decisions/dev-environments.md](/decisions/dev-environments.md)). Running the real SQL keeps the business rules under test end to end, as in [/decisions/architecture.md](/decisions/architecture.md). What trial mode does not cover — Supabase Auth email, Storage policies, Web Push delivery — is checked by hand on the dev project before a release.
+**Why:** Docker is not available, and the free plan has one Supabase project per environment ([/decisions/dev-environments.md](dev-environments.md)). Running the real SQL keeps the business rules under test end to end, as in [/decisions/architecture.md](architecture.md). What trial mode does not cover — Supabase Auth email, Storage policies, Web Push delivery — is checked by hand on the dev project before a release.
 
 Trial mode is also how Phi Le can try a build without accounts. It keeps data in memory, so a reload starts over.
 

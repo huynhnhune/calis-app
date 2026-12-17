@@ -1,9 +1,12 @@
 # Log
 
+## 2026-12-17
+- Repository made public so the stakeholder and collaborators can read the specs on GitHub. Links in this bundle are now relative to each file (`../decisions/x.md`) instead of bundle-root (`/decisions/x.md`), which GitHub resolved to 404; `scripts/okf_check.py` now fails on root-relative or broken links.
+
 ## 2026-12-16
 - Change `google-sign-in` built (archived; merged into local `main` on 2026-12-16, not pushed): the sign-in screen has one `Đăng nhập bằng Google` button (PKCE), `Đăng xuất` on Tôi and on `Vào nhóm`, an unsaved workout asks first, the owner-only `hand_over_leader` function is added. Email sign-in code is removed, so Resend is no longer needed for sign-in. Real Google sign-in (M1–M10) and the Supabase and Google setup are the stakeholder's manual work; the scenario `Same email does not link accounts` is covered by M7 only (accepted exception). Report: `openspec/changes/archive/2026-12-16-google-sign-in/report.md`.
-- BR of change `google-sign-in` approved by the stakeholder: sign-out on the Tôi tab and on `Vào nhóm`, signing out with an unsaved workout asks first, Phi Le's Google account becomes the leader in a one-time step with no linking by email, invite codes stay reusable for seven days, everyone uses Google. [/decisions/google-sign-in.md](/decisions/google-sign-in.md) is now stable.
-- Change `google-sign-in` proposed: the stakeholder asked to replace the emailed one-time code with Google sign-in through Supabase Auth, because nothing sends email yet. The invite code still decides membership. See [/decisions/google-sign-in.md](/decisions/google-sign-in.md); [/decisions/member-invite.md](/decisions/member-invite.md) now says Google instead of email.
+- BR of change `google-sign-in` approved by the stakeholder: sign-out on the Tôi tab and on `Vào nhóm`, signing out with an unsaved workout asks first, Phi Le's Google account becomes the leader in a one-time step with no linking by email, invite codes stay reusable for seven days, everyone uses Google. [/decisions/google-sign-in.md](decisions/google-sign-in.md) is now stable.
+- Change `google-sign-in` proposed: the stakeholder asked to replace the emailed one-time code with Google sign-in through Supabase Auth, because nothing sends email yet. The invite code still decides membership. See [/decisions/google-sign-in.md](decisions/google-sign-in.md); [/decisions/member-invite.md](decisions/member-invite.md) now says Google instead of email.
 - Change `seed-minimum-unreachable-fixture` built (archived, no spec delta): the trial seed gained the commit challenge "Thử thách 23 ngày" (min_rate 0.96, Đông with 12 entries) so the "Không thể đạt 96%" state can be seen and tested; the prototype mirrors it (ver 12) and the demo is rebuilt; new e2e test "Minimum no longer reachable". Integration: `npm run check` exit 0 (web 119, domain 22, database 89), e2e 33/33 on a private port. `docs/ui-spec.md` unchanged. Merged into local `main` on 2026-12-16 (not pushed).
 
 ## 2026-12-15
@@ -12,8 +15,8 @@
 ## 2026-12-14
 - Change `polish-confirm-dialog-style` built (archived, looks only, fast lane without PO or SA): after `polish-unsaved-dialog` the stakeholder asked to redesign the pop-up "cho đúng style hiện tại của app và đẹp". The shared `ConfirmDialog` now has the app's heading, muted body text, two equal 48px buttons in the app's `.btn` style (the confirm one with a danger border and text; the app has no solid danger fill) and a 60% black backdrop; the prototype's pending dialog does the same. A fix round (FB-3) moved the photo dialog's `Xóa ảnh` / `Gỡ ảnh bìa` from the body into the footer beside `Đóng`. `docs/ui-spec.md` still has no dialog rule and is unchanged.
 - Change `polish-unsaved-dialog` built (archived, looks only, no spec delta): the stakeholder said the unsaved-changes pop-up looked odd, not like the rest, and overflowed the screen (`Bỏ thay đổi?` cut its right button on a phone). The shared `ConfirmDialog` now has the app's card look (border, radius, spacing, title at `--fs-h2`, text at `--fs-body`) and a wrapping row of 44px buttons; the prototype's pending dialog does the same. Reading of "đồng bộ" built: the same look as the app's cards, one component for all confirm dialogs. `docs/ui-spec.md` has no dialog rule, so it is unchanged.
-- Change `separate-assign-editor` built (archived): the leader asked to remove the `↑` `↓` row buttons and to give `Bài mới` / `Sửa bài` a screen of their own. The editor now replaces the Giao bài screen, has a back control that returns to where it was opened from, and has no `Hủy`; assigning, saving and deleting go back to Giao bài. Leaving through the bottom navigation keeps the draft. `canMoveRow` and `moveRow` are deleted. See [/decisions/separate-assign-editor.md](/decisions/separate-assign-editor.md); `docs/ui-spec.md` §5 has the labels.
-- Change `simplify-workout-assignment` built (archived): the leader approved the five Giao bài fixes and added moving rows, a day tap that opens nothing, and a new workout that starts empty (this reverses "starts from the last one"). The editor now asks before `Hủy` and before copying over hand-made changes, rows show hiệp/rep/giây/vòng and move with `↑` `↓`, a wrong number is marked on its row, and a resting level reads `· nghỉ`. Giving one workout to several levels is left for a later change. See [/decisions/simplify-assigning.md](/decisions/simplify-assigning.md); `docs/ui-spec.md` §5 has the labels.
+- Change `separate-assign-editor` built (archived): the leader asked to remove the `↑` `↓` row buttons and to give `Bài mới` / `Sửa bài` a screen of their own. The editor now replaces the Giao bài screen, has a back control that returns to where it was opened from, and has no `Hủy`; assigning, saving and deleting go back to Giao bài. Leaving through the bottom navigation keeps the draft. `canMoveRow` and `moveRow` are deleted. See [/decisions/separate-assign-editor.md](decisions/separate-assign-editor.md); `docs/ui-spec.md` §5 has the labels.
+- Change `simplify-workout-assignment` built (archived): the leader approved the five Giao bài fixes and added moving rows, a day tap that opens nothing, and a new workout that starts empty (this reverses "starts from the last one"). The editor now asks before `Hủy` and before copying over hand-made changes, rows show hiệp/rep/giây/vòng and move with `↑` `↓`, a wrong number is marked on its row, and a resting level reads `· nghỉ`. Giving one workout to several levels is left for a later change. See [/decisions/simplify-assigning.md](decisions/simplify-assigning.md); `docs/ui-spec.md` §5 has the labels.
 - `feature/leader-photos-push-e2e` is fully merged into `main` (PR #3): notifications, the Giao bài changes, the app team's `CLAUDE.md` and the two archived changes. New changes branch from `main`.
 
 ## 2026-12-13
@@ -47,29 +50,29 @@
 - Prototype regressions from the Chakra restyle fixed and the app brought in line on Lịch, Tập chung, Nhóm and Tôi: icon scale 14 · 18 · 22px (navigation back to 22px), one chevron size, numbers bold again, a readable disabled primary button, the streak tile flame throughout, the member picker no longer running under its arrow. See `docs/ui-spec.md`.
 
 ## 2026-12-02
-- Visual comparison with the prototype fixed (it rendered the prototype at desktop width) and the Group screen brought in line: header with member picker, member colours, compact challenge list with detail view, feed posts with avatar, kind, time and comments. See [/decisions/e2e-trial-mode.md](/decisions/e2e-trial-mode.md).
+- Visual comparison with the prototype fixed (it rendered the prototype at desktop width) and the Group screen brought in line: header with member picker, member colours, compact challenge list with detail view, feed posts with avatar, kind, time and comments. See [/decisions/e2e-trial-mode.md](decisions/e2e-trial-mode.md).
 
 ## 2026-11-28
-- End-to-end strategy decided: trial mode runs the real migrations in the browser (PGlite) for Playwright. See [/decisions/e2e-trial-mode.md](/decisions/e2e-trial-mode.md).
-- Web Push decided: opt-in after a tap, Home Screen required on iPhone, queue claimed by a per-minute Edge Function. See [/decisions/web-push.md](/decisions/web-push.md).
-- Photo storage decided: private buckets, owner folders, 1600px on-device resize, one-hour signed links. See [/decisions/photo-storage.md](/decisions/photo-storage.md).
+- End-to-end strategy decided: trial mode runs the real migrations in the browser (PGlite) for Playwright. See [/decisions/e2e-trial-mode.md](decisions/e2e-trial-mode.md).
+- Web Push decided: opt-in after a tap, Home Screen required on iPhone, queue claimed by a per-minute Edge Function. See [/decisions/web-push.md](decisions/web-push.md).
+- Photo storage decided: private buckets, owner folders, 1600px on-device resize, one-hour signed links. See [/decisions/photo-storage.md](decisions/photo-storage.md).
 - Leader workspace built: library, members, schedule settings (OpenSpec change add-leader-management-ui).
-- Applied the UI spec: one type scale, 11px floor, 44px tap targets, English metric names. See [/decisions/ui-spec.md](/decisions/ui-spec.md).
+- Applied the UI spec: one type scale, 11px floor, 44px tap targets, English metric names. See [/decisions/ui-spec.md](decisions/ui-spec.md).
 - Demo v4 published to GitHub Pages.
 - Knowledge bundle and OpenSpec baseline created from the prototype.
 
 ## 2026-11-27
-- Calendar home trimmed to essentials; park sessions moved to their own tab; past sessions keep workout history ([/decisions/history-snapshots.md](/decisions/history-snapshots.md)).
+- Calendar home trimmed to essentials; park sessions moved to their own tab; past sessions keep workout history ([/decisions/history-snapshots.md](decisions/history-snapshots.md)).
 - Default park location hidden everywhere.
-- Leader member profile: body metrics follow each member's privacy choice ([/decisions/privacy.md](/decisions/privacy.md)).
+- Leader member profile: body metrics follow each member's privacy choice ([/decisions/privacy.md](decisions/privacy.md)).
 
 ## 2026-11-26
-- Information architecture set by the leader: calendar first ([/product/information-architecture.md](/product/information-architecture.md)).
-- Streak freezes removed ([/decisions/streak-rules.md](/decisions/streak-rules.md)).
-- Members choose their own training days, effective tomorrow ([/decisions/self-schedule.md](/decisions/self-schedule.md)).
-- Commitment challenge "Core 30 ngày" defined ([/decisions/commit-challenge.md](/decisions/commit-challenge.md)).
-- Infrastructure chosen: Supabase Free + Cloudflare Pages ([/decisions/infrastructure.md](/decisions/infrastructure.md)).
-- Process chosen: SDD with OpenSpec, TDD, OKF ([/decisions/process.md](/decisions/process.md)).
+- Information architecture set by the leader: calendar first ([/product/information-architecture.md](product/information-architecture.md)).
+- Streak freezes removed ([/decisions/streak-rules.md](decisions/streak-rules.md)).
+- Members choose their own training days, effective tomorrow ([/decisions/self-schedule.md](decisions/self-schedule.md)).
+- Commitment challenge "Core 30 ngày" defined ([/decisions/commit-challenge.md](decisions/commit-challenge.md)).
+- Infrastructure chosen: Supabase Free + Cloudflare Pages ([/decisions/infrastructure.md](decisions/infrastructure.md)).
+- Process chosen: SDD with OpenSpec, TDD, OKF ([/decisions/process.md](decisions/process.md)).
 
 ## 2026-11-25
 - Project started: calisthenics app for a group of ten friends training at Công viên Lê Văn Tám.

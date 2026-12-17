@@ -26,7 +26,7 @@ tags: [domain, language]
 | Bỏ qua | skip | Not doing one exercise, always with a reason |
 | Hoàn thành | complete | Finishing the day's workout; snapshots it |
 | Nhắc | poke | A nudge to someone who has not confirmed today |
-| Challenge tích lũy / tiến bộ / kiên trì / cam kết | challenge type `total` / `progress` / `consistency` / `commit` | See [/decisions/commit-challenge.md](/decisions/commit-challenge.md) |
+| Challenge tích lũy / tiến bộ / kiên trì / cam kết | challenge type `total` / `progress` / `consistency` / `commit` | See [/decisions/commit-challenge.md](../decisions/commit-challenge.md) |
 | Mã mời | invite code | Seven-day code for joining the group |
 | Đăng nhập bằng Google | Google sign-in | The only way to sign in (change `google-sign-in`) |
 | Vào nhóm | code entry / join | The screen where a signed-in non-member enters `Mã mời` and `Tên hiển thị` |

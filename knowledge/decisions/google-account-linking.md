@@ -8,7 +8,7 @@ tags: [membership, security, auth, architecture]
 
 # Google accounts are never linked by email
 
-Change `google-sign-in` (design in the change's `design.md`). The stakeholder decided on 2026-12-16 that no account is linked by email address ([/decisions/google-sign-in.md](/decisions/google-sign-in.md)).
+Change `google-sign-in` (design in the change's `design.md`). The stakeholder decided on 2026-12-16 that no account is linked by email address ([/decisions/google-sign-in.md](google-sign-in.md)).
 
 **Fact:** Supabase Auth links a new OAuth identity to an existing user that has the same email address (its "automatic linking"; an unconfirmed existing user is taken over too). Supabase documents manual linking as something to turn on, not automatic linking as something to turn off; there is no project setting that disables it. A database trigger on `auth.identities` could refuse the link, but then the sign-in fails instead of creating a new account, and Supabase restricts changes to its `auth` schema.
 

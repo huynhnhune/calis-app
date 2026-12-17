@@ -13,7 +13,7 @@ tags: [architecture]
 **Why:** the iOS app planned for later must behave identically without re-implementing rules in Swift, and no client can bend a rule.
 
 **Consequences:**
-- Every rule has a database test (PGlite, see [/decisions/process.md](/decisions/process.md)).
+- Every rule has a database test (PGlite, see [/decisions/process.md](process.md)).
 - "Today" is computed in the group's time zone, `Asia/Ho_Chi_Minh`.
 - Multi-table writes go through RPCs in one transaction.
 - Monorepo: `apps/web`, `packages/domain`, `supabase/`, `openspec/`, `knowledge/`.

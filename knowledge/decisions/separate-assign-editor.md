@@ -8,7 +8,7 @@ tags: [assignments, ux]
 
 # The Giao bài editor on its own screen, without row moves
 
-Change `separate-assign-editor`. The stakeholder asked on 2026-12-14, after `simplify-workout-assignment` ([/decisions/simplify-assigning.md](/decisions/simplify-assigning.md)) was built. The BR was approved on 2026-12-14; the design is in the change's `design.md`.
+Change `separate-assign-editor`. The stakeholder asked on 2026-12-14, after `simplify-workout-assignment` ([/decisions/simplify-assigning.md](simplify-assigning.md)) was built. The BR was approved on 2026-12-14; the design is in the change's `design.md`.
 
 ## Asked by the stakeholder (2026-12-14)
 - Remove the `↑` `↓` buttons on each exercise row: "tôi thấy nút này không cần thiết, bỏ đi".
