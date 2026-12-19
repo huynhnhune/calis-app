@@ -19,7 +19,7 @@ All are `new`. Use each name as the `it(...)` title.
 - Consistency challenge shows the grid: days 1 and 3 done, 2 and 4 missed, 5 today; also assert `count(*) filter (where state in ('done','today_done'))` = the caller's `challenge_ranking(p_id).value`
 - Rejoining keeps earlier check-ins: pin day 1, 2: `log_challenge`; day 2: `leave_challenge`; day 5: `join_challenge`, then states
 - Total challenge shows no grid: raises `this challenge has no check-in days`
-- Create consistency challenge with a target: saved `target = 26`
+- Create consistency challenge with a target: saved `target = 26` (already holds: the old `create_challenge` passes it, so its test may be green before the feat)
 - Consistency challenge without a target is rejected: target null, 0 and 2.5 each raise; `count(*)` of `challenges` unchanged
 (Their UI and e2e layers belong to FB-4, FB-5 and FB-6.)
 ## Contract (copied from design.md)

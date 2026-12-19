@@ -1,8 +1,8 @@
 ## 1. FB-1 · dev-1 · [db] Database: challenge_days and the consistency target
-- [ ] 1.1 Tests written and seen failing
-- [ ] 1.2 Implementation green
-- [ ] 1.3 QE passed (qe-1)
-- [ ] 1.4 Merged by TL
+- [x] 1.1 Tests written and seen failing
+- [x] 1.2 Implementation green
+- [x] 1.3 QE passed (qe-1)
+- [x] 1.4 Merged by TL
 
 ## 2. FB-2 · dev-2 · [ui] UI plumbing: API, types, fake API, CheckinGrid component, grid CSS
 - [x] 2.1 Tests written and seen failing
