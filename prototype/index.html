@@ -1926,7 +1926,7 @@ document.addEventListener('click',e=>{
   case 'lb':ui.lb=t.dataset.v;break;
   case 'joinc':{const c=S.challenges.find(x=>x.id===id);const i=c.participants.indexOf(m.id);
     if(i<0){c.participants.push(m.id);c.progress[m.id]=c.progress[m.id]||{b:0,v:0,last:null};toast('Đã tham gia '+c.name)}else{c.participants.splice(i,1);toast('Đã rời challenge')}break}
-  case 'logc':{const c=S.challenges.find(x=>x.id===id);const before=rankOf(c,m.id);const p=c.progress[m.id];p.v++;p.last=TODAY;afterLog(c,before);break}
+  case 'logc':{const c=S.challenges.find(x=>x.id===id);const before=rankOf(c,m.id);const p=c.progress[m.id];p.v++;p.last=TODAY;if(c.type==='consistency'){p.days=p.days||[];if(!p.days.includes(TODAY))p.days.push(TODAY)}afterLog(c,before);break}
   case 'rsvp':{const s=S.sessions.find(x=>x.id===id);s.rsvp[m.id]=t.dataset.v;{const dd=dayOf(m.id,s.date);if(t.dataset.v==='yes')dd.mode='park';else if(dd.mode==='park')dd.mode=null}toast(t.dataset.v==='yes'?'Đã báo sẽ đến':'Đã báo không đến');break}
   case 'checkin':{const s=S.sessions.find(x=>x.id===id);if(!s.checkins.includes(m.id)){s.checkins.push(m.id);s.rsvp[m.id]='yes';m.attended=Math.min(8,m.attended+1);
     const f=S.feed.find(p=>p.kind==='meet'&&p.sid===s.id);
@@ -2137,6 +2137,7 @@ document.addEventListener('submit',e=>{
     if(!name)ui.err='Đặt tên cho challenge để mọi người nhận ra.';
     else if(!start||!end||end<start)ui.err='Ngày kết thúc phải sau ngày bắt đầu.';
     else if(!parts.length)ui.err='Mời ít nhất một người tham gia.';
+    else if(type==='consistency'&&!(Number.isInteger(+val('cf-target'))&&+val('cf-target')>0))ui.err='Challenge chăm chỉ cần mục tiêu là số ngày nguyên lớn hơn 0.';
     else{const progress={};parts.forEach(id=>progress[id]={b:0,v:0,last:null});
       const isC=type==='commit';
       S.challenges.unshift({id:'c'+Date.now(),name,type,ex:type==='consistency'||isC?null:val('cf-ex'),start,end,target:+val('cf-target')||0,team:type==='total'?(+val('cf-team')||0):0,by:m.id,desc:val('cf-desc'),reward:val('cf-reward'),participants:isC?[]:parts,progress:isC?{}:progress,prevRank:{},
