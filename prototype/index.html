@@ -810,6 +810,7 @@ function seed(){
     {id:'c3',name:monthName(nStart)+' – Không bỏ buổi',type:'consistency',ex:null,start:nStart,end:nEnd,target:26,team:0,by:'phi',
      desc:'Mỗi ngày hoàn thành bài được giao là một điểm. Ngày nghỉ đã đặt trước không bị tính là bỏ buổi.',reward:'Áo thun nhóm in tên',
      participants:['phi','dong','phat','nhu','becky','dai','nhat'],progress:prog({phi:0,dong:0,phat:0,nhu:0,becky:0,dai:0,nhat:0}),prevRank:{}},
+    {id:'c-chk',name:'Chăm chỉ 30 ngày',type:'consistency',ex:null,start:off(-4),end:off(25),target:26,team:0,by:'phi',participants:['phi','dong','nhat'],progress:{phi:{v:4,days:[off(-4),off(-3),off(-2),off(-1)],last:off(-1)},dong:{v:2,days:[off(-4),off(-2)],last:off(-2)},nhat:{v:1,days:[off(-4)],last:off(-4)}},prevRank:{}},
     {id:'c4',name:monthName(pStart)+' – Squat 3.000',type:'total',ex:'squat',start:pStart,end:pEnd,target:500,team:3000,by:'phi',
      desc:'Cộng dồn squat cả tháng.',reward:'Huy hiệu Chân gỗ lim',
      participants:['phi','leo','dong','phat','nhu','quay'],progress:prog({phi:640,leo:520,dong:505,phat:610,nhu:470,quay:300}),prevRank:{}}
@@ -854,13 +855,13 @@ function seed(){
     const ok={mode:'park',checked:[1,1,1],status:'done'};
     daily[pd]={phi:{...ok},leo:{...ok},nhat:{...ok},dai:{...ok},phat:{...ok,checked:[1,1,0],skips:{2:'Hết giờ, trời tối'}},nhu:{...ok},dong:{...ok,checked:[1,0,1],skips:{1:'Vai trái còn đau'}}};}
   const pokes={};pokes[TODAY]={'phi>leo':1};
-  return{ver:12,seedDate:TODAY,me:'leo',members,challenges,sessions,assignments,feed,daily,pokes,groupStreak:4,groupDone:null};
+  return{ver:13,seedDate:TODAY,me:'leo',members,challenges,sessions,assignments,feed,daily,pokes,groupStreak:4,groupDone:null};
 }
 
 /* ---------- state ---------- */
 const KEY='calis-lvt-proto-v2';
 let S,old=null;
-try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.ver===12&&s.seedDate===TODAY)S=s;else old=s}}catch(e){}
+try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.ver===13&&s.seedDate===TODAY)S=s;else old=s}}catch(e){}
 if(!S){S=seed();if(old){if(old.media)S.media=old.media;if(old.combos)S.combos=old.combos;if(old.lessons)S.lessons=old.lessons;if(old.recurring)S.recurring=old.recurring;if(old.invite)S.invite=old.invite;if(old.plans)S.plans=old.plans}}
 S.media=S.media||{cover:null,avatars:{},album:[]};
 S.combos=S.combos||[{id:'5md',code:'5md',parts:[{ex:'pullup',reps:5},{ex:'pushup',reps:10}]}];
