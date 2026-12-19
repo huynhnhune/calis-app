@@ -1406,7 +1406,7 @@ function vChallenge(c){
   const maxV=Math.max(...rk.map(r=>Math.abs(r[mode])),1e-9);
   const mp=c.progress[m.id];
   const logUI=!joined?'':st!=='live'?'':c.type==='consistency'
-    ?`<button class="btn pri block" data-act="logc" data-id="${c.id}" ${mp&&mp.last===TODAY?'disabled':''}>${mp&&mp.last===TODAY?'Đã điểm danh hôm nay':'Check-in hôm nay'}</button>`
+    ?`<button class="btn pri block" data-act="logc" data-id="${c.id}" ${mp&&mp.last===TODAY?'disabled':''}>${mp&&mp.last===TODAY?'Hôm nay đã check-in':'Check-in hôm nay'}</button>`
     :`<form class="inline-form" data-form="logc" data-id="${c.id}"><input type="number" min="1" id="lg-${c.id}" placeholder="${c.type==='total'?'Số rep vừa làm':'Kết quả mới ('+u+')'}" aria-label="Ghi kết quả"><button class="btn pri">${c.type==='total'?'Cộng thêm':'Ghi kết quả'}</button></form>
       ${c.type==='progress'&&mp?`<p class="small muted">Mốc đầu kỳ của bạn: ${mp.b?mp.b+' '+u:'chưa có, lần ghi đầu tiên sẽ là mốc'} · Hiện tại: ${mp.v} ${u}</p>`:''}`;
   return`<button class="btn ghost" data-act="backc" style="align-self:flex-start">← Tất cả challenge</button>
