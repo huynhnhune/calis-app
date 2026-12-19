@@ -473,9 +473,11 @@ button.pg-h.sel{background:var(--accent-soft);color:var(--accent)}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--sp-3)}
 .rules>div{background:var(--surface-2);border-radius:var(--r-btn);padding:8px 10px;min-width:0}
 .rules p{font-size:var(--fs-small);line-height:var(--lh-small)}
-.commit-bar{position:relative;padding:4px 0}
-.commit-bar .bar{height:10px}
-.cb-mark{position:absolute;top:0;width:3px;height:18px;border-radius:2px;background:var(--fg);transform:translateX(-1px)}
+.checkin-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.checkin-grid li{aspect-ratio:1;min-height:22px;display:grid;place-items:center;border-radius:8px;background:var(--surface-2);color:var(--fg);font-size:12px;line-height:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.checkin-grid li.upcoming{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+.checkin-grid li.done{background:var(--flame);color:var(--on-flame)}
+.checkin-grid li.today{outline:2px solid var(--flame);outline-offset:1px}
 .ba{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
 .ba-i{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0}
 .ba-ph{aspect-ratio:3/4;max-width:100%;border-radius:var(--r-btn);background:var(--surface-2);display:grid;place-items:center;overflow:hidden;border:1px dashed var(--line)}
@@ -826,6 +828,7 @@ function seed(){
     {id:'c3',name:monthName(nStart)+' – Không bỏ buổi',type:'consistency',ex:null,start:nStart,end:nEnd,target:26,team:0,by:'phi',
      desc:'Mỗi ngày hoàn thành bài được giao là một điểm. Ngày nghỉ đã đặt trước không bị tính là bỏ buổi.',reward:'Áo thun nhóm in tên',
      participants:['phi','dong','phat','nhu','becky','dai','nhat'],progress:prog({phi:0,dong:0,phat:0,nhu:0,becky:0,dai:0,nhat:0}),prevRank:{}},
+    {id:'c-chk',name:'Chăm chỉ 30 ngày',type:'consistency',ex:null,start:off(-4),end:off(25),target:26,team:0,by:'phi',participants:['phi','dong','nhat'],progress:{phi:{v:4,days:[off(-4),off(-3),off(-2),off(-1)],last:off(-1)},dong:{v:2,days:[off(-4),off(-2)],last:off(-2)},nhat:{v:1,days:[off(-4)],last:off(-4)}},prevRank:{}},
     {id:'c4',name:monthName(pStart)+' – Squat 3.000',type:'total',ex:'squat',start:pStart,end:pEnd,target:500,team:3000,by:'phi',
      desc:'Cộng dồn squat cả tháng.',reward:'Huy hiệu Chân gỗ lim',
      participants:['phi','leo','dong','phat','nhu','quay'],progress:prog({phi:640,leo:520,dong:505,phat:610,nhu:470,quay:300}),prevRank:{}}
@@ -870,13 +873,13 @@ function seed(){
     const ok={mode:'park',checked:[1,1,1],status:'done'};
     daily[pd]={phi:{...ok},leo:{...ok},nhat:{...ok},dai:{...ok},phat:{...ok,checked:[1,1,0],skips:{2:'Hết giờ, trời tối'}},nhu:{...ok},dong:{...ok,checked:[1,0,1],skips:{1:'Vai trái còn đau'}}};}
   const pokes={};pokes[TODAY]={'phi>leo':1};
-  return{ver:12,seedDate:TODAY,me:'leo',members,challenges,sessions,assignments,feed,daily,pokes,groupStreak:4,groupDone:null};
+  return{ver:13,seedDate:TODAY,me:'leo',members,challenges,sessions,assignments,feed,daily,pokes,groupStreak:4,groupDone:null};
 }
 
 /* ---------- state ---------- */
 const KEY='calis-lvt-proto-v2';
 let S,old=null;
-try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.ver===12&&s.seedDate===TODAY)S=s;else old=s}}catch(e){}
+try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.ver===13&&s.seedDate===TODAY)S=s;else old=s}}catch(e){}
 if(!S){S=seed();if(old){if(old.media)S.media=old.media;if(old.combos)S.combos=old.combos;if(old.lessons)S.lessons=old.lessons;if(old.recurring)S.recurring=old.recurring;if(old.invite)S.invite=old.invite;if(old.plans)S.plans=old.plans}}
 S.media=S.media||{cover:null,avatars:{},album:[]};
 S.combos=S.combos||[{id:'5md',code:'5md',parts:[{ex:'pullup',reps:5},{ex:'pushup',reps:10}]}];
@@ -962,6 +965,15 @@ function commitInfo(c,id){const p=c.progress[id]||{},days=(p.days||[]).filter(d=
   let left=0;if(TODAY<c.start)left=total;else if(TODAY<=c.end)left=between(TODAY,c.end)+1-(days.includes(TODAY)?1:0);
   const need=Math.ceil(c.minRate*total);
   return{done:days.length,total,need,left,rate:elapsed>0?days.length/elapsed:1,possible:days.length+left>=need,pass:days.length>=need}}
+function checkinGrid(c,id){const days=(c.progress[id]||{}).days||[],n=between(c.start,c.end)+1;let h='';
+  for(let i=0;i<n;i++){const ds=iso(parse(c.start).getTime()+i*DAY),dt=parse(ds),done=days.includes(ds),dd=pad(dt.getDate())+'/'+pad(dt.getMonth()+1);
+    let label,cls;
+    if(ds===TODAY){label=done?'hôm nay, đã check-in':'hôm nay, chưa check-in';cls=done?'done today':'today'}
+    else if(ds>TODAY){label='chưa tới';cls='upcoming'}
+    else if(done){label='đã check-in';cls='done'}
+    else{label='không check-in';cls='missed'}
+    h+=`<li aria-label="Ngày ${i+1}, ${dd}: ${label}" class="${cls}">${i+1}</li>`}
+  return`<ol class="checkin-grid" aria-label="Ngày check-in">${h}</ol>`}
 function score(c,id){const p=c.progress[id]||{v:0,b:0};
   if(c.type==='commit'){const ci=commitInfo(c,id);return{abs:ci.done,pct:Math.min(1,ci.rate)}}
   if(c.type==='total')return{abs:p.v,pct:c.target?p.v/c.target:0};
@@ -1380,8 +1392,8 @@ function vCommit(c){
       <p class="small">Để tham gia, nộp <b>ảnh bụng trước khi bắt đầu</b>. Ảnh chỉ bạn và anh Phi Le xem được, không đăng lên bảng tin.</p>
       <label class="btn pri" for="up-cb-${c.id}">Chụp hoặc chọn ảnh để tham gia</label><input type="file" accept="image/*" id="up-cb-${c.id}" hidden></div>`)
    :`<div class="card"><div class="sec-h"><h3>Tiến độ của bạn</h3><span class="pill ${info.pass?'good':info.possible?'acc':'warn'}">${info.pass?'Đã đạt yêu cầu':info.possible?'Đang thực hiện':'Không thể đạt '+pct+'%'}</span></div>
-      <div class="commit-bar"><div class="bar"><i style="width:${info.done/info.total*100}%"></i></div><span class="cb-mark" style="left:${c.minRate*100}%" title="Mốc ${pct}%"></span></div>
-      <p class="small"><b>${info.done}/${info.total} ngày</b> · cần ${info.need} ngày · còn ${info.left} ngày · tỉ lệ hiện tại ${Math.round(info.rate*100)}%</p>
+      ${checkinGrid(c,m.id)}
+      <p class="small"><b>${info.done}/${info.need} ngày</b> cần đạt · còn ${info.left} ngày</p>
       ${!info.possible&&!info.pass?`<div class="note rest-warn">Số ngày còn lại không đủ để đạt ${pct}%. Hình phạt: ${esc(c.penalty)}.</div>`:''}
       ${st==='live'?`<button class="btn pri block" data-act="cday" data-id="${c.id}" ${doneToday?'disabled':''}>${doneToday?'Đã điểm danh hôm nay':'Tập xong bài core hôm nay · Điểm danh'}</button>`:''}
       <div class="ba">
@@ -1410,7 +1422,7 @@ function vChallenge(c){
   const maxV=Math.max(...rk.map(r=>Math.abs(r[mode])),1e-9);
   const mp=c.progress[m.id];
   const logUI=!joined?'':st!=='live'?'':c.type==='consistency'
-    ?`<button class="btn pri block" data-act="logc" data-id="${c.id}" ${mp&&mp.last===TODAY?'disabled':''}>${mp&&mp.last===TODAY?'Đã điểm danh hôm nay':'Điểm danh hôm nay'}</button>`
+    ?`<button class="btn pri block" data-act="logc" data-id="${c.id}" ${mp&&mp.last===TODAY?'disabled':''}>${mp&&mp.last===TODAY?'Hôm nay đã check-in':'Check-in hôm nay'}</button>`
     :`<form class="inline-form" data-form="logc" data-id="${c.id}"><input type="number" min="1" id="lg-${c.id}" placeholder="${c.type==='total'?'Số rep vừa làm':'Kết quả mới ('+u+')'}" aria-label="Ghi kết quả"><button class="btn pri">${c.type==='total'?'Cộng thêm':'Ghi kết quả'}</button></form>
       ${c.type==='progress'&&mp?`<p class="small muted">Mốc đầu kỳ của bạn: ${mp.b?mp.b+' '+u:'chưa có, lần ghi đầu tiên sẽ là mốc'} · Hiện tại: ${mp.v} ${u}</p>`:''}`;
   return`<button class="btn ghost" data-act="backc" style="align-self:flex-start">← Tất cả challenge</button>
@@ -1420,6 +1432,7 @@ function vChallenge(c){
     ${c.desc?`<p>${esc(c.desc)}</p>`:''}
     ${c.reward?`<div class="note"><b>Phần thưởng:</b> ${esc(c.reward)}</div>`:''}
     ${chalStats(c)}
+    ${joined&&c.type==='consistency'?`<div class="sec-h"><h3>Tiến độ của bạn</h3></div>${checkinGrid(c,m.id)}<p class="small"><b>${(mp.days||[]).length}${c.target?'/'+c.target+' ngày</b>':' ngày</b> đã check-in'}</p>`:''}
     ${logUI}
     ${st!=='done'?`<button class="btn ${joined?'':'pri'}" data-act="joinc" data-id="${c.id}">${joined?'Rời challenge':'Tham gia challenge'}</button>`:''}
   </div>
@@ -1929,7 +1942,7 @@ document.addEventListener('click',e=>{
   case 'lb':ui.lb=t.dataset.v;break;
   case 'joinc':{const c=S.challenges.find(x=>x.id===id);const i=c.participants.indexOf(m.id);
     if(i<0){c.participants.push(m.id);c.progress[m.id]=c.progress[m.id]||{b:0,v:0,last:null};toast('Đã tham gia '+c.name)}else{c.participants.splice(i,1);toast('Đã rời challenge')}break}
-  case 'logc':{const c=S.challenges.find(x=>x.id===id);const before=rankOf(c,m.id);const p=c.progress[m.id];p.v++;p.last=TODAY;afterLog(c,before);break}
+  case 'logc':{const c=S.challenges.find(x=>x.id===id);const before=rankOf(c,m.id);const p=c.progress[m.id];p.v++;p.last=TODAY;if(c.type==='consistency'){p.days=p.days||[];if(!p.days.includes(TODAY))p.days.push(TODAY)}afterLog(c,before);break}
   case 'rsvp':{const s=S.sessions.find(x=>x.id===id);s.rsvp[m.id]=t.dataset.v;{const dd=dayOf(m.id,s.date);if(t.dataset.v==='yes')dd.mode='park';else if(dd.mode==='park')dd.mode=null}toast(t.dataset.v==='yes'?'Đã báo sẽ đến':'Đã báo không đến');break}
   case 'checkin':{const s=S.sessions.find(x=>x.id===id);if(!s.checkins.includes(m.id)){s.checkins.push(m.id);s.rsvp[m.id]='yes';m.attended=Math.min(8,m.attended+1);
     const f=S.feed.find(p=>p.kind==='meet'&&p.sid===s.id);
@@ -2140,6 +2153,7 @@ document.addEventListener('submit',e=>{
     if(!name)ui.err='Đặt tên cho challenge để mọi người nhận ra.';
     else if(!start||!end||end<start)ui.err='Ngày kết thúc phải sau ngày bắt đầu.';
     else if(!parts.length)ui.err='Mời ít nhất một người tham gia.';
+    else if(type==='consistency'&&!(Number.isInteger(+val('cf-target'))&&+val('cf-target')>0))ui.err='Challenge chăm chỉ cần mục tiêu là số ngày nguyên lớn hơn 0.';
     else{const progress={};parts.forEach(id=>progress[id]={b:0,v:0,last:null});
       const isC=type==='commit';
       S.challenges.unshift({id:'c'+Date.now(),name,type,ex:type==='consistency'||isC?null:val('cf-ex'),start,end,target:+val('cf-target')||0,team:type==='total'?(+val('cf-team')||0):0,by:m.id,desc:val('cf-desc'),reward:val('cf-reward'),participants:isC?[]:parts,progress:isC?{}:progress,prevRank:{},
