@@ -1,5 +1,10 @@
 # Log
 
+## 2026-12-19
+- BR of change `challenge-checkin-grid` approved by the stakeholder: a read-only check-in grid on commit and consistency challenges; a consistency challenge's line reads `{x}/{target} ngày`, so a new consistency challenge requires a target (whole number above 0); rejoining keeps earlier check-ins and the days away read `không check-in`. [/decisions/challenge-checkin-grid.md](decisions/challenge-checkin-grid.md) is now stable.
+- GATE 1 answers for `challenge-checkin-grid`: build it, the grid replaces the progress bar, consistency challenges get it too, a checked-in day follows the app's current flame done/today style, a missed day looks neutral, every day is shown. The decision stays draft until the BR is approved ([/decisions/challenge-checkin-grid.md](decisions/challenge-checkin-grid.md)).
+- Change `challenge-checkin-grid` proposed: the stakeholder showed a 30-day check-in grid from another app and asked the team to assess adding one. The PO proposes a read-only grid of the viewer's own days on commit challenges, replacing the progress bar; five questions are open ([/decisions/challenge-checkin-grid.md](decisions/challenge-checkin-grid.md), draft).
+
 ## 2026-12-17
 - Repository made public so the stakeholder and collaborators can read the specs on GitHub. Links in this bundle are now relative to each file (`../decisions/x.md`) instead of bundle-root (`/decisions/x.md`), which GitHub resolved to 404; `scripts/okf_check.py` now fails on root-relative or broken links.
 
