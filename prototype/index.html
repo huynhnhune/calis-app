@@ -1376,8 +1376,8 @@ function vCommit(c){
       <p class="small">Để tham gia, nộp <b>ảnh bụng trước khi bắt đầu</b>. Ảnh chỉ bạn và anh Phi Le xem được, không đăng lên bảng tin.</p>
       <label class="btn pri" for="up-cb-${c.id}">Chụp hoặc chọn ảnh để tham gia</label><input type="file" accept="image/*" id="up-cb-${c.id}" hidden></div>`)
    :`<div class="card"><div class="sec-h"><h3>Tiến độ của bạn</h3><span class="pill ${info.pass?'good':info.possible?'acc':'warn'}">${info.pass?'Đã đạt yêu cầu':info.possible?'Đang thực hiện':'Không thể đạt '+pct+'%'}</span></div>
-      <div class="commit-bar"><div class="bar"><i style="width:${info.done/info.total*100}%"></i></div><span class="cb-mark" style="left:${c.minRate*100}%" title="Mốc ${pct}%"></span></div>
-      <p class="small"><b>${info.done}/${info.total} ngày</b> · cần ${info.need} ngày · còn ${info.left} ngày · tỉ lệ hiện tại ${Math.round(info.rate*100)}%</p>
+      ${checkinGrid(c,m.id)}
+      <p class="small"><b>${info.done}/${info.need} ngày</b> cần đạt · còn ${info.left} ngày</p>
       ${!info.possible&&!info.pass?`<div class="note rest-warn">Số ngày còn lại không đủ để đạt ${pct}%. Hình phạt: ${esc(c.penalty)}.</div>`:''}
       ${st==='live'?`<button class="btn pri block" data-act="cday" data-id="${c.id}" ${doneToday?'disabled':''}>${doneToday?'Đã điểm danh hôm nay':'Tập xong bài core hôm nay · Điểm danh'}</button>`:''}
       <div class="ba">
