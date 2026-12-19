@@ -11,10 +11,10 @@
 - [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-3 · [proto] Prototype: check-in grid, consistency seed row, target check
-- [ ] 3.1 Prototype edited as the card says (grid, seed row, logc, form check)
-- [ ] 3.2 Demo and Chakra build rebuilt
-- [ ] 3.3 QE passed (qe-2)
-- [ ] 3.4 Merged by TL
+- [x] 3.1 Prototype edited as the card says (grid, seed row, logc, form check)
+- [x] 3.2 Demo and Chakra build rebuilt
+- [x] 3.3 QE passed (qe-2)
+- [x] 3.4 Merged by TL
 
 ## 4. FB-4 · dev-2 · [ui] Card: grid on commit challenges, replacing the progress bar
 - [ ] 4.1 Tests written and seen failing
