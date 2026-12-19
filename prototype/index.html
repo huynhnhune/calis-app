@@ -459,9 +459,11 @@ button.pg-h.sel{background:var(--accent-soft);color:var(--accent)}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--sp-3)}
 .rules>div{background:var(--surface-2);border-radius:var(--r-btn);padding:8px 10px;min-width:0}
 .rules p{font-size:var(--fs-small);line-height:var(--lh-small)}
-.commit-bar{position:relative;padding:4px 0}
-.commit-bar .bar{height:10px}
-.cb-mark{position:absolute;top:0;width:3px;height:18px;border-radius:2px;background:var(--fg);transform:translateX(-1px)}
+.checkin-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.checkin-grid li{aspect-ratio:1;min-height:22px;display:grid;place-items:center;border-radius:8px;background:var(--surface-2);color:var(--fg);font-size:12px;line-height:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.checkin-grid li.upcoming{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+.checkin-grid li.done{background:var(--flame);color:var(--on-flame)}
+.checkin-grid li.today{outline:2px solid var(--flame);outline-offset:1px}
 .ba{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
 .ba-i{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0}
 .ba-ph{aspect-ratio:3/4;max-width:100%;border-radius:var(--r-btn);background:var(--surface-2);display:grid;place-items:center;overflow:hidden;border:1px dashed var(--line)}
@@ -947,6 +949,15 @@ function commitInfo(c,id){const p=c.progress[id]||{},days=(p.days||[]).filter(d=
   let left=0;if(TODAY<c.start)left=total;else if(TODAY<=c.end)left=between(TODAY,c.end)+1-(days.includes(TODAY)?1:0);
   const need=Math.ceil(c.minRate*total);
   return{done:days.length,total,need,left,rate:elapsed>0?days.length/elapsed:1,possible:days.length+left>=need,pass:days.length>=need}}
+function checkinGrid(c,id){const days=(c.progress[id]||{}).days||[],n=between(c.start,c.end)+1;let h='';
+  for(let i=0;i<n;i++){const ds=iso(parse(c.start).getTime()+i*DAY),dt=parse(ds),done=days.includes(ds),dd=pad(dt.getDate())+'/'+pad(dt.getMonth()+1);
+    let label,cls;
+    if(ds===TODAY){label=done?'hôm nay, đã check-in':'hôm nay, chưa check-in';cls=done?'done today':'today'}
+    else if(ds>TODAY){label='chưa tới';cls='upcoming'}
+    else if(done){label='đã check-in';cls='done'}
+    else{label='không check-in';cls='missed'}
+    h+=`<li aria-label="Ngày ${i+1}, ${dd}: ${label}" class="${cls}">${i+1}</li>`}
+  return`<ol class="checkin-grid" aria-label="Ngày check-in">${h}</ol>`}
 function score(c,id){const p=c.progress[id]||{v:0,b:0};
   if(c.type==='commit'){const ci=commitInfo(c,id);return{abs:ci.done,pct:Math.min(1,ci.rate)}}
   if(c.type==='total')return{abs:p.v,pct:c.target?p.v/c.target:0};
