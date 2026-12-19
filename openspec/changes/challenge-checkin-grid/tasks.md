@@ -1,0 +1,40 @@
+## 1. FB-1 · dev-1 · [db] Database: challenge_days and the consistency target
+- [ ] 1.1 Tests written and seen failing
+- [ ] 1.2 Implementation green
+- [ ] 1.3 QE passed (qe-1)
+- [ ] 1.4 Merged by TL
+
+## 2. FB-2 · dev-2 · [ui] UI plumbing: API, types, fake API, CheckinGrid component, grid CSS
+- [ ] 2.1 Tests written and seen failing
+- [ ] 2.2 Implementation green
+- [ ] 2.3 QE passed (qe-2)
+- [ ] 2.4 Merged by TL
+
+## 3. FB-3 · dev-3 · [proto] Prototype: check-in grid, consistency seed row, target check
+- [ ] 3.1 Prototype edited as the card says (grid, seed row, logc, form check)
+- [ ] 3.2 Demo and Chakra build rebuilt
+- [ ] 3.3 QE passed (qe-2)
+- [ ] 3.4 Merged by TL
+
+## 4. FB-4 · dev-2 · [ui] Card: grid on commit challenges, replacing the progress bar
+- [ ] 4.1 Tests written and seen failing
+- [ ] 4.2 Implementation green
+- [ ] 4.3 QE passed (qe-2)
+- [ ] 4.4 Merged by TL
+
+## 5. FB-5 · dev-1 · [ui] Card: consistency grid and summary line, create form target
+- [ ] 5.1 Tests written and seen failing
+- [ ] 5.2 Implementation green
+- [ ] 5.3 QE passed (qe-2)
+- [ ] 5.4 Merged by TL
+
+## 6. FB-6 · dev-3 · [e2e] Seed and e2e: consistency challenge for Đông, journeys, layout
+- [ ] 6.1 Tests written and seen failing
+- [ ] 6.2 Implementation green
+- [ ] 6.3 QE passed (qe-2)
+- [ ] 6.4 Merged by TL
+
+## 7. Close
+- [ ] 7.1 Integration test passed (qe-1 functional, qe-2 experience), including manual check M1 (today follows Vietnam time at 00:30, trial mode between 00:00 and 06:59) and the parity run after rebuilding demo and Chakra
+- [ ] 7.2 Overview, log and UI spec updated
+- [ ] 7.3 Report written and change archived
