@@ -138,9 +138,14 @@ export interface Challenge {
   lessonId?: string | null;
   description?: string | null;
   reward?: string | null;
+  /** Consistency challenges the member has joined: their check-in day count (challenge_ranking value); otherwise null. */
+  myCheckins?: number | null;
 }
 
 export interface ChallengeRank { userId: string; value: number | null; percent: number | null; rank: number }
+
+export type CheckinDayState = 'done' | 'missed' | 'today_open' | 'today_done' | 'upcoming';
+export interface CheckinDay { n: number; day: string; state: CheckinDayState }
 
 export interface NewChallenge {
   name: string;
@@ -245,6 +250,8 @@ export interface Api {
   poke(userId: string): Promise<void>;
   challenges(): Promise<Challenge[]>;
   challengeRanking(id: string): Promise<ChallengeRank[]>;
+  /** The member's own day states for a joined commit or consistency challenge (challenge_days). */
+  challengeDays(id: string): Promise<CheckinDay[]>;
   /** Leader only. */
   createChallenge(c: NewChallenge): Promise<string>;
   /** A commit challenge needs the id of a before photo from uploadPhoto. */
