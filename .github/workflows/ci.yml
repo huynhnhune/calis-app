@@ -19,6 +19,8 @@ jobs:
         env: { VITE_SUPABASE_URL: https://example.supabase.co, VITE_SUPABASE_ANON_KEY: ci }
       # Trial mode must never reach production (knowledge/decisions/e2e-trial-mode.md).
       - run: "! grep -rqiE 'pglite|create table public\\.groups' apps/web/dist"
+      # The iOS bridge must never reach the web build (knowledge/decisions/ios-shell.md).
+      - run: "! grep -rqi 'capacitor' apps/web/dist"
 
   e2e:
     runs-on: ubuntu-latest
