@@ -5,10 +5,10 @@
 - [x] 1.4 Merged by TL
 
 ## 2. FB-2 · dev-1 · [db] APNs devices in the database (wave 1)
-- [ ] 2.1 Tests written and seen failing
-- [ ] 2.2 Implementation green
-- [ ] 2.3 QE passed (qe-1)
-- [ ] 2.4 Merged by TL
+- [x] 2.1 Tests written and seen failing
+- [x] 2.2 Implementation green
+- [x] 2.3 QE passed (qe-1)
+- [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-2 · [db] APNs delivery in send-push (wave 1)
 - [ ] 3.1 Tests written and seen failing
