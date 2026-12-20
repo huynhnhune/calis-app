@@ -154,6 +154,51 @@ test('Minimum no longer reachable', async ({ page }) => {
   await expect(card).toContainText('Không còn đủ ngày để đạt mức tối thiểu.');
 });
 
+test('Checked-in days and missed days', async ({ page }) => {
+  await openAs(page, 'Đông', 'group');
+  await page.getByRole('tab', { name: 'Challenge' }).click();
+  await page.getByRole('button', { name: /Core 30 ngày/ }).click();
+  const card = page.getByRole('article', { name: 'Core 30 ngày' });
+  await expect(card.getByRole('listitem', { name: /^Ngày 1, \d{2}\/\d{2}: không check-in$/ })).toBeVisible();
+  await expect(card.getByRole('listitem', { name: /^Ngày 2, \d{2}\/\d{2}: không check-in$/ })).toBeVisible();
+});
+
+test('Today before check-in and upcoming days', async ({ page }) => {
+  await openAs(page, 'Đông', 'group');
+  await page.getByRole('tab', { name: 'Challenge' }).click();
+  await page.getByRole('button', { name: /Core 30 ngày/ }).click();
+  const card = page.getByRole('article', { name: 'Core 30 ngày' });
+  await expect(card.getByRole('listitem', { name: /^Ngày 3, \d{2}\/\d{2}: hôm nay, chưa check-in$/ })).toBeVisible();
+  await expect(card.getByRole('listitem', { name: /^Ngày 4, \d{2}\/\d{2}: chưa tới$/ })).toBeVisible();
+});
+
+test('Check-in marks today in the grid', async ({ page }) => {
+  await openAs(page, 'Đông', 'group');
+  await page.getByRole('tab', { name: 'Challenge' }).click();
+  await page.getByRole('button', { name: /Core 30 ngày/ }).click();
+  const card = page.getByRole('article', { name: 'Core 30 ngày' });
+  await card.getByRole('button', { name: 'Check-in hôm nay' }).click();
+  await expect(card.getByRole('listitem', { name: /^Ngày 3, \d{2}\/\d{2}: hôm nay, đã check-in$/ })).toBeVisible();
+});
+
+test('Grid shows only my own days', async ({ page }) => {
+  await openAs(page, 'Đông', 'group');
+  await page.getByRole('tab', { name: 'Challenge' }).click();
+  await page.getByRole('button', { name: /Core 30 ngày/ }).click();
+  const card = page.getByRole('article', { name: 'Core 30 ngày' });
+  await expect(card.getByRole('listitem', { name: /^Ngày 2, \d{2}\/\d{2}: không check-in$/ })).toBeVisible();
+});
+
+test('Grid replaces the progress bar', async ({ page }) => {
+  await openAs(page, 'Đông', 'group');
+  await page.getByRole('tab', { name: 'Challenge' }).click();
+  await page.getByRole('button', { name: /Thử thách 23 ngày/ }).click();
+  const card = page.getByRole('article', { name: 'Thử thách 23 ngày' });
+  await expect(card.getByText('Không thể đạt 96%', { exact: true })).toBeVisible();
+  await expect(card).toContainText('12/23 ngày cần đạt · còn 10 ngày');
+  await expect(card.locator('[title="Mốc 96%"]')).toHaveCount(0);
+});
+
 test('album photo is resized to 1600px before upload', async ({ page }) => {
   await openAs(page, 'Leo', 'group');
   await page.getByRole('tab', { name: 'Album' }).click();
