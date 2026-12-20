@@ -54,6 +54,7 @@ export function errorText(e: unknown): string {
   if (m.includes('before photo')) return 'Cần gửi ảnh trước khi tham gia.';
   if (m.includes('last three days')) return 'Ảnh sau mở trong 3 ngày cuối của challenge.';
   if (m.includes('check in to the session')) return 'Check-in buổi tập trước khi thêm ảnh.';
+  if (m.includes('target in whole days')) return 'Challenge chăm chỉ cần mục tiêu là số ngày nguyên lớn hơn 0.';
   if (m.includes('not running') || m.includes('has ended')) return 'Challenge chưa bắt đầu hoặc đã kết thúc.';
   if (m.includes('decode') || m.includes('encode')) return 'Không đọc được ảnh này, thử ảnh khác nhé.';
   return 'Có lỗi xảy ra, thử lại sau nhé.';
