@@ -17,10 +17,10 @@
 - [x] 3.4 Merged by TL
 
 ## 4. FB-4 · dev-2 · [ui] Card: grid on commit challenges, replacing the progress bar
-- [ ] 4.1 Tests written and seen failing
-- [ ] 4.2 Implementation green
-- [ ] 4.3 QE passed (qe-2)
-- [ ] 4.4 Merged by TL
+- [x] 4.1 Tests written and seen failing
+- [x] 4.2 Implementation green
+- [x] 4.3 QE passed (qe-2) (browser checks not run: Đông walk-through, computed styles at 320/360/768px light and dark, focus and click; carried to integration QE 7.1)
+- [x] 4.4 Merged by TL
 
 ## 5. FB-5 · dev-1 · [ui] Card: consistency grid and summary line, create form target
 - [ ] 5.1 Tests written and seen failing
