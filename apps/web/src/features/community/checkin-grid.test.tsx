@@ -1,5 +1,5 @@
 // spec: challenges (Check-in day grid, Check-in grid on the card, Check-in updates the grid, Check-in grid is read-only and personal, Grid on commit and consistency challenges, Consistency challenge target) — change challenge-checkin-grid
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, phi } from '../../test/fakeApi';
@@ -202,5 +202,94 @@ describe('Check-in grid on the card', () => {
     expect(document.querySelector('[title^="Mốc"]')).toBeNull();
     expect(screen.getByText('Không thể đạt 96%')).toBeInTheDocument();
     expect(screen.getByRole('article', { name: 'Thử thách 23 ngày' })).toHaveTextContent('12/23 ngày cần đạt · còn 10 ngày');
+  });
+});
+
+const consistency = (patch: Partial<Challenge> = {}): Challenge => core({
+  id: 'cons', name: 'Chăm chỉ 26 ngày', type: 'consistency', minRate: null, penalty: null, progress: null,
+  target: 26, myCheckins: 2, joined: true, startDay: '2026-11-22', endDay: '2026-12-21', ...patch,
+});
+
+describe('Consistency challenge grid and target', () => {
+  it('Consistency challenge shows the grid', async () => {
+    vi.mocked(h.api.challenges).mockResolvedValue([consistency()]);
+    vi.mocked(h.api.challengeDays).mockResolvedValue(days('2026-11-22', 26, [1, 3], 5));
+    await openChallenge(/Chăm chỉ 26 ngày/);
+    const cells = within(await grid()).getAllByRole('listitem');
+    expect(cells).toHaveLength(26);
+    expect(cells[0]).toHaveAccessibleName('Ngày 1, 22/11: đã check-in');
+    expect(cells[1]).toHaveAccessibleName('Ngày 2, 23/11: không check-in');
+    expect(cells[4]).toHaveAccessibleName('Ngày 5, 26/11: hôm nay, chưa check-in');
+  });
+
+  it('Consistency summary line shows the target', async () => {
+    vi.mocked(h.api.challenges).mockResolvedValue([consistency()]);
+    vi.mocked(h.api.challengeDays).mockResolvedValue(days('2026-11-22', 26, [1, 3], 5));
+    await openChallenge(/Chăm chỉ 26 ngày/);
+    const list = await grid();
+    const line = screen.getByText('2/26 ngày').closest('p')!;
+    const button = screen.getByRole('button', { name: 'Check-in hôm nay' });
+    expect(screen.getByRole('heading', { name: 'Tiến độ của bạn' })).toBeInTheDocument();
+    expect(screen.queryByText('Đang thực hiện')).toBeNull();
+    expect(screen.queryByText('Đã đạt yêu cầu')).toBeNull();
+    expect(screen.queryByText('Không thể đạt')).toBeNull();
+    expect(list.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(line.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('Leaving a consistency challenge hides the grid', async () => {
+    let joined = true;
+    vi.mocked(h.api.challenges).mockImplementation(async () => [consistency({ joined })]);
+    vi.mocked(h.api.leaveChallenge).mockImplementation(async () => { joined = false; });
+    vi.mocked(h.api.challengeDays).mockResolvedValue(days('2026-11-22', 26, [1, 3], 5));
+    const user = await openChallenge(/Chăm chỉ 26 ngày/);
+    await grid();
+    await user.click(screen.getByRole('button', { name: 'Rời challenge' }));
+    expect(h.api.leaveChallenge).toHaveBeenCalledWith('cons');
+    await waitFor(() => expect(screen.queryByRole('list', { name: 'Ngày check-in' })).toBeNull());
+    expect(screen.getByRole('button', { name: 'Tham gia challenge' })).toBeInTheDocument();
+  });
+
+  it('Old consistency challenge without a target', async () => {
+    vi.mocked(h.api.challenges).mockResolvedValue([consistency({ target: null })]);
+    vi.mocked(h.api.challengeDays).mockResolvedValue(days('2026-11-22', 26, [1, 3], 5));
+    await openChallenge(/Chăm chỉ 26 ngày/);
+    await grid();
+    expect(screen.getByRole('article', { name: 'Chăm chỉ 26 ngày' })).toHaveTextContent('2 ngày đã check-in');
+    expect(screen.queryByText(/\/26 ngày/)).toBeNull();
+  });
+
+  it('Create form asks for a consistency target', async () => {
+    h.api = fakeApi(phi);
+    const user = await open('Challenge');
+    await user.click(await screen.findByRole('button', { name: '+ Tạo challenge' }));
+    await user.type(screen.getByLabelText('Tên challenge'), 'Chăm chỉ 26 ngày');
+    expect(screen.queryByLabelText('Mục tiêu (số ngày)')).toBeNull();
+    await user.selectOptions(screen.getByLabelText('Loại'), 'consistency');
+    const target = screen.getByLabelText('Mục tiêu (số ngày)');
+    const create = screen.getByRole('button', { name: 'Tạo challenge' });
+    expect(create).toBeDisabled();
+    await user.type(target, '0');
+    expect(create).toBeDisabled();
+    await user.clear(target);
+    await user.type(target, '2.5');
+    expect(create).toBeDisabled();
+    await user.clear(target);
+    await user.type(target, '26');
+    expect(create).toBeEnabled();
+  });
+
+  it('Create consistency challenge with a target', async () => {
+    h.api = fakeApi(phi);
+    vi.mocked(h.api.challenges).mockResolvedValue([consistency({ joined: true, myCheckins: 0, target: 26 })]);
+    const user = await open('Challenge');
+    await user.click(await screen.findByRole('button', { name: '+ Tạo challenge' }));
+    await user.type(screen.getByLabelText('Tên challenge'), 'Chăm chỉ 26 ngày');
+    await user.selectOptions(screen.getByLabelText('Loại'), 'consistency');
+    await user.type(screen.getByLabelText('Mục tiêu (số ngày)'), '26');
+    await user.click(screen.getByRole('button', { name: 'Tạo challenge' }));
+    expect(h.api.createChallenge).toHaveBeenCalledWith(expect.objectContaining({ type: 'consistency', target: 26 }));
+    await user.click(await screen.findByRole('button', { name: /Chăm chỉ 26 ngày/ }));
+    expect(await screen.findByText('0/26 ngày')).toBeInTheDocument();
   });
 });
