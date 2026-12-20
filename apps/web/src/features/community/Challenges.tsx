@@ -13,6 +13,7 @@ import { Avatar } from '../../shared/Avatar';
 import { errorText, SECTION_NAME } from '../../shared/labels';
 import { PhotoImg, PhotoPicker } from '../../shared/PhotoParts';
 import { useMe } from '../../shared/useMe';
+import { CheckinGrid } from './CheckinGrid';
 
 const TYPE_NAME: Record<ChallengeType, string> = {
   commit: 'Cam kết (tỉ lệ tối thiểu, ảnh trước/sau)', total: 'Tổng số rep', progress: 'Tiến bộ (%)', consistency: 'Chăm chỉ (số ngày)',
@@ -105,6 +106,8 @@ function ChallengeCard({ c }: { c: Challenge }) {
   const lessons = useQuery({ queryKey: ['lessons'], queryFn: () => api.lessons(), enabled: Boolean(commit && c.lessonId) });
   const participantPhotos = useQuery({ queryKey: ['challenges', c.id, 'photos'], queryFn: () => api.challengeParticipantPhotos(c.id),
     enabled: commit && me.data?.role === 'leader' });
+  const gridOn = c.joined && (commit || c.type === 'consistency');
+  const grid = useQuery({ queryKey: ['challenges', c.id, 'days'], queryFn: () => api.challengeDays(c.id), enabled: gridOn });
   const lesson = lessons.data?.find((l) => l.id === c.lessonId);
 
   return (
@@ -132,8 +135,9 @@ function ChallengeCard({ c }: { c: Challenge }) {
       {p && (
         <>
           <div className="sec-h"><h3>Tiến độ của bạn</h3><span className={`pill ${p.passed ? 'good' : p.possible ? 'acc' : 'warn'}`}>{p.passed ? 'Đã đạt yêu cầu' : p.possible ? 'Đang thực hiện' : `Không thể đạt ${minimum}%`}</span></div>
-          <div className="commit-progress"><div className="bar"><i style={{ width: `${(p.done / p.total) * 100}%` }} /></div>
-            <span style={{ left: `${minimum}%` }} title={`Mốc ${minimum}%`} /></div>
+          {gridOn && grid.isPending && <p className="small muted">Đang tải ngày check-in…</p>}
+          {gridOn && grid.error && <p className="err" role="alert">{errorText(grid.error)}</p>}
+          {gridOn && grid.data && <CheckinGrid days={grid.data} />}
           <p className="small"><b>{`${p.done}/${p.need} ngày`}</b> cần đạt · còn {p.daysLeft} ngày</p>
           {ended ? <p className={`small ${p.passed ? 'good' : 'warn'}`}>{p.passed ? 'Bạn đã đạt mức tối thiểu.' : `Chưa đạt. Hình phạt: ${c.penalty}`}</p>
             : !p.possible && <p className="small warn">Không còn đủ ngày để đạt mức tối thiểu. Hình phạt: {c.penalty}</p>}
