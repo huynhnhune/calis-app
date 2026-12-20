@@ -125,7 +125,8 @@ describe('Check-in grid on the card', () => {
   });
 
   it('Grid appears right after joining', async () => {
-    vi.mocked(h.api.challenges).mockResolvedValueOnce([core({ joined: false })]).mockResolvedValue([core({ joined: true, progress })]);
+    vi.mocked(h.api.challenges).mockResolvedValue([core({ joined: false })]);
+    vi.mocked(h.api.joinChallenge).mockImplementation(async () => { vi.mocked(h.api.challenges).mockResolvedValue([core({ joined: true, progress })]); });
     vi.mocked(h.api.challengeDays).mockResolvedValue(days('2026-11-20', 30, [], 7));
     const user = await openChallenge();
     expect(screen.queryByRole('list', { name: 'Ngày check-in' })).toBeNull();
@@ -135,8 +136,12 @@ describe('Check-in grid on the card', () => {
   });
 
   it('Check-in marks today in the grid', async () => {
-    vi.mocked(h.api.challenges).mockResolvedValueOnce([core({ joined: true, progress })]).mockResolvedValue([core({ joined: true, progress, checkedToday: true })]);
-    vi.mocked(h.api.challengeDays).mockResolvedValueOnce(days('2026-11-20', 30, [], 7)).mockResolvedValue(days('2026-11-20', 30, [7], 7));
+    vi.mocked(h.api.challenges).mockResolvedValue([core({ joined: true, progress })]);
+    vi.mocked(h.api.logChallenge).mockImplementation(async () => {
+      vi.mocked(h.api.challenges).mockResolvedValue([core({ joined: true, progress, checkedToday: true })]);
+      vi.mocked(h.api.challengeDays).mockResolvedValue(days('2026-11-20', 30, [7], 7));
+    });
+    vi.mocked(h.api.challengeDays).mockResolvedValue(days('2026-11-20', 30, [], 7));
     const user = await openChallenge();
     await user.click(await screen.findByRole('button', { name: 'Check-in hôm nay' }));
     expect(h.api.logChallenge).toHaveBeenCalledWith('core', 1);
