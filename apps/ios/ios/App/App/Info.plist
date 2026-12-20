@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>vi</string>
 	<key>CFBundleDisplayName</key>
         <string>Calis LVT</string>
 	<key>CFBundleExecutable</key>
@@ -36,8 +36,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
@@ -48,5 +46,13 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Chụp ảnh để đăng lên nhóm hoặc thử thách.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Chọn ảnh để đăng lên nhóm hoặc thử thách.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>CalisApnsEnvironment</key>
+	<string>$(APNS_ENVIRONMENT)</string>
 </dict>
 </plist>
