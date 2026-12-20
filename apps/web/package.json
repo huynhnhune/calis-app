@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.json && vite build",
+    "build:ios": "VITE_IOS=1 tsc -p tsconfig.json && VITE_IOS=1 vite build --mode ios --outDir dist-ios",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json && tsc -p e2e/tsconfig.json",
@@ -32,6 +33,9 @@
     "vite": "^8.4.0"
   },
   "dependencies": {
+    "@capacitor/core": "9.2.0",
+    "@capacitor/preferences": "9.0.2",
+    "@capacitor/push-notifications": "9.0.2",
     "@chakra-ui/react": "^3.38.0",
     "@electric-sql/pglite": "^0.6.1",
     "@emotion/react": "^11.14.0",
