@@ -13,6 +13,8 @@ const SCREENS: Array<[string, string, string, Step[]]> = [
   ['Tập chung', 'Leo', 'schedule', []],
   ['Nhóm, bảng tin', 'Leo', 'group', []],
   ['Nhóm, challenge', 'Leo', 'group', [press('Challenge')]],
+  ['Nhóm, challenge cam kết', 'Đông', 'group', [press('Challenge'), (p) => p.getByRole('button', { name: /Thử thách 23 ngày/ }).click()]],
+  ['Nhóm, challenge chăm chỉ', 'Đông', 'group', [press('Challenge'), (p) => p.getByRole('button', { name: /Chăm chỉ 30 ngày/ }).click()]],
   ['Nhóm, album', 'Leo', 'group', [press('Album')]],
   ['Tôi', 'Leo', 'me', [press('Ngày tập'), press('Thông báo')]],
   ['Giao bài, kế hoạch', 'Phi Le', 'assign', []],
