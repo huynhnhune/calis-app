@@ -1,8 +1,10 @@
 // spec: notifications / Delivery — Message text, Gone device (change add-push-notifications)
+//   Delivery to the iOS app (change ios-app-testflight): "Web and iOS devices both receive", "Uninstalled iOS app is removed", "Web hint leaves the web device on".
 import { describe, expect, it, vi } from 'vitest';
 import { deliver, messageFor, type Subscription } from '../functions/send-push/deliver';
 
-const sub = (id: string): Subscription => ({ id, endpoint: `https://push/${id}`, p256dh: 'k', auth: 'a' });
+const sub = (id: string): Subscription => ({ id, endpoint: `https://push/${id}`, kind: 'web', p256dh: 'k', auth: 'a', apns_environment: null });
+const apnsSub = (id: string): Subscription => ({ id, endpoint: 'ab'.repeat(32), kind: 'apns', p256dh: null, auth: null, apns_environment: 'sandbox' });
 
 describe('send-push', () => {
   it('Message text', () => {
@@ -52,5 +54,59 @@ describe('send-push', () => {
     );
     expect(remove).not.toHaveBeenCalled();
     expect(result).toEqual({ sent: 0, removed: 0, failed: 1 });
+  });
+
+  it('Web and iOS devices both receive', async () => {
+    const send = vi.fn(async (_s: Subscription, _message: string) => undefined);
+    const remove = vi.fn(async () => undefined);
+    const result = await deliver(
+      [{ id: 3, user_id: 'becky', kind: 'reminder', payload: {} }],
+      { subscriptionsOf: async () => [sub('w'), apnsSub('a')], send, remove },
+    );
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[0]![0].id).toBe('w');
+    expect(send.mock.calls[1]![0].id).toBe('a');
+    expect(result).toEqual({ sent: 2, removed: 0, failed: 0 });
+  });
+
+  it('Uninstalled iOS app is removed', async () => {
+    const run = async (error: Record<string, unknown> | null) => {
+      const send = vi.fn(async (s: Subscription, _message: string) => {
+        if (s.kind === 'apns' && error) throw Object.assign(new Error('apns'), error);
+      });
+      const remove = vi.fn(async (_s: Subscription) => undefined);
+      const result = await deliver(
+        [{ id: 4, user_id: 'becky', kind: 'reminder', payload: {} }],
+        { subscriptionsOf: async () => [apnsSub('a'), sub('w')], send, remove },
+      );
+      return { send, remove, result };
+    };
+
+    const unregistered = await run({ statusCode: 410, reason: 'Unregistered' });
+    expect(unregistered.remove).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+    expect(unregistered.send.mock.calls[1]![0].id).toBe('w');
+    expect(unregistered.result).toEqual({ sent: 1, removed: 1, failed: 0 });
+
+    const badToken = await run({ statusCode: 400, reason: 'BadDeviceToken' });
+    expect(badToken.remove).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+    expect(badToken.result).toEqual({ sent: 1, removed: 1, failed: 0 });
+
+    const otherTopic = await run({ statusCode: 400, reason: 'DeviceTokenNotForTopic' });
+    expect(otherTopic.remove).not.toHaveBeenCalled();
+    expect(otherTopic.result).toEqual({ sent: 1, removed: 0, failed: 1 });
+  });
+
+  it('Web hint leaves the web device on', async () => {
+    const send = vi.fn(async (_s: Subscription, _message: string) => undefined);
+    const remove = vi.fn(async () => undefined);
+    const result = await deliver(
+      [{ id: 5, user_id: 'leo', kind: 'poke', payload: {} }],
+      { subscriptionsOf: async () => [sub('w'), apnsSub('a')], send, remove },
+    );
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[0]![0].id).toBe('w');
+    expect(send.mock.calls[1]![0].id).toBe('a');
+    expect(remove).not.toHaveBeenCalled();
+    expect(result).toEqual({ sent: 2, removed: 0, failed: 0 });
   });
 });
