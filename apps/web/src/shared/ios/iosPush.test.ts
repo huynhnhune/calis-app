@@ -30,8 +30,8 @@ beforeEach(() => {
   store.clear();
   vi.mocked(PushNotifications.checkPermissions).mockReset().mockResolvedValue({ receive: 'prompt' } as never);
   vi.mocked(PushNotifications.requestPermissions).mockReset().mockResolvedValue({ receive: 'granted' } as never);
-  vi.mocked(PushNotifications.addListener).mockReset().mockImplementation(async (event: string, cb: (e: unknown) => void) => {
-    listeners.set(event, cb);
+  vi.mocked(PushNotifications.addListener).mockReset().mockImplementation(async (event, cb) => {
+    listeners.set(event, cb as (e: unknown) => void);
     return { remove: vi.fn() } as never;
   });
   vi.mocked(PushNotifications.register).mockReset().mockImplementation(async () => {
