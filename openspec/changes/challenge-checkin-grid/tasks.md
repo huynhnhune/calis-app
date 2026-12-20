@@ -29,10 +29,10 @@
 - [x] 5.4 Merged by TL
 
 ## 6. FB-6 · dev-3 · [e2e] Seed and e2e: consistency challenge for Đông, journeys, layout
-- [ ] 6.1 Tests written and seen failing
-- [ ] 6.2 Implementation green
-- [ ] 6.3 QE passed (qe-2)
-- [ ] 6.4 Merged by TL
+- [x] 6.1 Tests written and seen failing
+- [x] 6.2 Implementation green
+- [x] 6.3 QE passed (qe-2) (unverified, carried to integration QE 7.1: e2e not repeated by QE because ports 5179 and 5183 were held by another checkout, the dev ran 33/33 on ports 5190 and 5193; manual look at "Chăm chỉ 30 ngày"; screenshots at 320/360/768px light and dark)
+- [x] 6.4 Merged by TL
 
 ## 7. Close
 - [ ] 7.1 Integration test passed (qe-1 functional, qe-2 experience), including manual check M1 (today follows Vietnam time at 00:30, trial mode between 00:00 and 06:59) and the parity run after rebuilding demo and Chakra

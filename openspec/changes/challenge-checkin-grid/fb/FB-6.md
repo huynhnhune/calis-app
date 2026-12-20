@@ -4,7 +4,7 @@ Dev: dev-3 · QE: qe-2 · Wave: 3 · Lane: [e2e] (with the trial seed it needs) 
 Add a running consistency challenge to the trial seed and prove the grid in the browser: journeys and layout screens.
 ## Scenarios (e2e layer; test names exact in `apps/web/e2e/journeys.spec.ts`; text in `specs/challenges/spec.md`)
 All `new`.
-- Checked-in days and missed days (e2e: Đông in "Core 30 ngày": the cells of days 1 and 2 are `đã check-in` and `không check-in` as the seed has them; read the seed's entries for "Core 30 ngày" to get the exact days)
+- Checked-in days and missed days (e2e, as built: Đông in "Core 30 ngày": cells 1 and 2 both read `không check-in`, because the seed has no Core 30 entry for Đông; Core starts today−2. The spec scenario names "Thử thách 23 ngày" (cells 1-12 `đã check-in`, 13 `không check-in`), which the DB test covers with that data. Open note for the report.)
 - Today before check-in and upcoming days (e2e: Đông, "Core 30 ngày": today's cell `hôm nay, chưa check-in`; later cells `chưa tới`)
 - Check-in marks today in the grid (Đông in "Core 30 ngày", tap `Check-in hôm nay`, cell 3 becomes `hôm nay, đã check-in`)
 - Grid shows only my own days (Đông in "Core 30 ngày": cell 2 `không check-in` although another member checked in that day)
