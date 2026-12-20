@@ -35,6 +35,6 @@
 - [x] 6.4 Merged by TL
 
 ## 7. Close
-- [ ] 7.1 Integration test passed (qe-1 functional, qe-2 experience), including manual check M1 (today follows Vietnam time at 00:30, trial mode between 00:00 and 06:59) and the parity run after rebuilding demo and Chakra
-- [ ] 7.2 Overview, log and UI spec updated
-- [ ] 7.3 Report written and change archived
+- [ ] 7.1 Integration test passed (qe-1 functional, qe-2 experience), including manual check M1 (today follows Vietnam time at 00:30, trial mode between 00:00 and 06:59) and the parity run after rebuilding demo and Chakra (functional and experience done; parity run and M1 NOT run, see report.md)
+- [x] 7.2 Overview, log and UI spec updated
+- [x] 7.3 Report written and change archived

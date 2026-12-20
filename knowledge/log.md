@@ -1,5 +1,8 @@
 # Log
 
+## 2026-12-20
+- Change `challenge-checkin-grid` built (on `change/challenge-checkin-grid`, not merged into `main`, not pushed): read-only check-in day grid on commit and consistency challenges, `challenge_days` SQL function, required target for new consistency challenges, trial seed "Chăm chỉ 30 ngày", prototype mirrored (seed v13), `docs/ui-spec.md` exempts read-only cells from 44px. Not done: visual parity run, manual check M1. Report: `openspec/changes/archive/2026-12-20-challenge-checkin-grid/report.md`.
+
 ## 2026-12-19
 - BR of change `challenge-checkin-grid` approved by the stakeholder: a read-only check-in grid on commit and consistency challenges; a consistency challenge's line reads `{x}/{target} ngày`, so a new consistency challenge requires a target (whole number above 0); rejoining keeps earlier check-ins and the days away read `không check-in`. [/decisions/challenge-checkin-grid.md](decisions/challenge-checkin-grid.md) is now stable.
 - GATE 1 answers for `challenge-checkin-grid`: build it, the grid replaces the progress bar, consistency challenges get it too, a checked-in day follows the app's current flame done/today style, a missed day looks neutral, every day is shown. The decision stays draft until the BR is approved ([/decisions/challenge-checkin-grid.md](decisions/challenge-checkin-grid.md)).
