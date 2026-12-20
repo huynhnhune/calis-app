@@ -337,8 +337,6 @@ button.crew-person { cursor: pointer; }
 .challenge-kind { align-self: flex-start; white-space: normal; }
 .challenge-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
 .challenge-rules > div { background: var(--surface-2); border-radius: var(--r-sm); padding: var(--sp-3); }
-.commit-progress { position: relative; }
-.commit-progress > span { position: absolute; height: 12px; top: -2px; border-right: 2px solid var(--warn); }
 .challenge-photos { display: flex; gap: var(--sp-3); }
 .challenge-photos .thumb { aspect-ratio: 1; width: min(45%, 160px); height: auto; object-fit: cover; }
 .challenge-rank { display: flex; gap: var(--sp-2); align-items: center; padding-block: var(--sp-2); border-top: 1px solid var(--line); }
