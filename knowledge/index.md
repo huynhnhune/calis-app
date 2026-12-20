@@ -45,6 +45,7 @@ Why the app is the way it is. Requirements live in `openspec/specs/`; this bundl
 | [/decisions/simplify-assigning.md](decisions/simplify-assigning.md) | stable |
 | [/decisions/separate-assign-editor.md](decisions/separate-assign-editor.md) | stable |
 | [/decisions/ios-app.md](decisions/ios-app.md) | stable |
+| [/decisions/ios-shell.md](decisions/ios-shell.md) | stable |
 
 ## References
 - [/references/prototype.md](references/prototype.md) — the reviewed prototype and demo releases
