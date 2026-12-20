@@ -1,5 +1,10 @@
 # Log
 
+## 2026-12-20
+- BR of change `ios-app-testflight` approved by the stakeholder. Q8: submit Google-only; if Beta App Review rejects, internal TestFlight and a follow-up change for Sign in with Apple and in-app deletion. Q9: the demo group for Apple's reviewer keeps the current trial data with the members' real first names and group name, chosen knowingly (risk R5). [/decisions/ios-app.md](decisions/ios-app.md) is now stable.
+- Gate 1 answers for `ios-app-testflight`: a native shell around the web app (WKWebView/Capacitor), built up to the first TestFlight build, TestFlight external testers by public link (Beta App Review, a demo group for the reviewer, privacy page names iOS), a hint against duplicate notifications, sign-out on iOS stops that iPhone's notifications, iOS 16.4+ from 375pt. Individual enrolment, the maintainer is Account Holder and uploads at least every 90 days. Still open: a plan if review rejects, demo group data ([/decisions/ios-app.md](decisions/ios-app.md)). [/decisions/infrastructure.md](decisions/infrastructure.md) notes the shell.
+- Change `ios-app-testflight` proposed (plan only): the stakeholder asked for an iOS build (.ipa) through a paid Apple Developer account, keeping the web PWA. After the SA spec review, seven questions are open in [/decisions/ios-app.md](decisions/ios-app.md) (draft): technology, plan or build, TestFlight distribution, duplicate notifications, sign-out and notifications, account holder, iPhone models.
+
 ## 2026-12-17
 - Repository made public so the stakeholder and collaborators can read the specs on GitHub. Links in this bundle are now relative to each file (`../decisions/x.md`) instead of bundle-root (`/decisions/x.md`), which GitHub resolved to 404; `scripts/okf_check.py` now fails on root-relative or broken links.
 

@@ -14,4 +14,4 @@ tags: [infrastructure, cost]
 
 **Ceilings to watch:** 500 MB database, 1 GB storage, 5 GB egress, project pauses after 7 idle days. Mitigations: daily keep-alive ping, weekly `pg_dump` backup via GitHub Actions, photos compressed to about 200 KB, move photos to Cloudflare R2 when storage nears 1 GB.
 
-**iOS:** SwiftUI later, sharing the same Supabase project; Apple Developer account (99 USD/year) only when needed.
+**iOS:** SwiftUI later, sharing the same Supabase project; Apple Developer account (99 USD/year) only when needed. Updated 2026-12-20 (stakeholder, change `ios-app-testflight`): the first iOS app is a native shell around the web app (WKWebView/Capacitor), distributed through TestFlight; SwiftUI only if the App Store needs it ([ios-app.md](ios-app.md), approved 2026-12-20).
