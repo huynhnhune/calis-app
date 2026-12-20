@@ -548,7 +548,7 @@ Every path exists unless marked **new**. Part 0 runs first and alone, because it
 ### Part 6 `[ios]` native glue, privacy page
 - `apps/ios/ios/App/App/CapacitorView.swift`, `AppDelegate.swift`, `Info.plist`, **new** `App.entitlements`, `apps/ios/ios/App/App.xcodeproj/project.pbxproj`; imitate the Capacitor template files themselves.
 - **new** `apps/ios/scripts/icons.mjs`; the generated PNGs in `Assets.xcassets`. Imitate the Playwright usage in `apps/web/e2e/visual-parity.spec.ts`.
-- `apps/web/public/privacy.html`; **new** `apps/web/src/shared/privacy.test.ts` (no mocks; `readFileSync(fileURLToPath(new URL('../../public/privacy.html', import.meta.url)), 'utf8')`).
+- `apps/web/public/privacy.html`; **new** `apps/web/src/shared/privacy.test.ts` (no mocks; `readFileSync(resolve(process.cwd(), 'public/privacy.html'), 'utf8')`; the vitest cwd is `apps/web`, and under jsdom `import.meta.url` is not a file URL).
 
 ### Part 7 docs (TL at close, after merge)
 - `README.md`: new section "iOS app" with M1 and O1–O16 in order (names only, no values) and the commands. "Push notifications" gains the `APNS_*` secrets.

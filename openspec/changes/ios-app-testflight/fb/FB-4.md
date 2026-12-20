@@ -100,7 +100,7 @@ Before editing, confirm the exact paths with `git ls-files apps/ios | grep -E "C
 - `apps/web/public/privacy.html`: the surrounding sentences, list and heading markup.
 
 ## Test setup
-`apps/web/src/shared/privacy.test.ts`: no mocks. Header `// spec: ios-app (Privacy page names the iOS app) — change ios-app-testflight`. `readFileSync(fileURLToPath(new URL('../../public/privacy.html', import.meta.url)), 'utf8')`. Test name `Privacy page mentions the iOS app and its notification token`: the file contains `TestFlight`, `mã thông báo của iPhone (device token) chỉ được lưu khi bạn bật thông báo trong app` and `đăng xuất trong app sẽ xóa mã này` (and the Apple Push Notification sentence).
+`apps/web/src/shared/privacy.test.ts`: no mocks. Header `// spec: ios-app (Privacy page names the iOS app) — change ios-app-testflight`. `readFileSync(resolve(process.cwd(), 'public/privacy.html'), 'utf8')` with `import { resolve } from 'node:path'` (under jsdom `import.meta.url` is an http URL, so `fileURLToPath(new URL(…, import.meta.url))` throws "The URL must be of scheme file"; `npm test -w @calis/web` runs with cwd `apps/web`, checked 2026-12-20). Test name `Privacy page mentions the iOS app and its notification token`: the file contains `TestFlight`, `mã thông báo của iPhone (device token) chỉ được lưu khi bạn bật thông báo trong app` and `đăng xuất trong app sẽ xóa mã này` (and the Apple Push Notification sentence).
 
 ## Steps
 1. Write `privacy.test.ts`; run it and see it fail. Commit: `test(FB-4): privacy page names the iOS app`
