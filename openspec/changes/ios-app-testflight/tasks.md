@@ -17,10 +17,10 @@
 - [ ] 3.4 Merged by TL
 
 ## 4. FB-4 · dev-3 · [ios] Native glue, icons, privacy page (wave 1)
-- [ ] 4.1 Tests written and seen failing
-- [ ] 4.2 Implementation green
-- [ ] 4.3 QE passed (qe-2)
-- [ ] 4.4 Merged by TL
+- [x] 4.1 Tests written and seen failing
+- [x] 4.2 Implementation green
+- [x] 4.3 QE passed (qe-2)
+- [x] 4.4 Merged by TL
 
 ## 5. FB-5 · dev-1 · [db] Demo group for Apple's review, and the trial guard (wave 2)
 - [ ] 5.1 Tests written and seen failing
