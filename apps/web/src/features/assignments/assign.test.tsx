@@ -10,6 +10,8 @@
 //   Unsaved work survives another screen: "Another screen", "A link from Lịch", "The day looked at stays",
 //     "Reloading drops the workout", "Days that passed".
 //   Sign-out with unsaved work asks first (membership, change google-sign-in): "Sign-out with an unsaved workout asks first", "Keeping the workout cancels sign-out", "Dropping the workout signs out".
+//   Unsaved work on the iOS app (ios-app, notifications): "Switching tabs on iOS keeps the unsaved workout", "Leaving the iOS app for a moment keeps the unsaved workout",
+//     "Sign-out on iOS with an unsaved workout asks first", "Keeping the workout at sign-out keeps notifications".
 //   Each workout of the day opens for editing: "Every workout has its edit", "A level's workout", "A personal workout",
 //     "Assigned by mistake", "Deleting asks first", "Nothing to delete".
 //   A new workout starts empty: "A level's new workout starts empty", "A personal new workout starts empty",
@@ -36,9 +38,12 @@ import { renderWithQuery } from '../../test/render';
 import type { Api, Assignment, Item, Lesson, Level, PlanCell, RosterRow } from '../../shared/api/types';
 import { AssignScreen } from './AssignScreen';
 import { ProfileScreen } from '../profile/ProfileScreen';
+import { iosBridge, resetIosBridge } from '../../test/iosBridgeMock';
 
 const h = vi.hoisted(() => ({ api: null as unknown as Api }));
 vi.mock('../../shared/api', () => ({ trial: false, get api() { return h.api; } }));
+vi.mock('../../shared/ios/iosBridge', async () => (await import('../../test/iosBridgeMock')).iosBridge);
+afterEach(() => { sessionStorage.clear(); });
 
 // A small group where every name, workout and note is different, so a test can only pass on the right one.
 // TODAY is Thursday 26/11. Nền tảng trains Mon/Wed/Fri, Trung cấp Mon/Tue/Thu/Fri/Sat, Leo every day but Sunday.
@@ -84,6 +89,7 @@ const plan = (): PlanCell[] => NEXT7.flatMap((day) => (['base', 'mid', 'adv'] as
 beforeEach(() => {
   assigned = [PAST_MID, TODAY_MID, TODAY_ADV, TODAY_DONG];
   done = [];
+  resetIosBridge(false);
   h.api = fakeApi(phi);
   vi.mocked(h.api.roster).mockImplementation(async (day) => roster(day));
   vi.mocked(h.api.planOverview).mockImplementation(async () => plan());
@@ -1070,5 +1076,72 @@ describe('AssignScreen · sign-out', () => {
     render(wrap(<AssignScreen />));
     await cell('Trung cấp', 'T5, 26/11', 'đã giao bài');
     expect(screen.queryByRole('form', { name: 'Soạn bài' })).not.toBeInTheDocument();
+  });
+});
+
+describe('iOS app', () => {
+  const note = () => within(editor()).getByLabelText('Ghi chú cho người tập');
+
+  // spec: Unsaved work on the iOS app
+  it('Switching tabs on iOS keeps the unsaved workout', async () => {
+    iosBridge.isIosApp = true;
+    const user = userEvent.setup();
+    renderWithQuery(<Screens />);
+    await user.click(await cell('Trung cấp', 'T6, 27/11', 'chưa giao bài'));
+    await user.type(note(), ' Mang dây kháng lực.');
+    await user.click(screen.getByRole('button', { name: 'Sang Lịch' }));
+    await user.click(screen.getByRole('button', { name: 'Về Giao bài' }));
+    expect(note()).toHaveValue(' Mang dây kháng lực.');
+  });
+
+  // spec: Unsaved work on the iOS app
+  it('Leaving the iOS app for a moment keeps the unsaved workout', async () => {
+    iosBridge.isIosApp = true;
+    const user = userEvent.setup();
+    const first = renderWithQuery(<AssignScreen />);
+    await screen.findByText('Nhóm Trung cấp', { selector: '.asg-item b' });
+    await user.click(within(dayCard()).getByRole('button', { name: 'Sửa bài của Nhóm Trung cấp' }));
+    await user.type(note(), ' Thêm 2 hiệp.');
+    first.unmount();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<ChakraProvider value={system}><QueryClientProvider client={client}><AssignScreen /></QueryClientProvider></ChakraProvider>);
+    expect(await screen.findByRole('form', { name: 'Soạn bài' })).toBeInTheDocument();
+    expect(note()).toHaveValue('Nghỉ 2 phút giữa các hiệp. Thêm 2 hiệp.');
+    await user.click(within(editor()).getByRole('button', { name: '+ Thêm bài' }));
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+
+  // spec: Unsaved work on the iOS app
+  it('Sign-out on iOS with an unsaved workout asks first', async () => {
+    iosBridge.isIosApp = true;
+    const user = userEvent.setup();
+    renderWithQuery(<WithProfile />);
+    await user.click(await cell('Trung cấp', 'T5, 26/11', 'đã giao bài'));
+    await user.type(note(), ' Thêm 2 hiệp.');
+    await user.click(screen.getByRole('button', { name: 'Sang Tôi' }));
+    await user.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Bỏ thay đổi?' });
+    expect(within(dialog).getByText(/Thay đổi ở bài của Nhóm Trung cấp/)).toBeInTheDocument();
+    expect(h.api.signOut).not.toHaveBeenCalled();
+    expect(h.api.unsubscribePush).not.toHaveBeenCalled();
+    expect(iosBridge.iosForgetPushToken).not.toHaveBeenCalled();
+  });
+
+  // spec: Unsaved work on the iOS app
+  it('Keeping the workout at sign-out keeps notifications', async () => {
+    iosBridge.isIosApp = true;
+    iosBridge.iosPushToken.mockResolvedValue('ab…');
+    const user = userEvent.setup();
+    renderWithQuery(<WithProfile />);
+    await user.click(await cell('Trung cấp', 'T5, 26/11', 'đã giao bài'));
+    await user.type(note(), ' Thêm 2 hiệp.');
+    await user.click(screen.getByRole('button', { name: 'Sang Tôi' }));
+    await user.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
+    await user.click(within(await screen.findByRole('dialog', { name: 'Bỏ thay đổi?' })).getByRole('button', { name: 'Tiếp tục sửa' }));
+    expect(h.api.unsubscribePush).not.toHaveBeenCalled();
+    expect(iosBridge.iosForgetPushToken).not.toHaveBeenCalled();
+    expect(h.api.signOut).not.toHaveBeenCalled();
   });
 });
