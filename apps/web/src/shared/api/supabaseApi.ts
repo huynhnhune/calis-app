@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { vnToday } from '@calis/domain';
 import { bucketFor, resizePhoto } from '../photos';
+import { IOS_REDIRECT, iosAuthStorage, iosWebAuth, isIosApp } from '../ios/iosBridge';
 import type {
   Api, Photo, Assignment, BodyRow, Challenge, Combo, DayEntry, Exercise, FeedEvent, Item, Lesson, Level, Me, MemberSchedule, PlanCell, ProfileData, RosterRow, Session, StrengthRow, TestRow,
 } from './types';
@@ -10,7 +11,7 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 export const configured = Boolean(url && anonKey);
 
 const sb: SupabaseClient | null = configured
-  ? createClient(url!, anonKey!, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  ? createClient(url!, anonKey!, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: !isIosApp, ...(isIosApp ? { storage: iosAuthStorage } : {}) } })
   : null;
 function db(): SupabaseClient {
   if (!sb) throw new Error('Supabase is not configured (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)');
@@ -67,6 +68,18 @@ export const supabaseApi: Api = {
   today: () => vnToday(),
 
   async signInWithGoogle() {
+    if (isIosApp) {
+      const { data, error } = await db().auth.signInWithOAuth({
+        provider: 'google', options: { redirectTo: IOS_REDIRECT, skipBrowserRedirect: true, queryParams: { prompt: 'select_account' } },
+      });
+      if (!data?.url) throw new Error(error?.message ?? 'sign-in could not start');
+      const params = new URL(await iosWebAuth(data.url)).searchParams;
+      const code = params.get('code');
+      if (!code) throw new Error(params.get('error_description') ?? 'sign-in failed');
+      const exchange = await db().auth.exchangeCodeForSession(code);
+      if (exchange.error) throw new Error(exchange.error.message);
+      return;
+    }
     sessionStorage.setItem(SIGN_IN_KEY, 'pending');
     const { error } = await db().auth.signInWithOAuth({
       provider: 'google', options: { redirectTo: redirectTo(), queryParams: { prompt: 'select_account' } },

@@ -5,6 +5,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../shared/styles/app.css';
 import { App } from './App';
+import { isIosApp, onIosNotificationTap } from '../shared/ios/iosBridge';
+import { tabHashFor } from '../shared/ios/notificationTap';
 
 const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
 
@@ -14,4 +16,5 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+if (isIosApp) onIosNotificationTap((url) => { location.hash = tabHashFor(url); });
+else if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => undefined);
