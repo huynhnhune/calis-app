@@ -80,7 +80,7 @@ describe('Notifications', () => {
       await user.click(await screen.findByRole('button', { name: 'Bật thông báo' }));
       await waitFor(() => expect(iosBridge.iosRememberPushToken).toHaveBeenCalledWith(token));
       expect(h.api.subscribeApns).toHaveBeenCalledWith(token, 'sandbox');
-      expect(h.api.subscribeApns.mock.invocationCallOrder[0]).toBeLessThan(iosBridge.iosRememberPushToken.mock.invocationCallOrder[0]);
+      expect(vi.mocked(h.api.subscribeApns).mock.invocationCallOrder[0] ?? 0).toBeLessThan(iosBridge.iosRememberPushToken.mock.invocationCallOrder[0] ?? Infinity);
     });
 
     it('Refused permission on iOS saves no device', async () => {
@@ -117,7 +117,7 @@ describe('Notifications', () => {
       await user.click(await screen.findByRole('button', { name: 'Tắt thông báo' }));
       await waitFor(() => expect(iosBridge.iosForgetPushToken).toHaveBeenCalled());
       expect(h.api.unsubscribePush).toHaveBeenCalledWith(token);
-      expect(h.api.unsubscribePush.mock.invocationCallOrder[0]).toBeLessThan(iosBridge.iosForgetPushToken.mock.invocationCallOrder[0]);
+      expect(vi.mocked(h.api.unsubscribePush).mock.invocationCallOrder[0] ?? 0).toBeLessThan(iosBridge.iosForgetPushToken.mock.invocationCallOrder[0] ?? Infinity);
     });
 
     it('iOS notifications on shows the web hint', async () => {
