@@ -108,6 +108,7 @@ function AssignPanel({ preset, userId, visit, onEditorChange, onBack }: {
   const [left] = useState(() => {
     const before = keptWork(qc)?.state as Kept | undefined;
     if (before?.userId !== userId) return undefined;
+    if (before.draft) rowKey = Math.max(rowKey, ...before.draft.rows.map((r) => r.key + 1));
     if (!before.draft) return before;
     const draft = { ...before.draft, dates: before.draft.dates.filter((d) => d >= today) };
     return { ...before, draft, pristine: snapshot(before.draft) === before.pristine ? snapshot(draft) : before.pristine };
