@@ -34,5 +34,9 @@ tags: [domain, language]
 | Ứng dụng iOS | iOS app | The group's iPhone app, on the same Supabase project as the web app |
 | Nhóm demo | demo group | A separate group with sample data, used only by Apple's reviewer through a demo Google account |
 | TestFlight | TestFlight | Apple's way to install a build for invited people before (or instead of) the App Store |
+| App Android | Android app | The web app packaged for Google Play's internal testing track (change `play-store-twa`) |
+| Thử nghiệm nội bộ | internal testing | Google Play track installable only by the Gmail accounts on its tester list; no public listing |
+| Asset links | `/.well-known/assetlinks.json` | File on the site that names the Android app and its signing fingerprint, so the app opens without an address bar |
+| Khóa ký | signing key / upload key | The key that signs Android builds; never committed |
 
 Metric names stay English in the UI: Body Weight, Waist, Max Pull-ups, Max Push-ups, Max Dips, Plank, Dead Hang, Chest, Arm, Resting HR, Waist-to-Height, Strength Score.
