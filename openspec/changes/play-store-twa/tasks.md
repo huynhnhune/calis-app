@@ -32,7 +32,7 @@
 - [ ] 6.1 Tests written and seen passing as guards, and shown able to fail (Fingerprints have the SHA-256 form; Tester opens the Android app without an address bar)
 - [ ] 6.2 Type check green
 - [ ] 6.3 QE passed (qe-1)
-- [ ] 6.4 Merged by TL
+- [x] 6.4 Merged by TL
 
 ## 7. Close
 - [ ] 7.1 Integration test passed (qe-1 functional: `npm run check`; qe-2 experience: full e2e, Web journeys still pass)
@@ -60,3 +60,7 @@
 ### Open items from the FB-4 review (for PO/SA, not fixed in the merge)
 - `docs/android-play.md` line 11 says to keep only one of the web app and the Android app on a phone, while M14 (guide step 9) says that with both installed one notification arrives. Both follow spec text (scenario "Both installs on one phone give one notification" and A4). PO/SA to decide which wording stays.
 - `docs/android-play.md` step 9: the expected result of M5 and the line "used through the web version" are not plain enough for a non-developer maintainer. PO/SA to decide whether to reword.
+
+### Open items from the FB-6 review (for PO/SA, not fixed in the merge)
+- FB-6 card, Acceptance mutation step says to change one assetlinks fingerprint to lower case. The placeholder fingerprint is digits only, so that edit is a no-op. QE used a lowercase letter (`0a:`) instead, which fails the same regex. Reword the card wording in future cards.
+- The phone part of "Tester opens the Android app without an address bar" stays manual (M4).
