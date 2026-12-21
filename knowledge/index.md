@@ -46,6 +46,8 @@ Why the app is the way it is. Requirements live in `openspec/specs/`; this bundl
 | [/decisions/separate-assign-editor.md](decisions/separate-assign-editor.md) | stable |
 | [/decisions/ios-app.md](decisions/ios-app.md) | stable |
 | [/decisions/ios-shell.md](decisions/ios-shell.md) | stable |
+| [/decisions/android-app.md](decisions/android-app.md) | stable |
+| [/decisions/android-shell.md](decisions/android-shell.md) | stable |
 
 ## References
 - [/references/prototype.md](references/prototype.md) — the reviewed prototype and demo releases

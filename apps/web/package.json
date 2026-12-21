@@ -15,7 +15,8 @@
     "visual:compare": "playwright test e2e/visual-parity.spec.ts",
     "visual:update": "UPDATE_VISUAL_BASELINES=1 playwright test e2e/visual-parity.spec.ts",
     "typegen": "chakra typegen src/shared/ui/theme.ts",
-    "icons:sync": "UPDATE_PROTOTYPE_ICONS=1 vitest run src/shared/icons.test.tsx"
+    "icons:sync": "UPDATE_PROTOTYPE_ICONS=1 vitest run src/shared/icons.test.tsx",
+    "icons:android": "node scripts/android-icons.mjs"
   },
   "devDependencies": {
     "@chakra-ui/cli": "^3.38.0",

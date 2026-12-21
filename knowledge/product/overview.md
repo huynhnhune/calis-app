@@ -8,7 +8,7 @@ tags: [product, overview]
 
 # App overview
 
-**Last updated:** 2026-12-21 (version 0.5.2; change `ios-app-testflight` built on `change/ios-app-testflight`, not merged into `main`, not pushed; no APNs key, no Apple account and no TestFlight build yet, so the iOS app has only run in tests and a simulator build)
+**Last updated:** 2026-12-21 (version 0.5.2; `ios-app-testflight` is merged into `main` locally, not pushed, with no APNs key, Apple account or TestFlight build yet; change `play-store-twa` is built on `change/play-store-twa`, not merged into `main`, not pushed: the Android app (a Trusted Web Activity for Google Play internal testing) waits for the stakeholder's manual steps and the real signing fingerprint)
 
 A one-page map of the app. Details and reasons live in the linked decisions and in `openspec/specs/`; when they disagree, they win and this page is fixed.
 
@@ -93,7 +93,8 @@ Each row is one spec in `openspec/specs/<capability>/spec.md`.
 - Since 2026-12-13 every change goes through the app team (PO, SA, TL, three devs, two QEs) with `/build-feature`; see `CLAUDE.md`.
 - Visual parity with the Chakra prototype (`prototype/chakra`, built from `prototype/index.html`): all four tabs and the leader screens within the 15% limit on 2026-12-08, light and dark. What still differs is seed data (the trial group has a park session today, level rest days follow the real plans) and spec rules that win over the prototype (only the leader creates challenges or sets the cover).
 
-- Change `ios-app-testflight` built on 2026-12-21 (branch `change/ios-app-testflight`, eight FBs, not merged into `main`): the iOS shell, APNs delivery, a demo group for Apple's review (`npm run seed:demo -w @calis/db`), the privacy page naming the iOS app. M1 (APNs reachable over HTTP/2 from the Edge Runtime) passed on calis-dev on 2026-12-21; M2–M14 and the Apple, Supabase and Google steps O1–O16 are still open and stakeholder-gated (README, "iOS app").
+- Change `ios-app-testflight` built on 2026-12-21 (branch `change/ios-app-testflight`, eight FBs, later merged into `main` locally with the stakeholder's consent, not pushed): the iOS shell, APNs delivery, a demo group for Apple's review (`npm run seed:demo -w @calis/db`), the privacy page naming the iOS app. M1 (APNs reachable over HTTP/2 from the Edge Runtime) passed on calis-dev on 2026-12-21; M2–M14 and the Apple, Supabase and Google steps O1–O16 are still open and stakeholder-gated (README, "iOS app").
+- Change `play-store-twa` built on 2026-12-21 (branch `change/play-store-twa`, six FBs, not merged into `main`, not pushed, not deployed, still active): the Android app is the existing web app packaged as a Trusted Web Activity for Google Play internal testing (package `vn.calislvt.app`, Play App Signing, address on `*.pages.dev`, no public listing, up to 100 testers so 10 to 12 members fit). Built: Android icons and manifest (192/512 PNG, maskable), `assetlinks.json` with a placeholder fingerprint plus `_headers` and `npm run check:assetlinks`, ignore rules for key files, the privacy sentence for Android, `apps/android/twa-manifest.json`, the maintainer guide `docs/android-play.md`, and built-site e2e checks. Waiting for the stakeholder: the Play Console account, the exact `*.pages.dev` address, the upload build and the real SHA-256 fingerprint, then deploy. The change is archived only after that fingerprint is deployed. iOS status is unchanged (see the previous line). Details: [/decisions/android-app.md](../decisions/android-app.md).
 
 ## Open questions
 
