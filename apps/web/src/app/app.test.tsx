@@ -1,19 +1,23 @@
 // spec: membership (Sign in with Google, Access only for members, Joining with a code) — change google-sign-in
+// spec: ios-app (Sign in on the iOS app with Google) — change ios-app-testflight
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, leo } from '../test/fakeApi';
 import { renderWithQuery } from '../test/render';
+import { resetIosBridge, iosBridge } from '../test/iosBridgeMock';
 import type { Api } from '../shared/api/types';
 import { App } from './App';
 
 const h = vi.hoisted(() => ({ api: null as unknown as Api }));
 vi.mock('../shared/api', () => ({ trial: false, configured: true, get api() { return h.api; } }));
 vi.mock('./TrialBar', () => ({ TrialWho: () => null }));
+vi.mock('../shared/ios/iosBridge', async () => (await import('../test/iosBridgeMock')).iosBridge);
 
 beforeEach(() => {
   h.api = fakeApi();
   location.hash = '';
+  resetIosBridge(false);
 });
 
 const SIGN_IN = 'Đăng nhập bằng Google';
@@ -36,6 +40,15 @@ describe('App gate', () => {
     expect((await screen.findAllByText('Lịch'))[0]).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Vào nhóm' })).toBeNull();
     expect(h.api.joinGroup).not.toHaveBeenCalled();
+  });
+
+  it('Web sign-in unchanged after the iOS app', async () => {
+    vi.mocked(h.api.me).mockResolvedValue(leo);
+    renderWithQuery(<App />);
+    expect((await screen.findAllByText('Lịch'))[0]).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Vào nhóm' })).toBeNull();
+    expect(h.api.joinGroup).not.toHaveBeenCalled();
+    expect(iosBridge.iosRefreshPushToken).not.toHaveBeenCalled();
   });
 
   it('Reload keeps a member signed in', async () => {
