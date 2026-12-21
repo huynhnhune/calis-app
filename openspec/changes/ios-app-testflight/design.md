@@ -68,7 +68,7 @@ New pure module `supabase/functions/send-push/apns.ts`, with no imports. It sign
 `useSignOut` on iOS: read the stored token; if there is one, call `unsubscribe_push(token)`, then forget the token, then `api.signOut()`. If the network call fails, the mutation fails with the existing `Chưa đăng xuất được. Kiểm tra mạng rồi thử lại.` and the member stays signed in with notifications on. The member is never signed out while the iPhone still receives their notifications. Keeping the workout at `Bỏ thay đổi?` never calls the mutation, so nothing is turned off.
 
 ### 11. Demo group: the trial seed run against production by a maintainer script
-`seed()` gains options `{ leader?, email? }` (defaults keep trial mode identical). `supabase/scripts/demo-group.ts` `resetDemoGroup()` checks the demo account, detaches it from a previous demo group, and seeds a new group with the demo account as leader "Phi Le" and nine fake members `demo-<stamp>-<n>@demo.calis.invalid`. Those emails can never match a Google account, so automatic linking has no candidate. `supabase/scripts/seed-demo.ts` runs it over a direct Postgres connection with the `postgres` client. The maintainer runs it before each Beta App Review so "today" has a workout. Old demo groups stay, without a leader, and hold no real data. Rejected: a SQL port of the 400-line seed (two copies to keep equal); an SQL dump from PGlite (fixed dates go stale and the user ids need remapping).
+`seed()` gains options `{ leader?, email? }` (defaults keep trial mode identical). `supabase/scripts/demo-group.ts` `resetDemoGroup()` checks the demo account, detaches it from a previous demo group, and seeds a new group with the demo account as leader "Phi Le" and nine fake members `demo-<stamp>-<n>@demo.calis.invalid`. Those emails can never match a Google account, so automatic linking has no candidate. `supabase/scripts/seed-demo.ts` runs it over a direct Postgres connection with the `postgres` client. The maintainer runs it before each Beta App Review so "today" has a workout. Before seeding it also deletes the demo account's own per-person rows (Contract, step 3), because the account keeps its user id and `day_entries (user_id, day)` and `skill_progress (user_id, skill)` would collide on the second run. Old demo groups stay, without a leader, and hold no real data; the demo account is not a person, so this is not a rewrite of anyone's history. Rejected: a SQL port of the 400-line seed (two copies to keep equal); an SQL dump from PGlite (fixed dates go stale and the user ids need remapping).
 - Q9 (stakeholder): the seed keeps the real first names and the group name "Calis Lê Văn Tám" (risk R5 in the proposal).
 
 ### 12. Bundle id, scheme, versions
@@ -413,7 +413,7 @@ useEffect(() => {
 - Trial mode: unchanged. `seed(db)` without options gives the same group (the e2e run and "Trial mode unchanged on the web" prove it).
 - **new** `apps/web/src/shared/api/local/localDbTypes.ts`:
   - `export type Row = Record<string, unknown>;`
-  - `export interface Tx { query<T = Row>(sql: string, params?: unknown[]): Promise<{ rows: T[] }> }`
+  - `export interface Tx { query<T = Row>(sql: string, params?: unknown[]): Promise<{ rows: T[]; fields: Array<{ name: string }> }> }`. `fields` is the column list, as PGlite returns it; `localApi.ts` `rpc()` reads `r.fields` to unwrap scalar results, so it compiles unchanged.
   - `export interface LocalDb` (moved verbatim from `localDb.ts`).
   
   `localDb.ts` deletes its own `Tx`, `Row` and `LocalDb` and adds `export type { LocalDb, Row, Tx } from './localDbTypes';`. `seed.ts` imports its types from `./localDbTypes`.
@@ -424,20 +424,24 @@ useEffect(() => {
 - **new** `supabase/scripts/demo-group.ts`: `export async function resetDemoGroup(db: LocalDb, demoEmail: string, stamp: string): Promise<{ groupId: string; leaderId: string }>`.
   1. `select id from auth.users where lower(email) = lower($1)`. No row → throw `demo account not found: sign in once with it first`.
   2. If it has a membership, count the other members of that group whose `auth.users.email not like '%@demo.calis.invalid'`. More than 0 → throw `the demo account is in a real group; nothing was changed`. Otherwise `delete from public.memberships where user_id = $1`.
-  3. `await seed(db, { leader: id, email: (n) => \`demo-${stamp}-${n}@demo.calis.invalid\` })`. Return the new `group_id` and the id.
+  3. Always (first run included), delete the demo account's per-person rows, each scoped to `user_id = $1` (the demo id) only:
+     `delete from public.day_entries where user_id = $1`, then the same for `public.fitness_tests`, `public.body_metrics`, `public.skill_progress` and `public.member_plans`.
+     These are the tables with a `user_id` column whose rows belong to the person, not to a group object. Checked 2026-12-21 by running the seed for a demo leader in PGlite: the leader gets rows in `day_entries` (23), `fitness_tests` (15), `body_metrics` (15) and `skill_progress` (2); the second run failed on `day_entries_pkey`, and `skill_progress (user_id, skill)` is the other primary key that would collide. `member_plans` is included because `unique (user_id, effective_from)` collides as soon as a plan is set for the account.
+     Rows tied to the old group's own objects stay: `rsvps`, `checkins`, `reactions`, `comments`, `challenge_members`, `challenge_entries`, `feed_events.actor`, `invites`, `assignments`, `challenges`. Their keys include an object of the old group, so they cannot collide, and RLS hides them from the new group. `push_subscriptions` and `notification_queue` also stay (the reviewer's device keeps working).
+  4. `await seed(db, { leader: id, email: (n) => \`demo-${stamp}-${n}@demo.calis.invalid\` })`. Return the new `group_id` and the id.
   
   Import paths carry `.ts`: `../../apps/web/src/shared/api/local/seed.ts`, plus a type-only import of `localDbTypes.ts`.
 - **new** `supabase/scripts/seed-demo.ts`: requires env `DATABASE_URL` (Supabase → Connect → Session pooler, port 5432) and `DEMO_EMAIL`, else exits 1 with `Set DATABASE_URL and DEMO_EMAIL`.
   - `const sql = postgres(DATABASE_URL, { max: 1, prepare: false, types: { keep: { to: 25, from: [1082, 1083, 1114, 1184], serialize: (x: string) => x, parse: (x: string) => x }, num: { to: 1700, from: [1700], serialize: String, parse: Number } } })`, as PGlite parses in `localDb.ts`.
   - `admin(q, p = [])` → `sql.begin((tx) => tx.unsafe(q, p))`.
-  - `as(uid, fn)` → `sql.begin(async (tx) => { await tx.unsafe(\`select set_config('request.jwt.claim.sub', $1, true)\`, [uid]); await tx.unsafe('set local role authenticated'); return fn({ query: async (q, p = []) => ({ rows: await tx.unsafe(q, p) }) }); })`.
+  - `as(uid, fn)` → `sql.begin(async (tx) => { await tx.unsafe(\`select set_config('request.jwt.claim.sub', $1, true)\`, [uid]); await tx.unsafe('set local role authenticated'); return fn({ query: async (q, p = []) => { const r = await tx.unsafe(q, p); return { rows: [...r], fields: (r.columns ?? []).map((c) => ({ name: c.name })) }; } }); })`.
   - Then `resetDemoGroup(db, DEMO_EMAIL, <UTC yyyymmddHHMMss>)`. Print `Demo group <id> is ready for <email>` and `sql.end()`.
 - `supabase/package.json`: `devDependencies: { "postgres": "4.3.0" }`, `scripts.seed:demo: "node scripts/seed-demo.ts"` (Node 26 strips types).
 - `supabase/tsconfig.json`: `"include": ["tests/**/*.ts", "scripts/**/*.ts"]`, `compilerOptions.allowImportingTsExtensions: true`.
 - `supabase/tests/harness.ts`, `TestDb`: add
   ```ts
   /** Runs fn in one transaction as a signed-in user (row-level security on), like LocalDb.as. */
-  async asTx<T>(userId: string, fn: (tx: { query<R = Row>(sql: string, params?: unknown[]): Promise<{ rows: R[] }> }) => Promise<T>): Promise<T>
+  async asTx<T>(userId: string, fn: (tx: Tx) => Promise<T>): Promise<T>   // Tx imported (type-only) from apps/web/src/shared/api/local/localDbTypes.ts; PGlite's transaction satisfies it
   ```
   The body is `localDb.ts` `as()` over `this.pg.transaction`, preceded by `await this.pg.exec('reset role;')`.
 
@@ -646,7 +650,7 @@ The native shell, real APNs, Apple's review and TestFlight cannot run in CI, so 
 | Tapping a comment on iOS opens Nhóm | unit · notificationTap | `comment` → `#group`; also `tabHashFor('/#nowhere')` → `#today`. |
 | Notification while the iOS app is open shows a banner | manual · M7 | iOS presentation options cannot run in jsdom. |
 
-Support tests (no scenario name; they guard the contract): DB `apns_provider_token` is unreadable as a member (`permission denied` or 0 rows); `resetDemoGroup` twice moves the demo account to a fresh group and leaves the real group untouched; `resetDemoGroup` refuses (`the demo account is in a real group; nothing was changed`) when the demo account is a member of the `setupGroup` group; `keptWork.test.ts`: on iOS `keepWork` writes `calis.keptWork`, a new `QueryClient` gets the entry back through `keptWork(qc)`, `forgetWork` clears it; with `isIosApp = false` nothing is written.
+Support tests (no scenario name; they guard the contract): DB `apns_provider_token` is unreadable as a member (`permission denied` or 0 rows); `resetDemoGroup` twice moves the demo account to a fresh group and leaves the real group untouched, and after the second run the demo account has the same number of `day_entries`, `fitness_tests`, `body_metrics` and `skill_progress` rows as after the first (no duplicates, no key error); `resetDemoGroup` refuses (`the demo account is in a real group; nothing was changed`) when the demo account is a member of the `setupGroup` group; `keptWork.test.ts`: on iOS `keepWork` writes `calis.keptWork`, a new `QueryClient` gets the entry back through `keptWork(qc)`, `forgetWork` clears it; with `isIosApp = false` nothing is written.
 
 ### Manual checks
 

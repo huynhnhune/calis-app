@@ -29,16 +29,16 @@
 - [ ] 5.4 Merged by TL
 
 ## 6. FB-6 · dev-2 · [ui] Sign-in, sign-out, notification taps and launch on iOS (wave 2)
-- [ ] 6.1 Tests written and seen failing
-- [ ] 6.2 Implementation green
-- [ ] 6.3 QE passed (qe-2)
-- [ ] 6.4 Merged by TL
+- [x] 6.1 Tests written and seen failing
+- [x] 6.2 Implementation green
+- [x] 6.3 QE passed (qe-2)
+- [x] 6.4 Merged by TL
 
 ## 7. FB-7 · dev-3 · [ui] Notification settings on iOS (wave 2)
-- [ ] 7.1 Tests written and seen failing
-- [ ] 7.2 Implementation green
-- [ ] 7.3 QE passed (qe-2)
-- [ ] 7.4 Merged by TL
+- [x] 7.1 Tests written and seen failing
+- [x] 7.2 Implementation green
+- [x] 7.3 QE passed (qe-2)
+- [x] 7.4 Merged by TL
 
 ## 8. FB-8 · dev-1 · [ui] Unsaved workout across a WebView reload (wave 3)
 - [ ] 8.1 Tests written and seen failing

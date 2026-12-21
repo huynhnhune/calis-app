@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { api } from '../../shared/api';
 import { errorText } from '../../shared/labels';
 import { disablePush, enablePush, pushState, type PushState } from '../../shared/push';
+import { isIosApp, iosEnablePush, iosForgetPushToken, iosPushState, iosPushToken, iosRememberPushToken } from '../../shared/ios/iosBridge';
 
 const VALUE: Record<PushState, string> = { on: 'Bật', off: 'Tắt', denied: 'Bị chặn', install: 'Cần cài app', unsupported: 'Không hỗ trợ' };
 
@@ -12,15 +13,37 @@ export function NotificationSettings() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
-  const state = useQuery({ queryKey: ['push-state'], queryFn: () => pushState() });
+  const state = useQuery({
+    queryKey: ['push-state'],
+    queryFn: () => (isIosApp ? iosPushState() : pushState()),
+    refetchOnWindowFocus: isIosApp ? 'always' : true,
+  });
   const done = () => { setError(''); return qc.invalidateQueries({ queryKey: ['push-state'] }); };
   const onError = (e: unknown) => setError(errorText(e));
   const enable = useMutation({
-    mutationFn: async () => { const s = await enablePush(); if (s) await api.subscribePush(s.endpoint, s.p256dh, s.auth); },
+    mutationFn: async () => {
+      if (isIosApp) {
+        const d = await iosEnablePush();
+        if (d) {
+          await api.subscribeApns(d.token, d.environment);
+          await iosRememberPushToken(d.token);
+        }
+        return;
+      }
+      const s = await enablePush(); if (s) await api.subscribePush(s.endpoint, s.p256dh, s.auth);
+    },
     onSuccess: done, onError,
   });
   const disable = useMutation({
-    mutationFn: async () => { const endpoint = await disablePush(); if (endpoint) await api.unsubscribePush(endpoint); },
+    mutationFn: async () => {
+      if (isIosApp) {
+        const t = await iosPushToken();
+        if (t) await api.unsubscribePush(t);
+        await iosForgetPushToken();
+        return;
+      }
+      const endpoint = await disablePush(); if (endpoint) await api.unsubscribePush(endpoint);
+    },
     onSuccess: done, onError,
   });
   const s = state.data;
@@ -37,10 +60,13 @@ export function NotificationSettings() {
           </>}
           {s === 'on' && <>
             <p className="small muted">Thiết bị này đang nhận thông báo.</p>
+            {isIosApp && <p className="small muted">Nếu đã bật thông báo ở bản web trên iPhone này, hãy mở bản web, vào Tôi → Thông báo → Tắt thông báo để không nhận hai lần.</p>}
             <ActionButton type="button" className="btn" disabled={disable.isPending} onClick={() => disable.mutate()}>Tắt thông báo</ActionButton>
           </>}
           {s === 'install' && <p className="small">Trên iPhone, mở app trong Safari, bấm Chia sẻ → Thêm vào MH chính, rồi mở app từ Màn hình chính để bật thông báo.</p>}
-          {s === 'denied' && <p className="small">Bạn đã chặn thông báo. Vào Cài đặt của trình duyệt hoặc điện thoại, cho phép thông báo cho app rồi quay lại đây.</p>}
+          {s === 'denied' && (isIosApp
+            ? <p className="small">Bạn đã chặn thông báo. Vào Cài đặt của iPhone, cho phép thông báo cho app rồi quay lại đây.</p>
+            : <p className="small">Bạn đã chặn thông báo. Vào Cài đặt của trình duyệt hoặc điện thoại, cho phép thông báo cho app rồi quay lại đây.</p>)}
           {s === 'unsupported' && <p className="small muted">Trình duyệt này chưa hỗ trợ thông báo.</p>}
           {error && <p className="err" role="alert">{error}</p>}
         </div>
