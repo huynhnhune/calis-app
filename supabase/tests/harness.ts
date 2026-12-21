@@ -2,6 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import type { Tx } from '../../apps/web/src/shared/api/local/localDbTypes.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationsDir = join(here, '..', 'migrations');
@@ -59,6 +60,15 @@ export class TestDb {
     } finally {
       await this.pg.exec(`reset role;`);
     }
+  }
+
+  async asTx<T>(userId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+    await this.pg.exec(`reset role;`);
+    return this.pg.transaction(async (tx) => {
+      await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [userId]);
+      await tx.exec('set local role authenticated');
+      return fn(tx);
+    });
   }
 
   /** Pins "today" (Asia/Ho_Chi_Minh) for the rest of the test. */
