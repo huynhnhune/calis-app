@@ -14,4 +14,4 @@ On iPhone, Web Push works only when the app has been added to the Home Screen (i
 
 Delivery: database triggers and the 21:00 job only write to `notification_queue`. The `send-push` Edge Function runs every minute (pg_cron + pg_net), claims unsent rows so each one is delivered once even if two runs overlap, sends Vietnamese text, and deletes subscriptions the push service reports as gone (HTTP 404/410). Free-tier limits are far above ten members' needs (see [/decisions/infrastructure.md](infrastructure.md)).
 
-The future iOS app will use APNs with the same queue.
+The iOS app uses APNs with the same queue; see [/decisions/ios-shell.md](ios-shell.md).

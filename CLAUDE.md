@@ -40,6 +40,10 @@ npm run visual:compare -w @calis/web -- --workers=1      # app vs prototype scre
 npm run icons:sync -w @calis/web     # regenerate the prototype's icons from the app's list
 python3 scripts/build_demo.py        # rebuild demo/index.html from the prototype
 npm run build -w @calis/chakra-prototype                 # rebuild the Chakra prototype (served on :5183 by Playwright)
+npm run build:ios -w @calis/web                       # web build for the iOS shell (needs apps/web/.env.ios.local)
+npm run sync -w @calis/ios                           # build:ios and cap sync
+npm run build:sim -w @calis/ios                      # simulator build, no signing
+npm run seed:demo -w @calis/db                       # demo group for Apple's review (maintainer, against a real database)
 ```
 
 `npm run dev` runs against real Supabase and needs `apps/web/.env.local`; agents use trial mode.
@@ -59,11 +63,12 @@ npm run build -w @calis/chakra-prototype                 # rebuild the Chakra pr
 | `[ui]` | `apps/web/src/` (features by capability, `shared/`), `packages/domain/` |
 | `[proto]` | `prototype/index.html`, `prototype/chakra/`, `demo/` |
 | `[e2e]` | `apps/web/e2e/` |
+| `[ios]` | `apps/ios/` (Capacitor project, native glue, icons script) |
 | docs (TL at close) | `knowledge/`, `docs/`, `README.md`, `CLAUDE.md` |
 
 ## Prototype
 
-`prototype/index.html` is still the design reference: no retirement point has been decided yet (open question). Until one is, every UI or trial-data change gets a `[proto]` FB:
+`prototype/index.html` is still the design reference: no retirement point has been decided yet (open question). Until one is, every UI or trial-data change gets a `[proto]` FB (change `ios-app-testflight` cut none: no web or trial-data change was in scope, and its design.md says the same):
 1. Make the same change in `prototype/index.html`. Bump the seed `ver` when sample data changes.
 2. `python3 scripts/build_demo.py` and `npm run build -w @calis/chakra-prototype`.
 3. Restart a :5183 preview that was started by hand (it does not pick up new hashed assets).
@@ -83,9 +88,10 @@ Compare the app against the Chakra build or `demo/index.html`, never the raw pro
 
 ## Known failing tests
 
-None. `npm run check` exited 0 on 2026-12-13 with the machine quiet (load about 4):
-- Knowledge: 0 problems. Specs: 11/11 valid, no active changes. Type check: green.
-- Web: 119/119. Domain: 22/22. Database: 89/89. (Re-measured 2026-12-14 after `separate-assign-editor`.)
+None. Measured 2026-12-21 on `change/ios-app-testflight` with the machine quiet:
+- Knowledge: 0 problems. Specs: 12 items valid. Type check: green.
+- Web: 183/183. Domain: 22/22. Database: 113/113.
+- `visual:compare` and the full Playwright run time out on this Mac, and the same on `main`; this is environmental, not a failure of a change.
 
 Earlier that day, under heavy load, database tests timed out (see Environment quirks); that is not a failure. A failure listed here is not blamed on a new FB; any other failure is.
 
@@ -99,4 +105,6 @@ Earlier that day, under heavy load, database tests timed out (see Environment qu
 - Parallel Playwright runs time out when the Mac is busy (VS Code's Playwright extension runs its own test server); `--workers=1` passes in about 30 s.
 - Start dev servers in the background and stop them by task. `pkill -f vite` also kills other vite servers, such as the :5183 Chakra preview.
 - CSS for a select: `apps/web/src/shared/ui/Select.tsx` wraps it as `label.field > div.chakra-native-select__root > select`, so a rule like `.field > select` matches nothing. Use a descendant selector (`label.field select`) and check `getComputedStyle` in the browser before cutting a CSS-only card.
+- The first `npm run build:sim -w @calis/ios` resolves Swift packages from GitHub, and `npm run sync -w @calis/ios` needs a throwaway `apps/web/.env.ios.local` (dummy `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; it is git-ignored).
+- Under load (about 40) database and web test files time out and some tests fail once (for example web profile "a daily trainer sees their streak", `assign.test.tsx` "Looking at a day"); rerun the file alone on a quiet machine.
 - `npm ci` warns that esbuild and fsevents install scripts are not allowed; the tests still pass, so ignore it.

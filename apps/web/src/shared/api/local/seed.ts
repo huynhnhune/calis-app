@@ -1,6 +1,6 @@
 // Sample group for trial mode: Phi Le and nine members, a park session today, a different workout per level today
 // (as in the prototype) and the one each level did last, a few days planned ahead, Đông's own workout and "Core 30 ngày", and "Thử thách 23 ngày", where Đông can no longer reach the minimum, and "Chăm chỉ 30 ngày", the consistency challenge Đông checks in on days 1 and 3.
-import type { LocalDb, Tx } from './localDb';
+import type { LocalDb, Tx } from './localDbTypes';
 
 const MEMBERS: Array<[string, 'base' | 'mid' | 'adv']> = [
   ['Leo', 'adv'], ['Đông', 'mid'], ['Becky', 'mid'], ['Phát', 'mid'], ['Như', 'base'],
@@ -29,17 +29,18 @@ async function insertRows(db: LocalDb, table: string, columns: string[], rows: u
 }
 
 /** Returns member ids by display name. */
-export async function seed(db: LocalDb): Promise<Record<string, string>> {
+export async function seed(db: LocalDb, opts: { leader?: string; email?: (n: number) => string } = {}): Promise<Record<string, string>> {
   const account = async (email: string) =>
     (await db.admin<{ id: string }>(`insert into auth.users (id, email) values (gen_random_uuid(), $1) returning id`, [email]))[0]!.id;
   const ids: Record<string, string> = {};
-  const phi = (ids['Phi Le'] = await account('phi@trial.local'));
+  const phi = (ids['Phi Le'] = opts.leader ?? await account('phi@trial.local'));
   const [{ id: group }] = await db.admin<{ id: string }>(`select public.bootstrap_group('Calis Lê Văn Tám', $1, 'Phi Le') as id`, [phi]) as [{ id: string }];
   await db.as(phi, (tx) => tx.query(`select public.set_level($1, 'adv')`, [phi]));
 
   let n = 0;
   for (const [name, level] of MEMBERS) {
-    const id = (ids[name] = await account(`m${++n}@trial.local`));
+    const k = ++n;
+    const id = (ids[name] = await account(opts.email ? opts.email(k) : `m${k}@trial.local`));
     const { code } = await db.as(phi, (tx) => one<{ code: string }>(tx, `select public.create_invite() as code`));
     await db.as(id, (tx) => tx.query(`select public.join_group($1, $2)`, [code, name]));
     if (level !== 'base') await db.as(phi, (tx) => tx.query(`select public.set_level($1, $2)`, [id, level]));

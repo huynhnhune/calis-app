@@ -220,6 +220,7 @@ export const localApi: Api = {
   },
   async subscribePush(endpoint, p256dh, auth) { await rpc('subscribe_push', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth }); },
   async unsubscribePush(endpoint) { await rpc('unsubscribe_push', { p_endpoint: endpoint }); },
+  async subscribeApns(token, environment) { await rpc('subscribe_apns', { p_token: token, p_environment: environment }); },
 
   async avatar(userId) {
     const [row] = await q<{ path: string }>("select path from photos where owner = $1 and kind = 'avatar' order by created_at desc limit 1", [userId]);

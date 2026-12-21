@@ -2,7 +2,14 @@
 // spec: openspec/specs/notifications/spec.md — Requirement: Delivery.
 
 export interface Queued { id: number; user_id: string; kind: string; payload: Record<string, unknown> | null }
-export interface Subscription { id: string; endpoint: string; p256dh: string; auth: string }
+export interface Subscription {
+  id: string;
+  endpoint: string;
+  kind: 'web' | 'apns';
+  p256dh: string | null;
+  auth: string | null;
+  apns_environment: 'sandbox' | 'production' | null;
+}
 export interface Message { title: string; body: string; url: string }
 export interface DeliveryDeps {
   subscriptionsOf(userId: string): Promise<Subscription[]>;
@@ -42,7 +49,10 @@ export function messageFor(n: Pick<Queued, 'kind' | 'payload'>): Message {
 }
 
 /** 404 and 410 mean the device unsubscribed or the app was removed. */
-const gone = (e: unknown) => [404, 410].includes((e as { statusCode?: number }).statusCode ?? 0);
+const gone = (e: unknown) => {
+  const { statusCode, reason } = e as { statusCode?: number; reason?: string };
+  return statusCode === 404 || statusCode === 410 || (statusCode === 400 && reason === 'BadDeviceToken');
+};
 
 export async function deliver(rows: Queued[], deps: DeliveryDeps): Promise<{ sent: number; removed: number; failed: number }> {
   const result = { sent: 0, removed: 0, failed: 0 };

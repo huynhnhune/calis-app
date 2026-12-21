@@ -63,6 +63,7 @@ export function fakeApi(me: Me = leo): Api {
     groupCover: vi.fn(async () => null),
     subscribePush: vi.fn(async () => undefined),
     unsubscribePush: vi.fn(async () => undefined),
+    subscribeApns: vi.fn(async () => undefined),
     avatar: vi.fn(async () => null),
     profileData: vi.fn(async () => ({ tests: [], body: [], skills: [] })),
     recordTest: vi.fn(async () => undefined),

@@ -62,7 +62,37 @@ See `knowledge/decisions/web-push.md` for why it works this way.
 4. In the SQL editor, create the Vault secrets the every-minute schedule reads:
    `select vault.create_secret('https://<project-ref>.supabase.co', 'project_url');`
    `select vault.create_secret('<service role key>', 'service_role_key');`
-5. On an iPhone, add the app to the Home Screen first (Share → Add to Home Screen), then turn notifications on in the Profile tab.
+5. APNs (iOS app) uses the extra secrets `APNS_KEY_P8`, `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_BUNDLE_ID` (see "iOS app").
+6. On an iPhone, add the app to the Home Screen first (Share → Add to Home Screen), then turn notifications on in the Profile tab.
+
+## iOS app
+
+The iOS app is a Capacitor shell (`apps/ios`) around the web app; see `knowledge/decisions/ios-shell.md`. Nothing here is deployed by the team; every step needs the maintainer.
+
+Commands (Node from `.nvmrc`; the first `build:sim` fetches Swift packages from GitHub):
+
+```bash
+npm run build:ios -w @calis/web   # web build for the shell (needs apps/web/.env.ios.local with the Supabase URL and anon key)
+npm run sync -w @calis/ios        # build:ios, then cap sync
+npm run open -w @calis/ios        # open Xcode
+npm run build:sim -w @calis/ios   # simulator build, no signing
+npm run icons -w @calis/ios       # regenerate the app icon and splash from apps/web/public/icon.svg
+npm run seed:demo -w @calis/db    # demo group for Apple's review (see O10)
+```
+
+Steps in order (names only; no key, secret or password is ever written into the repo):
+- M1 (done 2026-12-21 on the dev project): a hand-made Edge Function reaches the APNs sandbox over HTTP/2 and gets `403 MissingProviderToken`.
+- O1 enrol in the Apple Developer Program (individual, Account Holder). O2 App ID `vn.calislvt.app` with Push Notifications. O3 APNs key (`.p8`), Key ID, Team ID. O4 the app in App Store Connect.
+- O5 apply migration `20261128002100_apns_devices.sql`. O6 Supabase redirect URL `calislvt://auth-callback`. O7 Google consent screen "In production". O8 set `APNS_KEY_P8`, `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_BUNDLE_ID` and deploy `send-push`.
+- M2 the provider token is accepted by APNs (after O3 and O8).
+- O9 a Gmail account for review only. **O10 `npm run seed:demo -w @calis/db` with `DATABASE_URL` and `DEMO_EMAIL`: the reset runs against the database you point it at. It first deletes the demo account's own per-person rows (`day_entries`, `fitness_tests`, `body_metrics`, `skill_progress`, `member_plans`, scoped to its user id), after a guard that refuses an account that shares a group with a non-demo member. It then seeds a new group with the real first names and the group name from the trial data.**
+- M3–M9 on a simulator and an iPhone with a Debug build against the dev project.
+- O11 `apps/web/.env.ios.local`. O12 `npm run sync -w @calis/ios`, open Xcode, raise the build number, Archive, upload. O13 TestFlight test information. O14 external testing group, submit for review, public link.
+- M10–M13 after approval. O15 reminder at day 80. M14. O16 internal testing if Beta App Review rejects.
+
+## Android app
+
+The Android app is a Trusted Web Activity of the live site (see `knowledge/decisions/android-shell.md`). Every step is in `docs/android-play.md` and needs the maintainer.
 
 ## Workflow for every change
 

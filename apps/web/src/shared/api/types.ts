@@ -271,6 +271,8 @@ export interface Api {
   /** Saves this device's Web Push subscription for the signed-in member. */
   subscribePush(endpoint: string, p256dh: string, auth: string): Promise<void>;
   unsubscribePush(endpoint: string): Promise<void>;
+  /** Saves this iPhone's APNs device token for the signed-in member (iOS app). */
+  subscribeApns(token: string, environment: 'sandbox' | 'production'): Promise<void>;
 
   avatar(userId: string): Promise<string | null>;
   profileData(): Promise<ProfileData>;
