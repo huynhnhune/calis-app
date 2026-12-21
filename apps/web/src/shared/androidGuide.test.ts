@@ -11,7 +11,7 @@ describe('Android guide for Google Play', () => {
     const headings = [2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => guide.indexOf(`\n## ${n}.`));
     headings.forEach((index) => expect(index).not.toBe(-1));
     for (let i = 1; i < headings.length; i++) {
-      expect(headings[i]).toBeGreaterThan(headings[i - 1]);
+      expect(headings[i]).toBeGreaterThan(headings[i - 1] ?? -1);
     }
   });
 
