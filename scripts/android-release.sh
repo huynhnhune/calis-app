@@ -10,11 +10,15 @@ cd "$ROOT"
 
 step() { printf '\n\033[1;32m==> %s\033[0m\n' "$1"; }
 
-step "1/5 Kiểm tra project (npm run check)"
-npm run check
-
-step "2/5 Đẩy main lên GitHub (Cloudflare sẽ tự deploy)"
-git push origin main
+git fetch -q origin main || true
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main 2>/dev/null)" ]; then
+  step "1/5 Kiểm tra project (npm run check)"
+  npm run check
+  step "2/5 Đẩy main lên GitHub (Cloudflare sẽ tự deploy)"
+  git push origin main
+else
+  step "1-2/5 main đã có trên GitHub, bỏ qua kiểm tra và push"
+fi
 
 step "3/5 Chờ web deploy xong (tối đa 10 phút)"
 for i in $(seq 1 60); do
@@ -25,22 +29,46 @@ for i in $(seq 1 60); do
 done
 
 cd "$ROOT/apps/android"
-step "4/5 Cài công cụ Android (lần đầu Bubblewrap hỏi cài JDK và Android SDK: trả lời Yes)"
-$BW doctor || true
+step "4/5 Chuẩn bị JDK 17 (Eclipse Temurin) cho Bubblewrap"
+BWDIR="$HOME/.bubblewrap"; CONF="$BWDIR/config.json"; JDKROOT="$BWDIR/jdk/temurin-17"
+JAVA_HOME_DIR="$JDKROOT/Contents/Home"
+if [ ! -x "$JAVA_HOME_DIR/bin/keytool" ]; then
+  case "$(uname -m)" in arm64) ARCH=aarch64 ;; *) ARCH=x64 ;; esac
+  mkdir -p "$BWDIR/jdk"
+  rm -rf "$BWDIR"/jdk/jdk17u-* "$JDKROOT" "$BWDIR/jdk/temurin.tar.gz"
+  echo "Tải JDK 17 cho mac-$ARCH (khoảng 180 MB)..."
+  curl -fL --progress-bar -o "$BWDIR/jdk/temurin.tar.gz" \
+    "https://api.adoptium.net/v3/binary/latest/17/ga/mac/$ARCH/jdk/hotspot/normal/eclipse"
+  mkdir -p "$JDKROOT"
+  tar -xzf "$BWDIR/jdk/temurin.tar.gz" -C "$JDKROOT" --strip-components 1
+  rm -f "$BWDIR/jdk/temurin.tar.gz"
+fi
+"$JAVA_HOME_DIR/bin/java" -version
+# Bubblewrap 1.28.1 cannot unzip on this Node (promisified extract-zip never resolves), so the
+# Android command-line tools it pins (6609375) are installed here and both paths go in its config.
+SDK="$BWDIR/android_sdk"
+if [ ! -f "$SDK/.calis-unzipped" ]; then
+  step "Tải Android SDK command-line tools (khoảng 80 MB)"
+  rm -rf "$SDK"; mkdir -p "$SDK"
+  curl -fL --progress-bar -o "$SDK/clt.zip" \
+    "https://dl.google.com/android/repository/commandlinetools-mac-6609375_latest.zip"
+  unzip -q "$SDK/clt.zip" -d "$SDK" && rm -f "$SDK/clt.zip" && touch "$SDK/.calis-unzipped"
+fi
+printf '{"jdkPath":"%s","androidSdkPath":"%s"}\n' "$JDKROOT" "$SDK" > "$CONF"
+echo "Bubblewrap config: $(cat "$CONF")"
+KEYTOOL="$JAVA_HOME_DIR/bin/keytool"
 
 if [ ! -f upload.jks ]; then
   step "Tạo upload key. Bạn tự đặt mật khẩu và LƯU NGAY vào trình quản lý mật khẩu"
-  KEYTOOL="$(ls -d "$HOME"/.bubblewrap/jdk/*/Contents/Home/bin/keytool "$HOME"/.bubblewrap/jdk/*/bin/keytool 2>/dev/null | head -1 || true)"
-  [ -z "$KEYTOOL" ] && KEYTOOL="$(command -v keytool || true)"
-  [ -z "$KEYTOOL" ] && { echo "Không tìm thấy keytool. Chạy lại script sau khi Bubblewrap cài xong JDK."; exit 1; }
   "$KEYTOOL" -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
 fi
 
-step "5/5 Build file .aab (nhập mật khẩu key khi được hỏi)"
+step "5/5 Build file .aab (đồng ý giấy phép SDK bằng y; rồi nhập mật khẩu key)"
 [ -f build.gradle ] || $BW update --skipVersionUpgrade
 $BW build
 
 AAB="$ROOT/apps/android/app-release-bundle.aab"
+[ -f "$AAB" ] || { echo "Build dừng giữa chừng: chưa có $AAB. Chụp màn hình gửi Claude."; exit 1; }
 step "Xong: $AAB"
 echo "Nhớ sao lưu apps/android/upload.jks ra nơi an toàn (không commit)."
 open -R "$AAB" 2>/dev/null || true
