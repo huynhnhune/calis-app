@@ -1,6 +1,7 @@
 # Log
 
 ## 2026-12-21
+- Change `play-store-twa` closed to the report stage (six FBs merged into `change/play-store-twa`, not merged into `main`, not pushed, no deploy, not archived): Android icons and manifest, asset links with a placeholder fingerprint and `check:assetlinks`, ignore rules, privacy sentence, TWA manifest, guide `docs/android-play.md`, built-site e2e on port 5181. Integration: `npm run check` exit 0 (web 197, domain 22, db 113), e2e 40/40, privacy page 320/390/1280 light and dark. `check:assetlinks` fails on the placeholder as designed. Manual steps M2-M18 and the real fingerprint await the stakeholder; archive comes after that deploy.
 - Change `ios-app-testflight` built (eight FBs merged into `change/ios-app-testflight`, not merged into `main`, not pushed, no deploy): Capacitor iOS shell with a build-time iOS bridge, Google sign-in by `ASWebAuthenticationSession`, APNs devices in `push_subscriptions` and delivery from `send-push`, iOS Thông báo settings, sign-out that removes the iPhone's device, unsaved workout kept across a WebView reload, native glue and icons, privacy page, demo-group script. M1 passed on calis-dev; M2–M14 and O1–O16 await the stakeholder. Integration: db 113/113, web 183/183, domain 22/22 on a quiet machine; visual parity times out the same on `main`.
 
 ## 2026-12-20

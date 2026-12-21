@@ -1,24 +1,24 @@
 ## 1. FB-1 · dev-1 · [ui] Android icons and web manifest
-- [ ] 1.1 Tests written and seen failing (Maskable icon background fills the square)
-- [ ] 1.2 Implementation green (icons script, four PNGs, manifest C1, `icons:android` script)
-- [ ] 1.3 QE passed (qe-2), including M1 (Maskable icon survives a round mask)
-- [ ] 1.4 Merged by TL
+- [x] 1.1 Tests written and seen failing (Maskable icon background fills the square)
+- [x] 1.2 Implementation green (icons script, four PNGs, manifest C1, `icons:android` script)
+- [x] 1.3 QE passed (qe-2), including M1 (Maskable icon survives a round mask)
+- [x] 1.4 Merged by TL
 
 ## 2. FB-2 · dev-2 · [ui] Asset links file, headers and check script
-- [ ] 2.1 Tests written and seen failing (Placeholder fingerprint fails the asset links check; Project check ignores the placeholder; Real fingerprint passes the asset links check)
-- [ ] 2.2 Implementation green (`assetlinks.json`, `_headers`, `check-assetlinks.mjs`, `check:assetlinks`)
-- [ ] 2.3 QE passed (qe-1)
-- [ ] 2.4 Merged by TL
+- [x] 2.1 Tests written and seen failing (Placeholder fingerprint fails the asset links check; Project check ignores the placeholder; Real fingerprint passes the asset links check)
+- [x] 2.2 Implementation green (`assetlinks.json`, `_headers`, `check-assetlinks.mjs`, `check:assetlinks`)
+- [x] 2.3 QE passed (qe-1)
+- [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-3 · [ui] Git ignore, privacy sentence and TWA manifest
-- [ ] 3.1 Tests written and seen failing (Privacy page names the Android app; Key files are ignored by git; No key file is tracked; Phone without usable Chrome; Member turns on notifications in the Android app)
-- [ ] 3.2 Implementation green (`.gitignore`, `privacy.html`, `twa-manifest.json`)
-- [ ] 3.3 QE passed (qe-1)
-- [ ] 3.4 Merged by TL
+- [x] 3.1 Tests written and seen failing (Privacy page names the Android app; Key files are ignored by git; No key file is tracked; Phone without usable Chrome; Member turns on notifications in the Android app)
+- [x] 3.2 Implementation green (`.gitignore`, `privacy.html`, `twa-manifest.json`)
+- [x] 3.3 QE passed (qe-1)
+- [x] 3.4 Merged by TL
 
 ## 4. FB-4 · dev-3 · docs Maintainer guide for Google Play
-- [ ] 4.1 Tests written and seen failing (Guide lists the steps in order; Guide covers Play's App content; Guide explains the 12-tester rule is not about the group)
-- [ ] 4.2 Implementation green (`docs/android-play.md`, README `## Android app`)
+- [x] 4.1 Tests written and seen failing (Guide lists the steps in order; Guide covers Play's App content; Guide explains the 12-tester rule is not about the group)
+- [x] 4.2 Implementation green (`docs/android-play.md`, README `## Android app`)
 - [x] 4.3 QE passed (qe-2)
 - [x] 4.4 Merged by TL
 
@@ -29,15 +29,15 @@
 - [x] 5.4 Merged by TL
 
 ## 6. FB-6 · dev-2 · [ui] Cross-file checks (wave 2)
-- [ ] 6.1 Tests written and seen passing as guards, and shown able to fail (Fingerprints have the SHA-256 form; Tester opens the Android app without an address bar)
-- [ ] 6.2 Type check green
-- [ ] 6.3 QE passed (qe-1)
+- [x] 6.1 Tests written and seen passing as guards, and shown able to fail (Fingerprints have the SHA-256 form; Tester opens the Android app without an address bar)
+- [x] 6.2 Type check green
+- [x] 6.3 QE passed (qe-1)
 - [x] 6.4 Merged by TL
 
 ## 7. Close
-- [ ] 7.1 Integration test passed (qe-1 functional: `npm run check`; qe-2 experience: full e2e, Web journeys still pass)
-- [ ] 7.2 Overview, log, CLAUDE.md commands and UI spec checked
-- [ ] 7.3 Report written (the change is archived only after step 8.16)
+- [x] 7.1 Integration test passed (qe-1 functional: `npm run check`; qe-2 experience: full e2e, Web journeys still pass)
+- [x] 7.2 Overview, log, CLAUDE.md commands and UI spec checked
+- [x] 7.3 Report written (the change is NOT archived: it is archived only after step 8.16, the real fingerprint deployed)
 
 ## 8. Stakeholder steps (manual, after merge and deploy he consents to; the BR counts the change done only after the real fingerprint is deployed)
 - [ ] 8.1 M2 Member installs the web app from Chrome (phone, production)
@@ -64,6 +64,9 @@
 ### Open items from the FB-6 review (for PO/SA, not fixed in the merge)
 - FB-6 card, Acceptance mutation step says to change one assetlinks fingerprint to lower case. The placeholder fingerprint is digits only, so that edit is a no-op. QE used a lowercase letter (`0a:`) instead, which fails the same regex. Reword the card wording in future cards.
 - The phone part of "Tester opens the Android app without an address bar" stays manual (M4).
+
+### Close status (2026-12-21)
+- Integration passed. `openspec archive` was not run: the change stays active until 8.16 (real SHA-256 deployed). Items 8.1 to 8.16 are the stakeholder's.
 
 ### Open items from the FB-5 review (required at integration)
 - Required integration check: run the existing app-shell journey (`npm run e2e -w @calis/web -- --workers=1 e2e/app-shell.spec.ts`) once ports 5179 and 5183 are free. qe-2 could not run it on FB-5 because node processes from another checkout, not started by the team, hold both ports. It is not a defect of FB-5; it confirms the appended 5181 `webServer` did not break the :5179 and :5183 servers.
