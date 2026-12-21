@@ -90,6 +90,10 @@ Steps in order (names only; no key, secret or password is ever written into the 
 - O11 `apps/web/.env.ios.local`. O12 `npm run sync -w @calis/ios`, open Xcode, raise the build number, Archive, upload. O13 TestFlight test information. O14 external testing group, submit for review, public link.
 - M10–M13 after approval. O15 reminder at day 80. M14. O16 internal testing if Beta App Review rejects.
 
+## Android app
+
+The Android app is a Trusted Web Activity of the live site (see `knowledge/decisions/android-shell.md`). Every step is in `docs/android-play.md` and needs the maintainer.
+
 ## Workflow for every change
 
 Decision in `knowledge/` → OpenSpec change with scenarios → failing test → code → `npm run check` green → archive the change.
