@@ -11,10 +11,10 @@
 - [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-2 · [db] APNs delivery in send-push (wave 1)
-- [ ] 3.1 Tests written and seen failing
-- [ ] 3.2 Implementation green
-- [ ] 3.3 QE passed (qe-1)
-- [ ] 3.4 Merged by TL
+- [x] 3.1 Tests written and seen failing
+- [x] 3.2 Implementation green
+- [x] 3.3 QE passed (qe-1)
+- [x] 3.4 Merged by TL
 
 ## 4. FB-4 · dev-3 · [ios] Native glue, icons, privacy page (wave 1)
 - [x] 4.1 Tests written and seen failing
@@ -47,9 +47,9 @@
 - [ ] 8.4 Merged by TL
 
 ## 9. Stakeholder-gated steps (not dev work; each needs the stakeholder's go-ahead, nothing is deployed by the team)
-- [ ] 9.1 M1 on day 1, before FB-3 merges: HTTP/2 probe from a hand-made Edge Function on the dev Supabase project (design.md, Manual checks M1). If it fails, Decision 8 fallback 1 first.
+- [x] 9.1 M1 PASS 2026-12-21 on calis-dev (403 MissingProviderToken over HTTP/2; probe deleted): HTTP/2 probe from a hand-made Edge Function on the dev Supabase project (design.md, Manual checks M1). If it fails, Decision 8 fallback 1 first.
 - [ ] 9.2 O1–O4 Apple Developer enrolment, App ID, APNs key, App Store Connect app (maintainer)
-- [ ] 9.3 M2 after O3 and O8: the JWT is accepted by APNs
+- [ ] 9.3 M2 (still pending) after O3 and O8: the JWT is accepted by APNs
 - [ ] 9.4 O5–O8 apply the migration, add the redirect URL, publish the Google consent screen, set the APNS secrets and deploy `send-push` (each asked first)
 - [ ] 9.5 O9–O10 demo Gmail account and `npm run seed:demo -w @calis/db` against production
 - [ ] 9.6 M3–M9 on a simulator and a real iPhone with a Debug build against the dev project
