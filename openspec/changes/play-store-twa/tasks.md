@@ -19,8 +19,8 @@
 ## 4. FB-4 · dev-3 · docs Maintainer guide for Google Play
 - [ ] 4.1 Tests written and seen failing (Guide lists the steps in order; Guide covers Play's App content; Guide explains the 12-tester rule is not about the group)
 - [ ] 4.2 Implementation green (`docs/android-play.md`, README `## Android app`)
-- [ ] 4.3 QE passed (qe-2)
-- [ ] 4.4 Merged by TL
+- [x] 4.3 QE passed (qe-2)
+- [x] 4.4 Merged by TL
 
 ## 5. FB-5 · dev-1 · [e2e] Built-site e2e checks (wave 2)
 - [ ] 5.1 Tests written and seen failing (Manifest lists PNG icons 192 and 512; SVG icon is no longer maskable; Every manifest icon is served at its stated size; Manifest lists a maskable icon; Built site serves asset links as JSON; Privacy page opens without signing in)
@@ -56,3 +56,7 @@
 - [ ] 8.14 M15 Tester on the list installs from the opt-in link; M16 account not on the list cannot install
 - [ ] 8.15 M17 Twelfth member is added as a tester
 - [ ] 8.16 M18 Maintainer builds and uploads from the guide; the real SHA-256 is committed in `assetlinks.json` and deployed (then archive)
+
+### Open items from the FB-4 review (for PO/SA, not fixed in the merge)
+- `docs/android-play.md` line 11 says to keep only one of the web app and the Android app on a phone, while M14 (guide step 9) says that with both installed one notification arrives. Both follow spec text (scenario "Both installs on one phone give one notification" and A4). PO/SA to decide which wording stays.
+- `docs/android-play.md` step 9: the expected result of M5 and the line "used through the web version" are not plain enough for a non-developer maintainer. PO/SA to decide whether to reword.
