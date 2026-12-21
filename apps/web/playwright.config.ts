@@ -30,5 +30,10 @@ export default defineConfig({
     url: 'http://127.0.0.1:5183/',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+  }, {
+    command: 'npx vite build --outDir dist-e2e --emptyOutDir --logLevel warn && npx vite preview --outDir dist-e2e --port 5181 --strictPort',
+    url: 'http://localhost:5181/manifest.webmanifest',
+    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
   }],
 });
