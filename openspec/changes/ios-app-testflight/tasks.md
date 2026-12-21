@@ -23,10 +23,10 @@
 - [x] 4.4 Merged by TL
 
 ## 5. FB-5 · dev-1 · [db] Demo group for Apple's review, and the trial guard (wave 2)
-- [ ] 5.1 Tests written and seen failing
-- [ ] 5.2 Implementation green
-- [ ] 5.3 QE passed (qe-1)
-- [ ] 5.4 Merged by TL
+- [x] 5.1 Tests written and seen failing
+- [x] 5.2 Implementation green
+- [x] 5.3 QE passed (qe-1)
+- [x] 5.4 Merged by TL
 
 ## 6. FB-6 · dev-2 · [ui] Sign-in, sign-out, notification taps and launch on iOS (wave 2)
 - [x] 6.1 Tests written and seen failing
