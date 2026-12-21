@@ -12,6 +12,7 @@ import { JoinGroup } from '../features/onboarding/JoinGroup';
 import { SignIn } from '../features/onboarding/SignIn';
 import { SessionsScreen } from '../features/park-sessions/SessionsScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
+import { iosRefreshPushToken, iosRememberPushToken, isIosApp } from '../shared/ios/iosBridge';
 
 const TABS = [
   { id: 'today', label: 'Lịch' }, { id: 'schedule', label: 'Tập chung' }, { id: 'group', label: 'Nhóm' }, { id: 'me', label: 'Tôi' },
@@ -43,6 +44,17 @@ export function App() {
     queryKey: ['plan'], queryFn: () => api.planOverview(), enabled: leader,
     select: (cells) => new Set(cells.filter((c) => c.state === 'missing').map((c) => c.day)).size,
   });
+
+  useEffect(() => {
+    if (!isIosApp || !me.data) return;
+    void (async () => {
+      const r = await iosRefreshPushToken();
+      if (!r) return;
+      await api.subscribeApns(r.device.token, r.device.environment);
+      await api.unsubscribePush(r.previous);
+      await iosRememberPushToken(r.device.token);
+    })().catch(() => undefined);
+  }, [me.data?.id]);
 
   if (!configured) return <main className="app"><p>Chưa cấu hình Supabase. Xem <code>apps/web/.env.example</code>.</p></main>;
   if (me.isPending) return <main className="app"><p className="muted">Đang tải…</p></main>;
