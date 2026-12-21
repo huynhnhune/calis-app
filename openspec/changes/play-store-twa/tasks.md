@@ -23,10 +23,10 @@
 - [x] 4.4 Merged by TL
 
 ## 5. FB-5 · dev-1 · [e2e] Built-site e2e checks (wave 2)
-- [ ] 5.1 Tests written and seen failing (Manifest lists PNG icons 192 and 512; SVG icon is no longer maskable; Every manifest icon is served at its stated size; Manifest lists a maskable icon; Built site serves asset links as JSON; Privacy page opens without signing in)
-- [ ] 5.2 Implementation green (third `webServer` on port 5181)
-- [ ] 5.3 QE passed (qe-2)
-- [ ] 5.4 Merged by TL
+- [x] 5.1 Tests written and seen failing (Manifest lists PNG icons 192 and 512; SVG icon is no longer maskable; Every manifest icon is served at its stated size; Manifest lists a maskable icon; Built site serves asset links as JSON; Privacy page opens without signing in)
+- [x] 5.2 Implementation green (third `webServer` on port 5181)
+- [x] 5.3 QE passed (qe-2)
+- [x] 5.4 Merged by TL
 
 ## 6. FB-6 · dev-2 · [ui] Cross-file checks (wave 2)
 - [ ] 6.1 Tests written and seen passing as guards, and shown able to fail (Fingerprints have the SHA-256 form; Tester opens the Android app without an address bar)
@@ -64,3 +64,6 @@
 ### Open items from the FB-6 review (for PO/SA, not fixed in the merge)
 - FB-6 card, Acceptance mutation step says to change one assetlinks fingerprint to lower case. The placeholder fingerprint is digits only, so that edit is a no-op. QE used a lowercase letter (`0a:`) instead, which fails the same regex. Reword the card wording in future cards.
 - The phone part of "Tester opens the Android app without an address bar" stays manual (M4).
+
+### Open items from the FB-5 review (required at integration)
+- Required integration check: run the existing app-shell journey (`npm run e2e -w @calis/web -- --workers=1 e2e/app-shell.spec.ts`) once ports 5179 and 5183 are free. qe-2 could not run it on FB-5 because node processes from another checkout, not started by the team, hold both ports. It is not a defect of FB-5; it confirms the appended 5181 `webServer` did not break the :5179 and :5183 servers.
