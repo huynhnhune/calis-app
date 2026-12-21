@@ -1,5 +1,8 @@
 # Log
 
+## 2026-12-21
+- Change `ios-app-testflight` built (eight FBs merged into `change/ios-app-testflight`, not merged into `main`, not pushed, no deploy): Capacitor iOS shell with a build-time iOS bridge, Google sign-in by `ASWebAuthenticationSession`, APNs devices in `push_subscriptions` and delivery from `send-push`, iOS Thông báo settings, sign-out that removes the iPhone's device, unsaved workout kept across a WebView reload, native glue and icons, privacy page, demo-group script. M1 passed on calis-dev; M2–M14 and O1–O16 await the stakeholder. Integration: db 113/113, web 183/183, domain 22/22 on a quiet machine; visual parity times out the same on `main`.
+
 ## 2026-12-20
 - BR of change `ios-app-testflight` approved by the stakeholder. Q8: submit Google-only; if Beta App Review rejects, internal TestFlight and a follow-up change for Sign in with Apple and in-app deletion. Q9: the demo group for Apple's reviewer keeps the current trial data with the members' real first names and group name, chosen knowingly (risk R5). [/decisions/ios-app.md](decisions/ios-app.md) is now stable.
 - Gate 1 answers for `ios-app-testflight`: a native shell around the web app (WKWebView/Capacitor), built up to the first TestFlight build, TestFlight external testers by public link (Beta App Review, a demo group for the reviewer, privacy page names iOS), a hint against duplicate notifications, sign-out on iOS stops that iPhone's notifications, iOS 16.4+ from 375pt. Individual enrolment, the maintainer is Account Holder and uploads at least every 90 days. Still open: a plan if review rejects, demo group data ([/decisions/ios-app.md](decisions/ios-app.md)). [/decisions/infrastructure.md](decisions/infrastructure.md) notes the shell.

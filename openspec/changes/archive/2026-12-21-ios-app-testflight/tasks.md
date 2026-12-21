@@ -57,6 +57,6 @@
 - [ ] 9.8 O15 calendar reminder at day 80; M14
 
 ## 10. Close
-- [ ] 10.1 Integration test passed (qe-1 functional, qe-2 experience)
-- [ ] 10.2 Overview, log and UI spec updated
-- [ ] 10.3 Report written and change archived
+- [x] 10.1 Integration test passed (qe-1 functional, qe-2 experience)
+- [x] 10.2 Overview, log and UI spec updated
+- [x] 10.3 Report written and change archived
