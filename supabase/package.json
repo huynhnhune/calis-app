@@ -4,6 +4,10 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "seed:demo": "node scripts/seed-demo.ts"
+  },
+  "devDependencies": {
+    "postgres": "4.3.0"
   }
 }

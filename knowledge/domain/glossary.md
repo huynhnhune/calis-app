@@ -31,5 +31,8 @@ tags: [domain, language]
 | Đăng nhập bằng Google | Google sign-in | The only way to sign in (change `google-sign-in`) |
 | Vào nhóm | code entry / join | The screen where a signed-in non-member enters `Mã mời` and `Tên hiển thị` |
 | Đăng xuất | sign out | Ends the session and returns to the sign-in screen |
+| Ứng dụng iOS | iOS app | The group's iPhone app, on the same Supabase project as the web app |
+| Nhóm demo | demo group | A separate group with sample data, used only by Apple's reviewer through a demo Google account |
+| TestFlight | TestFlight | Apple's way to install a build for invited people before (or instead of) the App Store |
 
 Metric names stay English in the UI: Body Weight, Waist, Max Pull-ups, Max Push-ups, Max Dips, Plank, Dead Hang, Chest, Arm, Resting HR, Waist-to-Height, Strength Score.

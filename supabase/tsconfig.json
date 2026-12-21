@@ -1,6 +1,6 @@
 {
   "extends": "../tsconfig.base.json",
   // Tests destructure the first row on purpose (a missing row should fail the test).
-  "compilerOptions": { "noUncheckedIndexedAccess": false },
-  "include": ["tests/**/*.ts"]
+  "compilerOptions": { "noUncheckedIndexedAccess": false, "allowImportingTsExtensions": true },
+  "include": ["tests/**/*.ts", "scripts/**/*.ts"]
 }

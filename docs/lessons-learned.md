@@ -60,6 +60,13 @@ What we learned taking a group training app from a brainstorm (2026-11-25) to ve
 
 Each cost one round of debugging. Record such quirks in the README the first time.
 
+## iOS shell change (2026-12-20 → 2026-12-21)
+
+- A scenario that only restates behaviour the old code already has is marked "already holds" in the card; otherwise the dev's test is green before the feat and the red-first rule cannot be shown.
+- A stub in the test commit (signatures only) is allowed so tests fail on assertions, not on a missing import; the feat commit replaces it.
+- A script that re-runs a seed for a fixed user id must be run twice in PGlite while designing; per-person rows keyed by that id collide.
+- Under jsdom `import.meta.url` is not a file URL; tests that read repo files use `resolve(process.cwd(), …)` (cwd is `apps/web`).
+
 ## Prototype stage (2026-11-25 → 2026-11-28)
 
 Summarised from [app-building-playbook.html](app-building-playbook.html), which has the examples.

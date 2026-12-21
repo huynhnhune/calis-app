@@ -8,14 +8,14 @@ tags: [product, overview]
 
 # App overview
 
-**Last updated:** 2026-12-16 (version 0.5.2; changes `seed-minimum-unreachable-fixture` and `google-sign-in` built and both merged into local `main`, not pushed; real Google sign-in not yet checked on a Supabase project)
+**Last updated:** 2026-12-21 (version 0.5.2; change `ios-app-testflight` built on `change/ios-app-testflight`, not merged into `main`, not pushed; no APNs key, no Apple account and no TestFlight build yet, so the iOS app has only run in tests and a simulator build)
 
 A one-page map of the app. Details and reasons live in the linked decisions and in `openspec/specs/`; when they disagree, they win and this page is fixed.
 
 ## What it is
 
 - A training app for a group of ten friends who do calisthenics at Công viên Lê Văn Tám. One leader: Phi Le.
-- Web PWA first, SwiftUI iOS app later, both on the same Supabase project.
+- Web PWA first; an iOS app is a Capacitor shell around the same web code (built, not yet released to TestFlight), both on the same Supabase project ([/decisions/ios-shell.md](../decisions/ios-shell.md)).
 - Interface in Vietnamese; standard metric names stay English. Code, specs and documents in English ([/decisions/language.md](../decisions/language.md)).
 - **Business rules live in Postgres** (SQL functions, views, row-level security); clients render data and call RPCs, so web and iOS cannot disagree ([/decisions/architecture.md](../decisions/architecture.md)). "Today" is computed in `Asia/Ho_Chi_Minh`.
 
@@ -54,6 +54,7 @@ Each row is one spec in `openspec/specs/<capability>/spec.md`.
 | Backend | Supabase Free: Postgres with RLS, Auth (Google, PKCE redirect), Storage, Edge Functions, pg_cron + pg_net (`supabase/`, `@calis/db`) ([/decisions/infrastructure.md](../decisions/infrastructure.md)) |
 | Photos | Private buckets `group-media` and `challenge-photos`, paths `<group id>/<owner id>/`, resized on the phone to 1600px JPEG 0.8, shown through one-hour signed links ([/decisions/photo-storage.md](../decisions/photo-storage.md)) |
 | Push | Standard Web Push with VAPID. Triggers and the 21:00 job write `notification_queue`; the `send-push` Edge Function runs every minute, claims rows so each is sent once, and drops subscriptions answered with 404/410. iPhone needs Home Screen install (iOS 16.4+) |
+| iOS app | Capacitor 9 shell (`apps/ios`) that bundles the web build made with `VITE_IOS=1`; bundle id `vn.calislvt.app`, iOS 16.4+, iPhone only. All iOS code is behind `apps/web/src/shared/ios/iosBridge.ts`, aliased to an inert module in the web build (CI greps the web build for `capacitor`). Google sign-in by `ASWebAuthenticationSession` and PKCE; session and APNs token in native storage; APNs devices are `kind = 'apns'` rows in `push_subscriptions`, sent by the same `send-push` function; distribution by TestFlight public link ([/decisions/ios-shell.md](../decisions/ios-shell.md)) |
 | Hosting | Cloudflare Pages, 0 VND per month |
 | Design system | Be Vietnam Pro only, nine-token type scale with an 11px floor, Lucide icons via react-icons shared with the prototype, icon scale 14 · 18 · 22px, 44px tap targets, Chakra UI v3 components; tokens in `apps/web/src/shared/styles/tokens.css`, full spec `docs/ui-spec.md` ([/decisions/ui-spec.md](../decisions/ui-spec.md)) |
 | Tests | Database: Vitest on PGlite, no Docker (`supabase/tests`). UI: Vitest + Testing Library + jsdom against a fake API. End to end: Playwright on a 360–390px phone screen in trial mode, plus visual comparison with the prototype (pixelmatch) |
@@ -91,6 +92,8 @@ Each row is one spec in `openspec/specs/<capability>/spec.md`.
 - Comment toggle made a proper tap target on 2026-12-15 (change `fix-comment-button-tap-target`, looks only, fast lane): found by a full user-role QA, the `Bình luận` toggle on Nhóm shared `.react` with the emoji pills and was 40px (13 of them at 320px). It is now 44px (`.react.comment-toggle`); the `.reacts` row has `align-items: center` so the taller toggle does not stretch the pills, which stay 40px as ui-spec §3 says. The prototype mirrors it; an e2e check measures both at 320, 360 and 390px.
 - Since 2026-12-13 every change goes through the app team (PO, SA, TL, three devs, two QEs) with `/build-feature`; see `CLAUDE.md`.
 - Visual parity with the Chakra prototype (`prototype/chakra`, built from `prototype/index.html`): all four tabs and the leader screens within the 15% limit on 2026-12-08, light and dark. What still differs is seed data (the trial group has a park session today, level rest days follow the real plans) and spec rules that win over the prototype (only the leader creates challenges or sets the cover).
+
+- Change `ios-app-testflight` built on 2026-12-21 (branch `change/ios-app-testflight`, eight FBs, not merged into `main`): the iOS shell, APNs delivery, a demo group for Apple's review (`npm run seed:demo -w @calis/db`), the privacy page naming the iOS app. M1 (APNs reachable over HTTP/2 from the Edge Runtime) passed on calis-dev on 2026-12-21; M2–M14 and the Apple, Supabase and Google steps O1–O16 are still open and stakeholder-gated (README, "iOS app").
 
 ## Open questions
 
