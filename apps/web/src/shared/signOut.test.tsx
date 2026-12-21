@@ -89,9 +89,9 @@ describe('iOS app', () => {
     await waitFor(() => expect(h.api.signOut).toHaveBeenCalledTimes(1));
     expect(h.api.unsubscribePush).toHaveBeenCalledWith('ab…');
     expect(iosBridge.iosForgetPushToken).toHaveBeenCalledTimes(1);
-    const unsubscribe = vi.mocked(h.api.unsubscribePush).mock.invocationCallOrder[0];
-    const forget = iosBridge.iosForgetPushToken.mock.invocationCallOrder[0];
-    const out = vi.mocked(h.api.signOut).mock.invocationCallOrder[0];
+    const unsubscribe = vi.mocked(h.api.unsubscribePush).mock.invocationCallOrder[0] ?? 0;
+    const forget = iosBridge.iosForgetPushToken.mock.invocationCallOrder[0] ?? 0;
+    const out = vi.mocked(h.api.signOut).mock.invocationCallOrder[0] ?? 0;
     expect(unsubscribe).toBeLessThan(forget);
     expect(forget).toBeLessThan(out);
 

@@ -22,6 +22,7 @@ const storage = { getItem: vi.fn(), setItem: vi.fn(), removeItem: vi.fn() } as u
 
 type SupabaseApi = typeof import('./supabaseApi')['supabaseApi'];
 let supabaseApi: SupabaseApi;
+let clientOptions: unknown[] = [];
 
 beforeAll(async () => {
   vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co');
@@ -30,6 +31,7 @@ beforeAll(async () => {
   resetIosBridge(true);
   iosBridge.iosAuthStorage = storage;
   ({ supabaseApi } = await import('./supabaseApi'));
+  clientOptions = h.createClient.mock.calls[0] ?? [];
 });
 
 beforeEach(() => {
@@ -65,8 +67,8 @@ describe('iOS sign-in', () => {
   });
 
   it('client keeps the session in the iOS storage and skips URL detection', () => {
-    expect(h.createClient).toHaveBeenCalledWith('https://x.supabase.co', 'k', expect.objectContaining({
+    expect(clientOptions).toEqual(['https://x.supabase.co', 'k', expect.objectContaining({
       auth: expect.objectContaining({ detectSessionInUrl: false, storage }),
-    }));
+    })]);
   });
 });
