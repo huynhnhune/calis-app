@@ -69,8 +69,8 @@ test('Manifest lists a maskable icon', async ({ request }) => {
   const manifest = await readManifest(request);
   const maskable = manifest.icons.filter((icon) => icon.purpose === 'maskable');
   expect(maskable).toHaveLength(1);
-  expect(maskable[0].type).toBe('image/png');
-  expect(Number(maskable[0].sizes.split('x')[0])).toBeGreaterThanOrEqual(512);
+  expect(maskable[0]?.type).toBe('image/png');
+  expect(Number(maskable[0]?.sizes.split('x')[0])).toBeGreaterThanOrEqual(512);
 });
 
 test('Built site serves asset links as JSON', async ({ request }) => {
@@ -82,11 +82,12 @@ test('Built site serves asset links as JSON', async ({ request }) => {
   expect(text).not.toContain('<div id="root">');
   const links = JSON.parse(text) as AssetLink[];
   expect(links).toHaveLength(1);
-  expect(links[0].relation).toEqual(['delegate_permission/common.handle_all_urls']);
-  expect(links[0].target.namespace).toBe('android_app');
-  expect(typeof links[0].target.package_name).toBe('string');
-  expect(links[0].target.package_name.length).toBeGreaterThan(0);
-  expect(links[0].target.sha256_cert_fingerprints.length).toBeGreaterThanOrEqual(1);
+  const [link] = links as [AssetLink];
+  expect(link.relation).toEqual(['delegate_permission/common.handle_all_urls']);
+  expect(link.target.namespace).toBe('android_app');
+  expect(typeof link.target.package_name).toBe('string');
+  expect(link.target.package_name.length).toBeGreaterThan(0);
+  expect(link.target.sha256_cert_fingerprints.length).toBeGreaterThanOrEqual(1);
 });
 
 test('Privacy page opens without signing in', async ({ page }) => {
