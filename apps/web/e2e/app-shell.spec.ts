@@ -1,4 +1,5 @@
 // spec: openspec/specs/app-shell (Navigation, Trial mode) — change add-end-to-end-tests
+// spec: ios-app (Web app keeps working alongside the iOS app: Trial mode unchanged on the web) — change ios-app-testflight
 import { expect, test } from '@playwright/test';
 import { openAs, tab } from './helpers';
 
@@ -22,6 +23,15 @@ test('Try without a server', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Buổi tập trong ngày' })).toContainText('18:00 · Tập chung');
   await page.getByLabel('Đang xem với tư cách').selectOption({ label: 'Phi Le (trưởng nhóm)' });
   await expect(tab(page, 'Giao bài')).toBeVisible();
+});
+
+test('Trial mode unchanged on the web', async ({ page }) => {
+  await openAs(page, 'Leo');
+  await expect(page.getByText('Chế độ thử')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Buổi tập trong ngày' })).toContainText('18:00 · Tập chung');
+  const dong = await page.locator('#trial-who option', { hasText: 'Đông' }).getAttribute('value');
+  await page.getByLabel('Đang xem với tư cách').selectOption({ label: 'Đông' });
+  await expect(page.getByLabel('Đang xem với tư cách')).toHaveValue(dong!);
 });
 
 test('Trial data covers the prototype group, challenge, profile, and leader cases', async ({ page }) => {
