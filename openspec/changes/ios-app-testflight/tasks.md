@@ -41,10 +41,10 @@
 - [x] 7.4 Merged by TL
 
 ## 8. FB-8 · dev-1 · [ui] Unsaved workout across a WebView reload (wave 3)
-- [ ] 8.1 Tests written and seen failing
-- [ ] 8.2 Implementation green
-- [ ] 8.3 QE passed (qe-2)
-- [ ] 8.4 Merged by TL
+- [x] 8.1 Tests written and seen failing
+- [x] 8.2 Implementation green
+- [x] 8.3 QE passed (qe-2)
+- [x] 8.4 Merged by TL
 
 ## 9. Stakeholder-gated steps (not dev work; each needs the stakeholder's go-ahead, nothing is deployed by the team)
 - [x] 9.1 M1 PASS 2026-12-21 on calis-dev (403 MissingProviderToken over HTTP/2; probe deleted): HTTP/2 probe from a hand-made Edge Function on the dev Supabase project (design.md, Manual checks M1). If it fails, Decision 8 fallback 1 first.
