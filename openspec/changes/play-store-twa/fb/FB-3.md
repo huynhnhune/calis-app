@@ -118,3 +118,6 @@ A person opens the privacy page without signing in: `http://localhost:5173/priva
 ## Rules that apply
 - No signing key, `.jks` or `.keystore` is ever committed, not even a test one (tests write nothing to the repo).
 - Open input: the real `*.pages.dev` host. Leave `<pages-host>` as is unless the TL's brief names it.
+
+## Notes (TL, at merge)
+- Deviation accepted: `git check-ignore -q` with several paths is rejected by git, so `Key files are ignored by git` runs one `check-ignore` per path (same four paths, same meaning).
