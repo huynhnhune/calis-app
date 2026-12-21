@@ -29,10 +29,10 @@
 - [ ] 5.4 Merged by TL
 
 ## 6. FB-6 · dev-2 · [ui] Sign-in, sign-out, notification taps and launch on iOS (wave 2)
-- [ ] 6.1 Tests written and seen failing
-- [ ] 6.2 Implementation green
-- [ ] 6.3 QE passed (qe-2)
-- [ ] 6.4 Merged by TL
+- [x] 6.1 Tests written and seen failing
+- [x] 6.2 Implementation green
+- [x] 6.3 QE passed (qe-2)
+- [x] 6.4 Merged by TL
 
 ## 7. FB-7 · dev-3 · [ui] Notification settings on iOS (wave 2)
 - [ ] 7.1 Tests written and seen failing
