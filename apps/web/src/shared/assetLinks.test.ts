@@ -32,7 +32,7 @@ describe('asset links check', () => {
     const links = JSON.parse(
       readFileSync(resolve(root, 'apps/web/public/.well-known/assetlinks.json'), 'utf8'),
     ) as Array<{ target: { sha256_cert_fingerprints: string[] } }>;
-    expect(links[0].target.sha256_cert_fingerprints[0]).toBe(placeholder);
+    expect(links[0]?.target.sha256_cert_fingerprints[0]).toBe(placeholder);
   });
 
   it('Real fingerprint passes the asset links check', () => {
