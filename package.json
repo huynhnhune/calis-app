@@ -19,6 +19,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "check:specs": "openspec validate --all --strict",
     "check:knowledge": "python3 scripts/okf_check.py knowledge",
+    "check:assetlinks": "node apps/web/scripts/check-assetlinks.mjs",
     "check": "npm run check:knowledge && npm run check:specs && npm run typecheck && npm test"
   },
   "devDependencies": {
