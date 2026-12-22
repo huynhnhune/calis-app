@@ -54,6 +54,7 @@ npm run seed:demo -w @calis/db                       # demo group for Apple's re
 - One branch per change, `change/<name>`; one per FB, `fb/<name>/FB-<n>`, in each dev's own worktree (`.claude/worktrees/`, already git-ignored). Agent worktrees start from `origin/main`, so devs branch from `change/<name>` explicitly. Only committed files reach them, so `CLAUDE.md` itself must be committed.
 - PR mode: local. The TL reviews and merges FB branches into the change branch after QE passes.
 - Ask the stakeholder before merging into `main` or the feature branch, and before any push, tag, version bump (`package.json` of the repo and `apps/web`), deploy or demo publish.
+- Pushing `main` deploys the web: Cloudflare Pages builds calis-lvt.pages.dev from `main` on its own (no workflow in the repo). Apply pending migrations to `calis-prod` (`supabase db push --remote=ofhttmwfnhuoyytzirlq`, after `--dry-run`) before pushing a change that needs them; `calis-dev` (`wqaoorkqclkoeteweyqa`) is the linked dev project.
 
 ## Folders
 
