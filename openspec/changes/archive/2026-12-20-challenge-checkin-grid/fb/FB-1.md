@@ -23,7 +23,7 @@ All are `new`. Use each name as the `it(...)` title.
 - Consistency challenge without a target is rejected: target null, 0 and 2.5 each raise; `count(*)` of `challenges` unchanged
 (Their UI and e2e layers belong to FB-4, FB-5 and FB-6.)
 ## Contract (copied from design.md)
-New migration `supabase/migrations/20261128002100_challenge_checkin_grid.sql`. Header line: `-- Capability: challenges (openspec/specs/challenges/spec.md). Change challenge-checkin-grid: check-in day grid, consistency target.`
+New migration `supabase/migrations/20261128002200_challenge_checkin_grid.sql`. Header line: `-- Capability: challenges (openspec/specs/challenges/spec.md). Change challenge-checkin-grid: check-in day grid, consistency target.`
 
 `public.challenge_days(p_id uuid)` returns `table (n int, day date, state text)`, one row per day from `start_day` to `end_day`, ordered by `day`; `n` runs 1..N. `state`: `upcoming` when `day > app_today()`; `today_done`/`today_open` when `day = app_today()` with/without the caller's entry; `done`/`missed` when `day < app_today()` with/without the caller's entry. Only the caller's (`auth.uid()`) entries count.
 Errors: `P0002 'challenge not found'` (from `challenge_in_my_group`); `P0001 'this challenge has no check-in days'` (type `total` or `progress`); `P0001 'join the challenge first'` (no `challenge_members` row with `left_at is null`). `stable security invoker`; no grant/revoke.
@@ -53,7 +53,7 @@ end $$;
 ```
 `public.create_challenge(p jsonb) returns uuid`: `create or replace` with the same signature and body as in `supabase/migrations/20261128000700_challenges.sql`, plus: `tg numeric := (p->>'target')::numeric;` in `declare` after `t`, and before the insert `if t = 'consistency' and (tg is null or tg <= 0 or tg <> trunc(tg)) then raise exception 'a consistency challenge needs a target in whole days' using errcode = 'P0001'; end if;`. A non-numeric target fails the cast (`22P02`). Leader-only as before. Copy the existing body from that migration; do not change anything else in it.
 ## Files
-Create: `supabase/migrations/20261128002100_challenge_checkin_grid.sql`, `supabase/tests/challenge-checkin-grid.test.ts` · Edit: none · Touch nothing else.
+Create: `supabase/migrations/20261128002200_challenge_checkin_grid.sql`, `supabase/tests/challenge-checkin-grid.test.ts` · Edit: none · Touch nothing else.
 (About 200 lines: one migration plus 17 DB tests, kept in one FB because the tests share one fixture file. The SA ran this SQL in PGlite on 2026-12-19.)
 ## Pattern to follow
 `supabase/tests/challenges-notifications.test.ts`: copy its imports, `setupGroup`, and the helpers `challenge`, `beforePhoto`, `progress`, `checkinDays`. Header of the new test file: `// spec: openspec/changes/challenge-checkin-grid/specs/challenges/spec.md (Check-in day grid, Check-in updates the grid, Check-in grid is read-only and personal, Grid on commit and consistency challenges, Consistency challenge target) — "today" is 2026-12-19.` Use `setupGroup('2026-12-19')`. No mocks.

@@ -60,7 +60,7 @@ The trial seed has no running consistency challenge, so the consistency card has
 
 ## Contract
 
-### Database (new migration `supabase/migrations/20261128002100_challenge_checkin_grid.sql`)
+### Database (new migration `supabase/migrations/20261128002200_challenge_checkin_grid.sql`)
 
 Header line: `-- Capability: challenges (openspec/specs/challenges/spec.md). Change challenge-checkin-grid: check-in day grid, consistency target.`
 
@@ -208,7 +208,7 @@ Trial state lives in memory and is reseeded on every load, so the app needs no v
 Four parts. A, B and D touch disjoint files and run in parallel. C needs A and B merged to run its tests, but its files are disjoint, so it can be written in parallel.
 
 **Part A `[db]`** (imitate `supabase/tests/challenges-notifications.test.ts` and its helpers `challenge`, `beforePhoto`, `progress`, `checkinDays`)
-- Create `supabase/migrations/20261128002100_challenge_checkin_grid.sql`.
+- Create `supabase/migrations/20261128002200_challenge_checkin_grid.sql`.
 - Create `supabase/tests/challenge-checkin-grid.test.ts`. Header: `// spec: openspec/changes/challenge-checkin-grid/specs/challenges/spec.md (Check-in day grid, Check-in updates the grid, Check-in grid is read-only and personal, Grid on commit and consistency challenges, Consistency challenge target) — "today" is 2026-12-19.` `setupGroup('2026-12-19')`. No mocks.
 - Command: `npm test -w @calis/db -- tests/challenge-checkin-grid.test.ts`.
 
