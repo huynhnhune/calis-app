@@ -13,6 +13,7 @@ import { Avatar } from '../../shared/Avatar';
 import { errorText, SECTION_NAME } from '../../shared/labels';
 import { PhotoImg, PhotoPicker } from '../../shared/PhotoParts';
 import { useMe } from '../../shared/useMe';
+import { CheckinGrid } from './CheckinGrid';
 
 const TYPE_NAME: Record<ChallengeType, string> = {
   commit: 'Cam kết (tỉ lệ tối thiểu, ảnh trước/sau)', total: 'Tổng số rep', progress: 'Tiến bộ (%)', consistency: 'Chăm chỉ (số ngày)',
@@ -105,6 +106,8 @@ function ChallengeCard({ c }: { c: Challenge }) {
   const lessons = useQuery({ queryKey: ['lessons'], queryFn: () => api.lessons(), enabled: Boolean(commit && c.lessonId) });
   const participantPhotos = useQuery({ queryKey: ['challenges', c.id, 'photos'], queryFn: () => api.challengeParticipantPhotos(c.id),
     enabled: commit && me.data?.role === 'leader' });
+  const gridOn = c.joined && (commit || c.type === 'consistency');
+  const grid = useQuery({ queryKey: ['challenges', c.id, 'days'], queryFn: () => api.challengeDays(c.id), enabled: gridOn });
   const lesson = lessons.data?.find((l) => l.id === c.lessonId);
 
   return (
@@ -129,14 +132,22 @@ function ChallengeCard({ c }: { c: Challenge }) {
       </div>}
       {c.reward && <p className="small lesson-note"><b>Phần thưởng:</b> {c.reward}</p>}
 
-      {p && (
+      {c.joined && (commit ? p : c.type === 'consistency') && (
         <>
-          <div className="sec-h"><h3>Tiến độ của bạn</h3><span className={`pill ${p.passed ? 'good' : p.possible ? 'acc' : 'warn'}`}>{p.passed ? 'Đã đạt yêu cầu' : p.possible ? 'Đang thực hiện' : `Không thể đạt ${minimum}%`}</span></div>
-          <div className="commit-progress"><div className="bar"><i style={{ width: `${(p.done / p.total) * 100}%` }} /></div>
-            <span style={{ left: `${minimum}%` }} title={`Mốc ${minimum}%`} /></div>
-          <p className="small"><b>{`${p.done}/${p.need} ngày`}</b> cần đạt · còn {p.daysLeft} ngày</p>
-          {ended ? <p className={`small ${p.passed ? 'good' : 'warn'}`}>{p.passed ? 'Bạn đã đạt mức tối thiểu.' : `Chưa đạt. Hình phạt: ${c.penalty}`}</p>
-            : !p.possible && <p className="small warn">Không còn đủ ngày để đạt mức tối thiểu. Hình phạt: {c.penalty}</p>}
+          <div className="sec-h"><h3>Tiến độ của bạn</h3>{commit && p && <span className={`pill ${p.passed ? 'good' : p.possible ? 'acc' : 'warn'}`}>{p.passed ? 'Đã đạt yêu cầu' : p.possible ? 'Đang thực hiện' : `Không thể đạt ${minimum}%`}</span>}</div>
+          {gridOn && grid.isPending && <p className="small muted">Đang tải ngày check-in…</p>}
+          {gridOn && grid.error && <p className="err" role="alert">{errorText(grid.error)}</p>}
+          {gridOn && grid.data && <CheckinGrid days={grid.data} />}
+          {commit && p && <p className="small"><b>{`${p.done}/${p.need} ngày`}</b> cần đạt · còn {p.daysLeft} ngày</p>}
+          {!commit && (c.target
+            ? <p className="small"><b>{`${c.myCheckins ?? 0}/${c.target} ngày`}</b></p>
+            : <p className="small"><b>{`${c.myCheckins ?? 0} ngày`}</b> đã check-in</p>)}
+          {commit && p && (ended ? <p className={`small ${p.passed ? 'good' : 'warn'}`}>{p.passed ? 'Bạn đã đạt mức tối thiểu.' : `Chưa đạt. Hình phạt: ${c.penalty}`}</p>
+            : !p.possible && <p className="small warn">Không còn đủ ngày để đạt mức tối thiểu. Hình phạt: {c.penalty}</p>)}
+          {c.joined && running && (c.type === 'commit' || c.type === 'consistency') && (
+            c.checkedToday ? <p className="small good">Hôm nay đã check-in</p>
+              : <ActionButton type="button" className="btn flame block" disabled={log.isPending} onClick={() => log.mutate(1)}>Check-in hôm nay</ActionButton>
+          )}
         </>
       )}
 
@@ -155,11 +166,6 @@ function ChallengeCard({ c }: { c: Challenge }) {
           <ActionButton type="button" className="btn pri" disabled={(commit && !before) || join.isPending} onClick={() => join.mutate()}>
             {join.isPending ? 'Đang gửi…' : 'Tham gia challenge'}</ActionButton>
         </div>
-      )}
-
-      {c.joined && running && (c.type === 'commit' || c.type === 'consistency') && (
-        c.checkedToday ? <p className="small good">Hôm nay đã check-in</p>
-          : <ActionButton type="button" className="btn flame block" disabled={log.isPending} onClick={() => log.mutate(1)}>Check-in hôm nay</ActionButton>
       )}
       {c.joined && running && (c.type === 'total' || c.type === 'progress') && (
         <div className="row">
@@ -239,7 +245,7 @@ function ChallengeForm({ onDone }: { onDone: () => void }) {
       const c: NewChallenge = {
         name: f.name.trim(), type: f.type, startDay: f.startDay, endDay: f.endDay,
         minRate: f.type === 'commit' ? f.minPct / 100 : null, penalty: f.penalty.trim(),
-        target: f.type === 'total' && f.target ? Number(f.target) : null, exerciseId: f.type === 'total' || f.type === 'progress' ? f.exerciseId || null : null,
+        target: f.type === 'total' && f.target ? Number(f.target) : f.type === 'consistency' ? Number(f.target) : null, exerciseId: f.type === 'total' || f.type === 'progress' ? f.exerciseId || null : null,
         ...(f.type === 'total' && f.teamTarget ? { teamTarget: Number(f.teamTarget) } : {}),
         lessonId: f.type === 'commit' ? f.lessonId || null : null, description: f.description.trim(), reward: f.reward.trim(),
       };
@@ -249,7 +255,8 @@ function ChallengeForm({ onDone }: { onDone: () => void }) {
     onError: (e) => setError(errorText(e)),
   });
   const validTarget = !f.teamTarget || f.type !== 'total' || (Number.isInteger(Number(f.teamTarget)) && Number(f.teamTarget) > 0);
-  const valid = validTarget && f.name.trim() && f.startDay && f.endDay >= f.startDay && (f.type !== 'commit' || (f.minPct > 0 && f.minPct <= 100));
+  const validConsistency = f.type !== 'consistency' || (Number.isInteger(Number(f.target)) && Number(f.target) > 0);
+  const valid = validTarget && validConsistency && f.name.trim() && f.startDay && f.endDay >= f.startDay && (f.type !== 'commit' || (f.minPct > 0 && f.minPct <= 100));
   return (
     <Panel as="section" className="card editor" aria-label="Tạo challenge">
       <label className="field"><span>Tên challenge</span><Input value={f.name} onChange={(e) => set({ name: e.target.value })} /></label>
@@ -284,6 +291,8 @@ function ChallengeForm({ onDone }: { onDone: () => void }) {
         <label className="field"><span>Mục tiêu cả nhóm</span>
           <Input type="number" inputMode="numeric" min={1} value={f.teamTarget} onChange={(e) => set({ teamTarget: e.target.value })} /></label></>
       )}
+      {f.type === 'consistency' && <label className="field"><span>Mục tiêu (số ngày)</span>
+        <Input type="number" inputMode="numeric" min={1} step={1} value={f.target} onChange={(e) => set({ target: e.target.value })} /></label>}
       <label className="field"><span>Mô tả</span><Textarea value={f.description} onChange={(e) => set({ description: e.target.value })} /></label>
       <label className="field"><span>Phần thưởng</span><Input value={f.reward} onChange={(e) => set({ reward: e.target.value })} /></label>
       {error && <p className="err" role="alert">{error}</p>}

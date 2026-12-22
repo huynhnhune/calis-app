@@ -51,6 +51,7 @@ export function fakeApi(me: Me = leo): Api {
     addComment: vi.fn(async () => undefined),
     poke: vi.fn(async () => undefined),
     challengeRanking: vi.fn(async () => []),
+    challengeDays: vi.fn(async () => []),
     challenges: vi.fn(async () => []),
     createChallenge: vi.fn(async () => 'ch-new'),
     joinChallenge: vi.fn(async () => undefined),

@@ -2,7 +2,7 @@
 // Business rules run in the same SQL functions as production; reads mirror supabaseApi's mapping.
 import { vnToday } from '@calis/domain';
 import { resizePhoto } from '../../photos';
-import type { Api, Assignment, BodyRow, Challenge, Item, Level, Me, MemberSchedule, Photo, ProfileData, RosterRow, Session, TestRow } from '../types';
+import type { Api, Assignment, BodyRow, CheckinDay, Challenge, Item, Level, Me, MemberSchedule, Photo, ProfileData, RosterRow, Session, TestRow } from '../types';
 import type { LocalDb, Row, Tx } from './localDb';
 
 let state: Promise<{ db: LocalDb; ids: Record<string, string> }> | null = null;
@@ -175,7 +175,8 @@ export const localApi: Api = {
       return { id: c.id, name: c.name, type: c.type, startDay: c.start_day, endDay: c.end_day, joined: c.joined, teamTarget: c.team_target, teamTotal: ranking.reduce((sum, row) => sum + Number(row.value ?? 0), 0), penalty: c.penalty, progress,
         myRank: ranking.find((r) => r.user_id === current)?.rank ?? null, participants: c.participants, target: c.target,
         minRate: c.min_rate === null ? null : Number(c.min_rate),
-        lessonId: c.lesson_id, description: c.description, reward: c.reward, checkedToday: c.checked, myBeforePhoto: c.before, myAfterPhoto: c.after };
+        lessonId: c.lesson_id, description: c.description, reward: c.reward, checkedToday: c.checked, myBeforePhoto: c.before, myAfterPhoto: c.after,
+        myCheckins: c.joined && c.type === 'consistency' ? Number(ranking.find((r) => r.user_id === current)?.value ?? 0) : null };
     }));
   },
   async challengeRanking(id) {
@@ -183,6 +184,7 @@ export const localApi: Api = {
     return rows.map((r) => ({ userId: r.user_id, value: r.value === null ? null : Number(r.value),
       percent: r.pct === null ? null : Number(r.pct), rank: r.rank }));
   },
+  async challengeDays(id) { return rpc<CheckinDay[]>('challenge_days', { p_id: id }); },
   async createChallenge(c) {
     return rpc<string>('create_challenge', { p: { name: c.name, type: c.type, start_day: c.startDay, end_day: c.endDay, min_rate: c.minRate,
       penalty: c.penalty || null, target: c.target, team_target: c.teamTarget ?? null, exercise_id: c.exerciseId, lesson_id: c.lessonId, description: c.description || null, reward: c.reward || null } });

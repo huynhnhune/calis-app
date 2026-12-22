@@ -3,7 +3,7 @@ import { vnToday } from '@calis/domain';
 import { bucketFor, resizePhoto } from '../photos';
 import { IOS_REDIRECT, iosAuthStorage, iosWebAuth, isIosApp } from '../ios/iosBridge';
 import type {
-  Api, Photo, Assignment, BodyRow, Challenge, Combo, DayEntry, Exercise, FeedEvent, Item, Lesson, Level, Me, MemberSchedule, PlanCell, ProfileData, RosterRow, Session, StrengthRow, TestRow,
+  Api, CheckinDay, Photo, Assignment, BodyRow, Challenge, Combo, DayEntry, Exercise, FeedEvent, Item, Lesson, Level, Me, MemberSchedule, PlanCell, ProfileData, RosterRow, Session, StrengthRow, TestRow,
 } from './types';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -208,7 +208,8 @@ export const supabaseApi: Api = {
       return { id: c.id, name: c.name, type: c.type, startDay: c.start_day, endDay: c.end_day, joined: Boolean(me), teamTarget: c.team_target === null ? null : Number(c.team_target), teamTotal: ranking.reduce((sum, row) => sum + Number(row.value ?? 0), 0), penalty: c.penalty, progress,
         myRank: ranking.find((r) => r.user_id === id)?.rank ?? null, participants: active.length,
         target: c.target === null ? null : Number(c.target), minRate: c.min_rate === null ? null : Number(c.min_rate), checkedToday: mine.some((e) => e.challenge_id === c.id),
-        lessonId: c.lesson_id, description: c.description, reward: c.reward, myBeforePhoto: me?.before?.path ?? null, myAfterPhoto: me?.after?.path ?? null };
+        lessonId: c.lesson_id, description: c.description, reward: c.reward, myBeforePhoto: me?.before?.path ?? null, myAfterPhoto: me?.after?.path ?? null,
+        myCheckins: me && c.type === 'consistency' ? Number(ranking.find((r) => r.user_id === id)?.value ?? 0) : null };
     }));
   },
   async challengeRanking(id) {
@@ -216,6 +217,7 @@ export const supabaseApi: Api = {
     return rows.map((r) => ({ userId: r.user_id, value: r.value === null ? null : Number(r.value),
       percent: r.pct === null ? null : Number(r.pct), rank: r.rank }));
   },
+  async challengeDays(id) { return rpc<CheckinDay[]>('challenge_days', { p_id: id }); },
   async createChallenge(c) {
     return rpc<string>('create_challenge', { p: {
       name: c.name, type: c.type, start_day: c.startDay, end_day: c.endDay, min_rate: c.minRate,

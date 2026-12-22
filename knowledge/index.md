@@ -41,6 +41,7 @@ Why the app is the way it is. Requirements live in `openspec/specs/`; this bundl
 | [/decisions/dev-environments.md](decisions/dev-environments.md) | draft |
 | [/decisions/skill-verification.md](decisions/skill-verification.md) | draft |
 | [/decisions/challenge-penalty.md](decisions/challenge-penalty.md) | draft |
+| [/decisions/challenge-checkin-grid.md](decisions/challenge-checkin-grid.md) | stable |
 | [/decisions/member-levels.md](decisions/member-levels.md) | draft |
 | [/decisions/simplify-assigning.md](decisions/simplify-assigning.md) | stable |
 | [/decisions/separate-assign-editor.md](decisions/separate-assign-editor.md) | stable |

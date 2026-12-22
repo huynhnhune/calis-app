@@ -295,6 +295,11 @@ button.crew-person { cursor: pointer; }
 .profile-steps i.on { background: var(--accent); }
 .profile-strip i.done { background: var(--flame); }
 .profile-strip i.today { outline: 2px solid var(--flame); outline-offset: 1px; }
+.checkin-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--sp-1); }
+.checkin-grid li { aspect-ratio: 1; min-height: 22px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--surface-2); color: var(--fg); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 700; font-variant-numeric: tabular-nums; }
+.checkin-grid li.upcoming { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+.checkin-grid li.done { background: var(--flame); color: var(--on-flame); }
+.checkin-grid li.today { outline: 2px solid var(--flame); outline-offset: 1px; }
 .profile-tile-value { font: 800 var(--fs-title)/var(--lh-title) var(--font-display); }
 .profile-minibars { display: flex; gap: var(--sp-2); }
 .profile-minibars > div { flex: 1; min-width: 0; text-align: center; }
@@ -332,8 +337,6 @@ button.crew-person { cursor: pointer; }
 .challenge-kind { align-self: flex-start; white-space: normal; }
 .challenge-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
 .challenge-rules > div { background: var(--surface-2); border-radius: var(--r-sm); padding: var(--sp-3); }
-.commit-progress { position: relative; }
-.commit-progress > span { position: absolute; height: 12px; top: -2px; border-right: 2px solid var(--warn); }
 .challenge-photos { display: flex; gap: var(--sp-3); }
 .challenge-photos .thumb { aspect-ratio: 1; width: min(45%, 160px); height: auto; object-fit: cover; }
 .challenge-rank { display: flex; gap: var(--sp-2); align-items: center; padding-block: var(--sp-2); border-top: 1px solid var(--line); }

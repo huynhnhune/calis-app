@@ -71,13 +71,14 @@ Icons come from one set, Lucide through `react-icons/lu`, listed once in `apps/w
 |---|---|---|
 | Primary button `.btn.pri` | 52px | 12px |
 | Check-in `.btn.flame`, secondary `.btn` | 48px | 12px |
-| Small button `.btn.sm`, chips, segmented controls, selects, inputs, list rows, day cells | 44px | — |
+| Small button `.btn.sm`, chips, segmented controls, selects, inputs, list rows, day cells you tap | 44px | — |
 | Emoji reaction `.react` | 40px (gap 8px) | pill |
 | Comment toggle `.react.comment-toggle` | 44px | pill |
 | Workout row `.ex` | 56px, checkbox 24px | — |
 | Settings row `.menu-row` | 56px | — |
 
 - Everything tappable is at least 44px tall; only the emoji reaction pills are 40px. The comment toggle (`Bình luận`) shares the pill look but is 44px, and the `.reacts` row centres its items so the pills stay 40px beside it.
+- Read-only cells that cannot be tapped, such as the challenge check-in grid, are exempt from the 44px minimum: they are at least 22px square, keep the 11px text floor, and are never buttons.
 - Adjacent buttons are at least 8px apart.
 - Native `<select>` is redrawn (`appearance: none`) because Safari ignores its height otherwise.
 
