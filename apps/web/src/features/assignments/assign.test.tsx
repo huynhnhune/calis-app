@@ -136,7 +136,7 @@ describe('AssignScreen · planning', () => {
     await user.selectOptions(within(editor()).getByLabelText('Bài tập 1'), 'pullup');
     await user.type(within(editor()).getByLabelText('Ghi chú cho người tập'), 'Bài thử.');
     await user.click(within(editor()).getByRole('button', { name: 'Giao bài' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Chỉ trưởng nhóm hoặc vice lead làm được việc này.');
+    expect(await within(editor()).findByText('Chỉ trưởng nhóm hoặc vice lead làm được việc này.')).toBeInTheDocument();
     expect(rows()).toEqual(['pullup']);
     expect(within(editor()).getByLabelText('Ghi chú cho người tập')).toHaveValue('Bài thử.');
   });

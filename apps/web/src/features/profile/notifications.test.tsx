@@ -138,6 +138,7 @@ describe('Notifications', () => {
 describe('Notification settings · roles', () => {
   it('Notification settings name the vice lead', async () => {
     h.api = fakeApi(dong);
+    push.pushState.mockResolvedValue('off');
     await openRow();
     expect(await screen.findByText(/khi trưởng nhóm hoặc vice lead giao hoặc sửa bài riêng cho bạn/)).toBeInTheDocument();
   });
