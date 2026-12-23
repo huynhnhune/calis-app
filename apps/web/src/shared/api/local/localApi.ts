@@ -25,7 +25,12 @@ function boot() {
 export async function trialMembers(): Promise<{ current: string; members: Array<{ id: string; name: string; role: Role }> }> {
   const { db, ids } = await boot();
   const roles = new Map((await db.admin<{ id: string; role: Role }>('select user_id::text as id, role::text as role from public.memberships')).map((r) => [r.id, r.role]));
-  return { current, members: Object.entries(ids).map(([name, id]) => ({ id, name, role: roles.get(id) ?? 'member' })) };
+  const members = Object.entries(ids).map(([name, id]) => {
+    const role = roles.get(id);
+    if (!role) throw new Error(`trial member ${name} (${id}) has no membership row`);
+    return { id, name, role };
+  });
+  return { current, members };
 }
 export function switchTrialUser(id: string): void { current = id; }
 
