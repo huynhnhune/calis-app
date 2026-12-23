@@ -34,7 +34,13 @@
 - [x] 6.3 QE passed (qe-2)
 - [x] 6.4 Merged by TL
 
-## 7. Close
-- [ ] 7.1 Integration test passed (qe-1 functional, qe-2 experience)
-- [ ] 7.2 Overview, log and UI spec updated
-- [ ] 7.3 Report written and change archived
+## 7. FB-7 · dev-1 · [ui] Member row keeps its schedule readable with the Vice lead mark at 360px
+- [ ] 7.1 Tests written and seen failing
+- [ ] 7.2 Implementation green
+- [ ] 7.3 QE passed (qe-2)
+- [ ] 7.4 Merged by TL
+
+## 8. Close
+- [ ] 8.1 Integration test passed (qe-1 functional, qe-2 experience)
+- [ ] 8.2 Overview, log and UI spec updated
+- [ ] 8.3 Report written and change archived
