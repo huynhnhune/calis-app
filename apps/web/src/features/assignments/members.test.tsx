@@ -136,6 +136,21 @@ describe('Members', () => {
     expect(screen.getAllByText('· Vice lead')).toHaveLength(2);
   });
 
+  it('Vice lead mark does not hide the schedule summary', async () => {
+    vi.mocked(h.api.memberSchedules).mockResolvedValue([{
+      ...dongRow, role: 'vice_lead', own_plan: true, days: [1, 4, 6],
+    }]);
+    await membersTab();
+    const row = (await screen.findByRole('button', { name: 'Xem hồ sơ Đông' })).closest('li') as HTMLElement;
+    const main = row.querySelector('.mem-plan-main') as HTMLElement;
+    expect(main).toHaveTextContent('Đông');
+    expect(main).toHaveTextContent('· Vice lead');
+    const summary = main.querySelector('.mem-plan-summary') as HTMLElement;
+    expect(summary).toHaveTextContent('Lịch riêng');
+    expect(summary).toHaveTextContent('Tập');
+    expect(summary.closest('.mem-open')).toBeNull();
+  });
+
   it('No appoint button on the leader\'s own detail', async () => {
     vi.mocked(h.api.memberSchedules).mockResolvedValue(roster('member'));
     const user = await membersTab();
