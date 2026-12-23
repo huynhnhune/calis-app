@@ -1,8 +1,8 @@
 ## 1. FB-1 · dev-1 · [db] Vice lead role in the database
 - [ ] 1.1 Tests written and seen failing
 - [ ] 1.2 Implementation green
-- [ ] 1.3 QE passed (qe-1)
-- [ ] 1.4 Merged by TL
+- [x] 1.3 QE passed (qe-1)
+- [x] 1.4 Merged by TL
 
 ## 2. FB-2 · dev-2 · [ui] Client contract and shell for the vice lead
 - [ ] 2.1 Tests written and seen failing

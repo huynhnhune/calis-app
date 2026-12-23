@@ -141,6 +141,9 @@ A timeout on the first test of a file is not a verdict: rerun that file alone.
 - [ ] `member_schedule_overview` as Đông lists every member with a `role` column.
 - [ ] Calling `guard_leader_target` directly as a member is `permission denied`.
 
+## Notes
+- QE round 1 found two extra tests beyond the card's scenarios, kept: `Vice lead sees every member's schedule with the role` and `Member cannot call guard_leader_target directly` (60 tests in the file, 58 are the card's scenarios).
+
 ## Rules that apply
 - Business rules live in the database; migrations are always new files.
 - Every test carries its scenario's exact name; the `test(` commit comes before the `feat(` commit.
