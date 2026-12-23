@@ -80,7 +80,7 @@ Touch nothing else. Do not edit `MembersPanel.tsx`, `SessionsScreen.tsx`, `Group
 - `fakeApi.ts`: add `export const dong: Me = { ...leo, id: 'dong', name: 'Đông', level: 'mid', role: 'vice_lead' };`.
 - `app/vice-lead.test.tsx` renders `<App />`. Mocks exactly as in `app.test.tsx`: `vi.mock('../shared/api', () => ({ trial: false, configured: true, get api() { return h.api; } }))`, `vi.mock('./TrialBar', () => ({ TrialWho: () => null }))`, `vi.mock('../shared/ios/iosBridge', async () => (await import('../test/iosBridgeMock')).iosBridge)`. The tree reads `trial`, `configured` and `api` from `shared/api`.
 - Simulate the role read with `act(() => { focusManager.setFocused(false); focusManager.setFocused(true); })` from `@tanstack/react-query`.
-- `assign.test.tsx`: add `role: 'member'` to the `MEMBERS` fixture mapping (`memberSchedules` mock). The old test that expects `Chỉ trưởng nhóm giao bài.` now expects `Chỉ trưởng nhóm và vice lead giao bài.` and is renamed "Giao bài without the role says who assigns". "Saving after losing the role is rejected and keeps the draft": `fakeApi(dong)`, `assignWorkout` rejects `new Error('only the leader can do this')`; expect `role="alert"` text `Chỉ trưởng nhóm hoặc vice lead làm được việc này.` and the editor still on screen.
+- `assign.test.tsx`: add `role: 'member'` to the `MEMBERS` fixture mapping (`memberSchedules` mock). The old test that expects `Chỉ trưởng nhóm giao bài.` now expects `Chỉ trưởng nhóm và vice lead giao bài.` and is renamed "Giao bài without the role says who assigns". "Saving after losing the role is rejected and keeps the draft": `fakeApi(dong)`, `assignWorkout` rejects `new Error('only the leader can do this')`; expect the text `Chỉ trưởng nhóm hoặc vice lead làm được việc này.` inside the editor (assert by text; the existing save-error element keeps its current role, `status`, unchanged) and the editor still on screen with the draft.
 - Scenarios in `app/vice-lead.test.tsx`: `me` → `dong`: nav has `Giao bài`. `me` switches to a member, then focus: no `Giao bài` tab, `#assign` shows `Chỉ trưởng nhóm và vice lead giao bài.` with no editor, sign-out asks nothing. A fresh render as a member: four tabs. `leo`, then `{ ...leo, role: 'vice_lead' }` and focus: `Giao bài` appears.
 - Each test file keeps (or gets) a `// spec:` header naming its requirements; the new file: `// spec: app-shell (Navigation, Vice lead sees the leader's controls, Permission messages, Role changes while the app is open) — change vice-lead`.
 
@@ -106,6 +106,10 @@ Also run `npm test -w @calis/web -- src/app` once for the other App tests.
 - [ ] The `Api` type, `supabaseApi`, `localApi`, `disabled` and `fakeApi` all have `setViceLead`; `npm run typecheck` is green.
 - [ ] In the trial picker (`npm start`, :5173) the leader option still reads `(trưởng nhóm)`; no other option has a suffix.
 - [ ] `members.test.tsx` differs from `change/vice-lead` only by the two `role: 'member'` additions.
+
+## Notes
+- Amended after QE round 1: the save-error role is not changed by this FB (spec asks only for the text and the kept draft).
+- Decision: `trialMembers()` has no silent default. A membership row missing for a user throws, instead of defaulting the role to `member`.
 
 ## Rules that apply
 - Business rules live in the database; the client renders data (`leads()` only mirrors it for display).
