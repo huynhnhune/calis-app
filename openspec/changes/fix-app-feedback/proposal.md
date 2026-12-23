@@ -13,7 +13,9 @@ The stakeholder tested the iOS build on a phone (2026-12-17 to 2026-12-23) and l
 - **9. Slow buttons.** Every answer reloaded all of the app's data before the button changed. Answers, day choices and skill steps now show at once and roll back on an error; only the affected data is reloaded.
 - **10. Rest-day self-training.** On a rest day the "Ngày nghỉ theo lịch · Ghi nhận buổi tự tập thêm" card showed before any choice, next to the "Tự tập" button, so there were two ways to say the same thing. The card now appears only after choosing "Tự tập", as "Tự tập ngày nghỉ · Hoàn thành buổi tự tập", and the "chưa giao bài" warning is not shown on such a day.
 
-Out of scope this round: 2 (feed does not show posted photos; needs a check against production), 4 (custom metrics), 7 (stepping a skill back), 8 (explaining records).
+- **2. Empty feed.** Bảng tin stayed blank on the real database (photos reached only Album). The feed query embeds the actor's profile as `profiles(display_name)`, but `reactions` (with `event_id` and `user_id` in its primary key) is a second path from `feed_events` to `profiles`, so Supabase rejects the embed as ambiguous; trial mode reads SQL directly and never showed it. The embed now names `feed_events_actor_fkey`, and a failed feed shows an error. Added after the stakeholder's iPhone test on 2026-12-23 ("Bảng tin vẫn trống trơn").
+
+Out of scope this round: 4 (custom metrics), 7 (stepping a skill back), 8 (explaining records).
 
 ## Capabilities
 
@@ -21,6 +23,7 @@ Out of scope this round: 2 (feed does not show posted photos; needs a check agai
 - `park-sessions`: answers are locked after a check-in.
 - `training-calendar`: group summary counts resting members; self-training on a rest day.
 - `app-shell`: no brand bar outside trial mode; 16px fields; immediate feedback.
+- `community`: a failed feed says so.
 
 ## Impact
 

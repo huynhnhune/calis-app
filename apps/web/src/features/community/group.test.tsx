@@ -107,3 +107,12 @@ describe('GroupScreen', () => {
     expect(h.api.uploadPhoto).toHaveBeenCalledWith('album', file, '', null);
   });
 });
+
+// spec: change fix-app-feedback — community (Automatic feed events)
+describe('GroupScreen · fix-app-feedback', () => {
+  it('A feed that fails to load says so', async () => {
+    vi.mocked(h.api.feed).mockRejectedValue(new Error('more than one relationship was found'));
+    renderWithQuery(<GroupScreen />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được bảng tin.');
+  });
+});
