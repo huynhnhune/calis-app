@@ -1,8 +1,8 @@
-// spec: park-sessions (Attendance answers, Cancellation with a reason)
-import { screen } from '@testing-library/react';
+// spec: park-sessions (Attendance answers, Cancellation with a reason), app-shell (Vice lead role)
+import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeApi, phi, TODAY } from '../../test/fakeApi';
+import { dong, fakeApi, phi, TODAY } from '../../test/fakeApi';
 import { renderWithQuery } from '../../test/render';
 import type { Api, Session } from '../../shared/api/types';
 import { SessionsScreen } from './SessionsScreen';
@@ -55,5 +55,30 @@ describe('SessionsScreen', () => {
     renderWithQuery(<SessionsScreen />);
     await user.click(await screen.findByRole('button', { name: 'Check-in' }));
     expect(h.api.checkIn).toHaveBeenCalledWith('s1');
+  });
+
+  it('Refused leader function shows the leader or vice lead message', async () => {
+    const user = userEvent.setup();
+    h.api = fakeApi(dong);
+    vi.mocked(h.api.sessions).mockResolvedValue([next]);
+    vi.mocked(h.api.cancelSession).mockRejectedValue(new Error('only the leader can do this'));
+    renderWithQuery(<SessionsScreen />);
+    await user.click(await screen.findByRole('button', { name: 'Hủy buổi' }));
+    await user.type(screen.getByLabelText('Lý do hủy'), 'Trời mưa');
+    await user.click(screen.getByRole('button', { name: 'Xác nhận hủy' }));
+    expect(await screen.findByText('Chỉ trưởng nhóm hoặc vice lead làm được việc này.')).toBeInTheDocument();
+  });
+
+  it('Vice lead sees the session controls', async () => {
+    h.api = fakeApi(dong);
+    vi.mocked(h.api.sessions).mockResolvedValue([next]);
+    renderWithQuery(<SessionsScreen />);
+    expect(await screen.findByRole('button', { name: '+ Thêm buổi' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hủy buổi' })).toBeInTheDocument();
+    cleanup();
+    h.api = fakeApi(dong);
+    vi.mocked(h.api.sessions).mockResolvedValue([{ ...next, cancelledReason: 'Trời mưa' }]);
+    renderWithQuery(<SessionsScreen />);
+    expect(await screen.findByRole('button', { name: 'Khôi phục' })).toBeInTheDocument();
   });
 });
