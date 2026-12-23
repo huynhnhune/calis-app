@@ -3,7 +3,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeApi } from '../../test/fakeApi';
+import { dong, fakeApi } from '../../test/fakeApi';
 import { renderWithQuery } from '../../test/render';
 import type { Api } from '../../shared/api/types';
 import { ProfileScreen } from './ProfileScreen';
@@ -132,5 +132,13 @@ describe('Notifications', () => {
       expect(await screen.findByRole('button', { name: 'Bật thông báo' })).toBeInTheDocument();
       expect(screen.queryByText(/^Nếu đã bật thông báo ở bản web/)).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('Notification settings · roles', () => {
+  it('Notification settings name the vice lead', async () => {
+    h.api = fakeApi(dong);
+    await openRow();
+    expect(await screen.findByText(/khi trưởng nhóm hoặc vice lead giao hoặc sửa bài riêng cho bạn/)).toBeInTheDocument();
   });
 });
