@@ -1,5 +1,8 @@
 # Log
 
+## 2026-12-23
+- Change `fix-app-feedback` built on `change/fix-app-feedback` (not merged into `main`, not pushed, no deploy) from the stakeholder's phone test. Scope chosen by him: group summary counts resting members; brand bar only in trial mode ("Bỏ ở mọi tab"); 16px fields against iOS zoom; answers locked after check-in ("Khóa hẳn sau check-in", new migration `20261128002300_lock_answer_after_checkin.sql`); immediate feedback with targeted reloads; rest-day self-training card only after choosing Tự tập. Deferred: feed not showing posted photos (needs a production check), custom metrics, stepping a skill back, explaining records. Not done: prototype update, iPhone check.
+
 ## 2026-12-22
 - Change `challenge-checkin-grid` merged into `main` and pushed, after `main` was merged into its branch. Its migration is renamed to `20261128002200_challenge_checkin_grid.sql`: `main`'s `20261128002100_apns_devices.sql` had the same version, which Supabase's `schema_migrations` would reject; the run order is unchanged. On the merged branch: `npm run check` exit 0 (web 217, domain 22, db 130), e2e 47/47 including visual parity, and manual check M1 passed (at 01:33 Vietnam time the grid's today cell is 22/12 in both an Asia/Ho_Chi_Minh and a UTC browser). Apply the migration to Supabase before a web deploy that calls `challenge_days`.
 
