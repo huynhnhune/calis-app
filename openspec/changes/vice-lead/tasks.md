@@ -25,8 +25,8 @@
 ## 5. FB-5 · dev-2 · [ui] Appoint and mark the vice lead in Từng thành viên
 - [ ] 5.1 Tests written and seen failing
 - [ ] 5.2 Implementation green
-- [ ] 5.3 QE passed (qe-2)
-- [ ] 5.4 Merged by TL
+- [x] 5.3 QE passed (qe-2)
+- [x] 5.4 Merged by TL
 
 ## 6. FB-6 · dev-3 · [e2e] End-to-end journey: the trial picker marks the vice lead
 - [ ] 6.1 Tests written and seen failing
