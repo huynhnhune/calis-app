@@ -33,7 +33,7 @@ import { system } from '../../shared/ui/theme';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeApi, phi, TODAY } from '../../test/fakeApi';
+import { dong, fakeApi, phi, TODAY } from '../../test/fakeApi';
 import { renderWithQuery } from '../../test/render';
 import type { Api, Assignment, Item, Lesson, Level, PlanCell, RosterRow } from '../../shared/api/types';
 import { AssignScreen } from './AssignScreen';
@@ -130,6 +130,11 @@ describe('AssignScreen · planning', () => {
   });
 
   it('Saving after losing the role is rejected and keeps the draft', async () => {
+    const seeded = h.api;
+    h.api = Object.assign(fakeApi(dong), {
+      roster: seeded.roster, planOverview: seeded.planOverview, assignmentOverview: seeded.assignmentOverview,
+      lessons: seeded.lessons, combos: seeded.combos, exercises: seeded.exercises, memberSchedules: seeded.memberSchedules,
+    });
     vi.mocked(h.api.assignWorkout).mockRejectedValue(new Error('only the leader can do this'));
     const user = await open();
     await user.click(await cell('Trung cấp', 'T6, 27/11', 'chưa giao bài'));
