@@ -31,8 +31,8 @@
 ## 6. FB-6 · dev-3 · [e2e] End-to-end journey: the trial picker marks the vice lead
 - [ ] 6.1 Tests written and seen failing
 - [ ] 6.2 Implementation green
-- [ ] 6.3 QE passed (qe-2)
-- [ ] 6.4 Merged by TL
+- [x] 6.3 QE passed (qe-2)
+- [x] 6.4 Merged by TL
 
 ## 7. Close
 - [ ] 7.1 Integration test passed (qe-1 functional, qe-2 experience)
