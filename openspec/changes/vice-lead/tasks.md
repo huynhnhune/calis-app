@@ -13,8 +13,8 @@
 ## 3. FB-3 · dev-3 · [proto] Prototype follows the vice lead
 - [ ] 3.1 Tests written and seen failing
 - [ ] 3.2 Implementation green
-- [ ] 3.3 QE passed (qe-2)
-- [ ] 3.4 Merged by TL
+- [x] 3.3 QE passed (qe-2)
+- [x] 3.4 Merged by TL
 
 ## 4. FB-4 · dev-1 · [ui] Vice lead on sessions, group cover and challenges
 - [ ] 4.1 Tests written and seen failing
