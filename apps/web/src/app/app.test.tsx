@@ -102,3 +102,14 @@ describe('App gate', () => {
     expect((await screen.findAllByText('Lịch'))[0]).toBeInTheDocument();
   });
 });
+
+// spec: change fix-app-feedback — app-shell (Mobile layout)
+describe('App shell · fix-app-feedback', () => {
+  it('No brand bar for members', async () => {
+    vi.mocked(h.api.me).mockResolvedValue(leo);
+    renderWithQuery(<App />);
+    expect((await screen.findAllByText('Lịch'))[0]).toBeInTheDocument();
+    expect(screen.queryByText('Calis Lê Văn Tám')).toBeNull();
+    expect(document.querySelector('header.top')).toBeNull();
+  });
+});

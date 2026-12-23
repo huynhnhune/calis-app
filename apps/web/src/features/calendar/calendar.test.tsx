@@ -3,7 +3,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeApi, phi, TODAY } from '../../test/fakeApi';
+import { fakeApi, leo, phi, TODAY } from '../../test/fakeApi';
 import { renderWithQuery } from '../../test/render';
 import type { Api, Assignment, Session } from '../../shared/api/types';
 import { CalendarScreen } from './CalendarScreen';
@@ -118,5 +118,45 @@ describe('CalendarScreen · leader shortcut', () => {
     expect(await screen.findByRole('link', { name: /Giao bài · T2, 07\/12/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^T5, 10\/12/ }));
     expect(screen.queryByRole('link', { name: /Giao bài/ })).not.toBeInTheDocument();
+  });
+});
+
+// spec: change fix-app-feedback — training-calendar (Who trains on a day, Daily confirmation, Rest-day self-training)
+describe('CalendarScreen · fix-app-feedback', () => {
+  const restDay = { ...leo, planDays: [2, 4] }; // TODAY is a Thursday (4); Friday (5) is a rest day
+
+  it('Everyone resting', async () => {
+    vi.mocked(h.api.roster).mockResolvedValue([
+      { userId: 'leo', name: 'Leo', level: 'adv', status: 'rest', done: false },
+      { userId: 'phi', name: 'Phi Le', level: 'adv', status: 'rest', done: false },
+    ]);
+    renderWithQuery(<CalendarScreen />);
+    expect(await screen.findByText('2 nghỉ')).toBeInTheDocument();
+    expect(screen.queryByText('Chưa ai xác nhận')).not.toBeInTheDocument();
+  });
+
+  it('A choice shows at once', async () => {
+    const user = userEvent.setup();
+    let reply = () => {};
+    vi.mocked(h.api.confirmDay).mockImplementation(() => new Promise<void>((resolve) => { reply = resolve; }));
+    renderWithQuery(<CalendarScreen />);
+    await user.click(await screen.findByRole('button', { name: 'Nghỉ' }));
+    expect(await screen.findByText('Nghỉ', { selector: 'b' })).toBeInTheDocument();
+    reply();
+  });
+
+  it('Self-training on a rest day', async () => {
+    const user = userEvent.setup();
+    h.api = fakeApi(restDay);
+    vi.mocked(h.api.today).mockReturnValue('2026-11-27');
+    renderWithQuery(<CalendarScreen />);
+    expect(await screen.findByRole('button', { name: 'Tự tập' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hoàn thành buổi tự tập' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Ngày nghỉ theo lịch')).not.toBeInTheDocument();
+    vi.mocked(h.api.dayEntry).mockResolvedValue({ day: '2026-11-27', mode: 'self', progress: [], completedAt: null });
+    await user.click(screen.getByRole('button', { name: 'Tự tập' }));
+    await user.click(await screen.findByRole('button', { name: 'Hoàn thành buổi tự tập' }));
+    expect(h.api.completeExtraDay).toHaveBeenCalled();
+    expect(screen.queryByText(/chưa giao bài/)).not.toBeInTheDocument();
   });
 });

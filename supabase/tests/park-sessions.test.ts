@@ -77,6 +77,20 @@ describe('Requirement: Attendance answers', () => {
       `select going from public.rsvps where session_id = $1 and user_id = $2`, [id, leo]);
     expect(rows[0]?.going).toBe(true);
   });
+
+  it('No change of answer after check-in', async () => {
+    const leo = await g.member('Leo');
+    await g.db.admin(`select public.ensure_fixed_sessions($1)`, [g.id]);
+    const [{ id }] = await g.db.admin<{ id: string }>(`select id from public.sessions where day = '2026-11-26'`);
+    await g.db.as(leo, `select public.check_in($1)`, [id]);
+    await rejects(g.db.as(leo, `select public.answer_session($1, false)`, [id]), 'already checked in');
+    await rejects(g.db.as(leo, `select public.confirm_day('2026-11-26', 'rest')`), 'already checked in');
+    await rejects(g.db.as(leo, `select public.confirm_day('2026-11-26', null)`), 'already checked in');
+    await g.db.as(leo, `select public.answer_session($1, true)`, [id]);
+    const rows = await g.db.as<{ going: boolean }>(g.leader,
+      `select going from public.rsvps where session_id = $1 and user_id = $2`, [id, leo]);
+    expect(rows[0]?.going).toBe(true);
+  });
 });
 
 describe('Requirement: Check-in and photos', () => {
