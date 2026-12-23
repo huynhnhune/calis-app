@@ -2,7 +2,7 @@
 import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { dong, fakeApi, phi, TODAY } from '../../test/fakeApi';
+import { dong, fakeApi, leo, phi, TODAY } from '../../test/fakeApi';
 import { renderWithQuery } from '../../test/render';
 import type { Api, Session } from '../../shared/api/types';
 import { SessionsScreen } from './SessionsScreen';
@@ -67,6 +67,15 @@ describe('SessionsScreen', () => {
     await user.type(screen.getByLabelText('Lý do hủy'), 'Trời mưa');
     await user.click(screen.getByRole('button', { name: 'Xác nhận hủy' }));
     expect(await screen.findByText('Chỉ trưởng nhóm hoặc vice lead làm được việc này.')).toBeInTheDocument();
+  });
+
+  it('leo sees none of the session leader controls', async () => {
+    h.api = fakeApi(leo);
+    vi.mocked(h.api.sessions).mockResolvedValue([next]);
+    renderWithQuery(<SessionsScreen />);
+    expect(await screen.findByRole('button', { name: 'Tham gia' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '+ Thêm buổi' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Hủy buổi' })).not.toBeInTheDocument();
   });
 
   it('Vice lead sees the session controls', async () => {
