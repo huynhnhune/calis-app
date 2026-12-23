@@ -7,7 +7,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, dayLabel, weekDays, WEEKDAY_SHORT, weekday } from '@calis/domain';
 import { useEffect, useState } from 'react';
 import { api } from '../../shared/api';
-import type { Mode, RosterRow, Session } from '../../shared/api/types';
+import type { DayEntry, Mode, RosterRow, Session } from '../../shared/api/types';
+import { refreshDay } from '../../shared/refresh';
 import { Avatar } from '../../shared/Avatar';
 import { useMe } from '../../shared/useMe';
 import { errorText, LEVEL_NAME, sessionName, WEEKDAY_FULL } from '../../shared/labels';
@@ -26,7 +27,7 @@ export function CalendarScreen() {
   const qc = useQueryClient();
   const [selected, setSelected] = useState(today);
   const [weekOffset, setWeekOffset] = useState(0);
-  const checkIn = useMutation({ mutationFn: (id: string) => api.checkIn(id), onSuccess: () => qc.invalidateQueries(), onError: (e) => setError(errorText(e)) });
+  const checkIn = useMutation({ mutationFn: (id: string) => api.checkIn(id), onSuccess: () => refreshDay(qc), onError: (e) => setError(errorText(e)) });
   const [details, setDetails] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -53,12 +54,19 @@ export function CalendarScreen() {
     : planCells.some((c) => c.state === 'assigned') ? 'Đã giao đủ' : 'Cả nhóm nghỉ';
   const confirm = useMutation({
     mutationFn: (mode: Mode | null) => api.confirmDay(selected, mode),
+    onMutate: async (mode) => {
+      await qc.cancelQueries({ queryKey: ['day', selected] });
+      const before = qc.getQueryData<DayEntry | null>(['day', selected]);
+      const next: DayEntry = { day: selected, progress: [], completedAt: null, ...before, mode };
+      qc.setQueryData<DayEntry | null>(['day', selected], next);
+      return { before };
+    },
     onSuccess: (_, mode) => {
       setError('');
       setFeedback(mode ? `Đã xác nhận ${MODE_LABEL[mode].toLocaleLowerCase('vi')}` : '');
-      return qc.invalidateQueries();
     },
-    onError: (e) => setError(errorText(e)),
+    onError: (e, _, ctx) => { qc.setQueryData(['day', selected], ctx?.before ?? null); setError(errorText(e)); },
+    onSettled: () => refreshDay(qc),
   });
 
   const session: Session | undefined = (sessions.data ?? [])
@@ -70,7 +78,7 @@ export function CalendarScreen() {
   const past = selected < today;
   const planned = me.data?.planDays.includes(weekday(today));
   const missingToday = selected === today && assignment.isSuccess && !assignment.data && entry.isSuccess;
-  const remind = missingToday && me.data?.role === 'member' && !done && mode !== 'rest' && (planned || mode === 'park' || mode === 'self');
+  const remind = missingToday && me.data?.role === 'member' && !done && (planned ? mode !== 'rest' : mode === 'park');
   const active = mode === 'park' || mode === 'self' || done;
   // Who goes is shown once, in the "Cả nhóm" card; the details hold only what is not on screen yet.
   const hasDetails = past || Boolean(park?.plan) || !(selected === today && active);
@@ -144,7 +152,7 @@ export function CalendarScreen() {
           <p className="my-state done">Đã hoàn thành buổi tập</p>
         ) : mode ? (
           <div className="my-state"><span>Bạn: <b>{MODE_LABEL[mode]}</b>{park?.checkedIn && mode === 'park' && ' · đã check-in'}</span>
-            <ActionButton type="button" className="btn ghost" onClick={() => confirm.mutate(null)}>Đổi</ActionButton></div>
+            {!(mode === 'park' && park?.checkedIn) && <ActionButton type="button" className="btn ghost" onClick={() => confirm.mutate(null)}>Đổi</ActionButton>}</div>
         ) : (
           <>
             <p className="ask"><b>{selected === today ? 'Hôm nay' : dayLabel(selected)} bạn tập thế nào?</b></p>
@@ -187,9 +195,10 @@ export function CalendarScreen() {
       {remind && <Alert.Root status="warning" background="var(--warn-soft)" color="fg" borderRadius="var(--r-card)" aria-label="Bài hôm nay"><Alert.Indicator />
         <Alert.Description>Anh Phi Le chưa giao bài cho hôm nay. Bạn có thể nhắn anh Phi Le để được giao bài.</Alert.Description>
       </Alert.Root>}
-      {missingToday && planned === false && !done && <Panel as="section" className="card">
-        <h3>Ngày nghỉ theo lịch</h3>
-        <ActionButton className="btn" loading={extra.isPending} onClick={() => extra.mutate()}>Ghi nhận buổi tự tập thêm</ActionButton>
+      {missingToday && planned === false && mode === 'self' && !done && <Panel as="section" className="card" aria-label="Tự tập ngày nghỉ">
+        <h3>Tự tập ngày nghỉ</h3>
+        <p className="small muted">Hôm nay không có bài được giao. Tập xong thì bấm hoàn thành để tính thêm một buổi trong tuần.</p>
+        <ActionButton className="btn pri" loading={extra.isPending} onClick={() => extra.mutate()}>Hoàn thành buổi tự tập</ActionButton>
       </Panel>}
 
       {feedback && <p className="calendar-toast" role="status">{feedback}</p>}
@@ -217,7 +226,7 @@ function Crew({ day, today, members, userId }: { day: string; today: string; mem
   return <Panel as="section" className="card" aria-label="Cả nhóm">
     <ActionButton type="button" className="crew-head" aria-expanded={open} onClick={() => setOpen(!open)}>
       <span className="grow"><b>{day === today ? 'Cả nhóm hôm nay' : `Cả nhóm · ${dayLabel(day)}`}</b>
-        <span className="small muted">{groups.filter((g) => g.status !== 'rest').map((g) => `${g.members.length} ${g.label.toLocaleLowerCase('vi')}`).join(' · ') || 'Chưa ai xác nhận'}</span>
+        <span className="small muted">{groups.map((g) => `${g.members.length} ${g.label.toLocaleLowerCase('vi')}`).join(' · ') || 'Chưa có thành viên'}</span>
       </span><span className="chev" aria-hidden="true">{open ? '−' : '›'}</span>
     </ActionButton>
     {open && groups.map((group) => <div key={group.status}>
