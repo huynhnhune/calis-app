@@ -9,6 +9,7 @@ import type { Level, MemberSchedule } from '../../shared/api/types';
 import { Avatar } from '../../shared/Avatar';
 import { BODY_METRIC, errorText, LEVEL_NAME, pct, TEST_NAME } from '../../shared/labels';
 import { WeekdayPicker } from '../../shared/WeekdayPicker';
+import { useMe } from '../../shared/useMe';
 
 const LEVELS = Object.keys(LEVEL_NAME) as Level[];
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
@@ -104,7 +105,7 @@ function MemberScheduleRow({ member, onOpen }: { member: MemberSchedule; onOpen:
       <div className="mem-plan-main">
         <ActionButton type="button" className="mem-open" aria-label={`Xem hồ sơ ${member.name}`} onClick={onOpen}>
           <Avatar id={member.user_id} name={member.name} size="sm" />
-          <span><b>{member.name}</b> <span className="chev" aria-hidden="true">›</span></span>
+          <span><b>{member.name}</b>{member.role === 'vice_lead' && <span className="small muted"> · Vice lead</span>} <span className="chev" aria-hidden="true">›</span></span>
         </ActionButton>
         <p className="small muted mem-plan-summary">{label} · {planLabel(member.days)}
           {member.pending_from && ` · đổi từ ${dayLabel(member.pending_from)}`}</p>
@@ -139,6 +140,11 @@ function MemberDetailView({ member, onBack, onAssign }: {
     mutationFn: (value: Level) => api.setLevel(member.user_id, value),
     onSuccess: () => qc.invalidateQueries(),
   });
+  const me = useMe();
+  const vice = useMutation({
+    mutationFn: (on: boolean) => api.setViceLead(member.user_id, on),
+    onSettled: () => qc.invalidateQueries(),
+  });
   const d = detail.data;
   const rate = d?.attendance.planned ? Math.round((d.attendance.done / d.attendance.planned) * 100) : 0;
   return (
@@ -155,7 +161,13 @@ function MemberDetailView({ member, onBack, onAssign }: {
           </label>
           {onAssign && <ActionButton type="button" className="btn pri" onClick={() => onAssign(member.user_id)}>Giao bài riêng</ActionButton>}
         </div>
+        {me.data?.role === 'leader' && member.role !== 'leader' && (
+          <ActionButton type="button" className="btn" disabled={vice.isPending} onClick={() => vice.mutate(member.role !== 'vice_lead')}>
+            {member.role === 'vice_lead' ? 'Thôi vice lead' : 'Đặt làm vice lead'}
+          </ActionButton>
+        )}
         {level.error && <p className="err" role="alert">{errorText(level.error)}</p>}
+        {vice.error && <p className="err" role="alert">{errorText(vice.error)}</p>}
       </Panel>
       {detail.error && <p className="err" role="alert">{errorText(detail.error)}</p>}
       {detail.isPending && <p className="small muted">Đang tải…</p>}
