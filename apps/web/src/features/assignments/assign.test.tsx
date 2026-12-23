@@ -33,7 +33,7 @@ import { system } from '../../shared/ui/theme';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeApi, phi, TODAY } from '../../test/fakeApi';
+import { dong, fakeApi, phi, TODAY } from '../../test/fakeApi';
 import { renderWithQuery } from '../../test/render';
 import type { Api, Assignment, Item, Lesson, Level, PlanCell, RosterRow } from '../../shared/api/types';
 import { AssignScreen } from './AssignScreen';
@@ -103,7 +103,7 @@ beforeEach(() => {
     { id: 'wrist', name: 'Khởi động cổ tay', unit: 'rep' },
   ]);
   vi.mocked(h.api.memberSchedules).mockResolvedValue(MEMBERS.map((m) => ({
-    user_id: m.userId, name: m.name, level: m.level, days: m.days, own_plan: false, self_managed: false, pending_from: null,
+    user_id: m.userId, name: m.name, level: m.level, days: m.days, role: 'member', own_plan: false, self_managed: false, pending_from: null,
   })));
 });
 
@@ -122,10 +122,28 @@ async function open() {
 }
 
 describe('AssignScreen · planning', () => {
-  it('is only for the leader', async () => {
+  it('Giao bài without the role says who assigns', async () => {
     h.api = fakeApi();
     renderWithQuery(<AssignScreen />);
-    expect(await screen.findByText('Chỉ trưởng nhóm giao bài.')).toBeInTheDocument();
+    expect(await screen.findByText('Chỉ trưởng nhóm và vice lead giao bài.')).toBeInTheDocument();
+    expect(screen.queryByRole('form', { name: 'Soạn bài' })).not.toBeInTheDocument();
+  });
+
+  it('Saving after losing the role is rejected and keeps the draft', async () => {
+    const seeded = h.api;
+    h.api = Object.assign(fakeApi(dong), {
+      roster: seeded.roster, planOverview: seeded.planOverview, assignmentOverview: seeded.assignmentOverview,
+      lessons: seeded.lessons, combos: seeded.combos, exercises: seeded.exercises, memberSchedules: seeded.memberSchedules,
+    });
+    vi.mocked(h.api.assignWorkout).mockRejectedValue(new Error('only the leader can do this'));
+    const user = await open();
+    await user.click(await cell('Trung cấp', 'T6, 27/11', 'chưa giao bài'));
+    await user.selectOptions(within(editor()).getByLabelText('Bài tập 1'), 'pullup');
+    await user.type(within(editor()).getByLabelText('Ghi chú cho người tập'), 'Bài thử.');
+    await user.click(within(editor()).getByRole('button', { name: 'Giao bài' }));
+    expect(await within(editor()).findByText('Chỉ trưởng nhóm hoặc vice lead làm được việc này.')).toBeInTheDocument();
+    expect(rows()).toEqual(['pullup']);
+    expect(within(editor()).getByLabelText('Ghi chú cho người tập')).toHaveValue('Bài thử.');
   });
 
   it('counts the days that still need a workout and shows rest days as locked', async () => {
@@ -1032,6 +1050,17 @@ function WithProfile() {
 
 describe('AssignScreen · sign-out', () => {
   const note = () => within(editor()).getByLabelText('Ghi chú cho người tập');
+
+  it('Vice lead keeps a draft across tabs', async () => {
+    vi.mocked(h.api.me).mockResolvedValue({ ...phi, role: 'vice_lead' });
+    const user = userEvent.setup();
+    renderWithQuery(<WithProfile />);
+    await user.click(await cell('Trung cấp', 'T5, 26/11', 'đã giao bài'));
+    await user.type(note(), ' Thêm 2 hiệp.');
+    await user.click(screen.getByRole('button', { name: 'Sang Tôi' }));
+    await user.click(screen.getByRole('button', { name: 'Về Giao bài' }));
+    expect(note()).toHaveValue('Nghỉ 2 phút giữa các hiệp. Thêm 2 hiệp.');
+  });
 
   it('Sign-out with an unsaved workout asks first', async () => {
     const user = userEvent.setup();

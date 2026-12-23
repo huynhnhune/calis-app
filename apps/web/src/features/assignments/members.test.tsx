@@ -14,7 +14,7 @@ vi.mock('../../shared/api', () => ({ get api() { return h.api; } }));
 beforeEach(() => {
   h.api = fakeApi(phi);
   vi.mocked(h.api.memberSchedules).mockResolvedValue([{
-    user_id: 'dong', name: 'Đông', level: 'mid', days: [1, 2, 4, 5, 6],
+    user_id: 'dong', name: 'Đông', level: 'mid', days: [1, 2, 4, 5, 6], role: 'member',
     own_plan: false, self_managed: false, pending_from: null,
   }]);
   vi.mocked(h.api.memberDetail).mockResolvedValue({
@@ -68,7 +68,7 @@ describe('Members', () => {
 
   it('updates an existing personal schedule inline and can return to the group schedule', async () => {
     vi.mocked(h.api.memberSchedules).mockResolvedValue([{
-      user_id: 'dong', name: 'Đông', level: 'mid', days: [1, 4, 6],
+      user_id: 'dong', name: 'Đông', level: 'mid', days: [1, 4, 6], role: 'member',
       own_plan: true, self_managed: false, pending_from: null,
     }]);
     const user = await membersTab();
