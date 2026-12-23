@@ -582,6 +582,21 @@ describe('Requirement: Leader and vice lead override', () => {
     expect(rows.find((r) => r.user_id === dong)?.self_managed).toBe(true);
     expect(rows.findIndex((r) => r.user_id === dong)).toBeGreaterThan(rows.findIndex((r) => r.user_id === g.leader));
   });
+
+  it('Vice lead sees every member\'s schedule with the role', async () => {
+    const dong = await g.member('Đông');
+    const leo = await g.member('Leo');
+    await appoint(g.db, g.leader, dong);
+    const rows = await g.db.as<{ user_id: string; role: string }>(dong,
+      `select user_id, role::text as role from public.member_schedule_overview()`);
+    const roles = Object.fromEntries(rows.map((r) => [r.user_id, r.role]));
+    expect(roles).toEqual({ [g.leader]: 'leader', [dong]: 'vice_lead', [leo]: 'member' });
+  });
+
+  it('Member cannot call guard_leader_target directly', async () => {
+    const leo = await g.member('Leo');
+    await rejects(g.db.as(leo, `select public.guard_leader_target($1, $2)`, [g.id, g.leader]), 'permission denied');
+  });
 });
 
 describe('Requirement: Group cover is managed by the leader and the vice lead', () => {
