@@ -7,8 +7,8 @@
 ## 2. FB-2 · dev-2 · [ui] Client contract and shell for the vice lead
 - [ ] 2.1 Tests written and seen failing
 - [ ] 2.2 Implementation green
-- [ ] 2.3 QE passed (qe-2)
-- [ ] 2.4 Merged by TL
+- [x] 2.3 QE passed (qe-2)
+- [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-3 · [proto] Prototype follows the vice lead
 - [ ] 3.1 Tests written and seen failing
