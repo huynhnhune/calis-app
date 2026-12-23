@@ -19,8 +19,8 @@
 ## 4. FB-4 · dev-1 · [ui] Vice lead on sessions, group cover and challenges
 - [ ] 4.1 Tests written and seen failing
 - [ ] 4.2 Implementation green
-- [ ] 4.3 QE passed (qe-2)
-- [ ] 4.4 Merged by TL
+- [x] 4.3 QE passed (qe-2)
+- [x] 4.4 Merged by TL
 
 ## 5. FB-5 · dev-2 · [ui] Appoint and mark the vice lead in Từng thành viên
 - [ ] 5.1 Tests written and seen failing
