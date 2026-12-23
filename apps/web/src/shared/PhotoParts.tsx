@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ConfirmDialog } from './ui/ConfirmDialog';
 import { useMe } from './useMe';
+import { leads } from './roles';
 import { errorText } from './labels';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
@@ -33,7 +34,7 @@ export function PhotoDialog({ photo, onClose }: { photo: Photo; onClose: () => v
     mutationFn: () => api.deleteGroupPhoto(photo.id),
     onSuccess: async () => { onClose(); await qc.invalidateQueries(); },
   });
-  const canDelete = me.data && (photo.kind === 'cover' ? me.data.role === 'leader'
+  const canDelete = me.data && (photo.kind === 'cover' ? leads(me.data.role)
     : ['album', 'session'].includes(photo.kind) && (photo.ownerId ?? photo.path.split('/')[1]) === me.data.id);
   const askDelete = canDelete && !confirm;
   const onConfirm = confirm ? () => remove.mutate() : askDelete ? () => setConfirm(true) : undefined;
