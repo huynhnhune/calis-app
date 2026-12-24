@@ -34,7 +34,7 @@
 - [x] 6.3 QE passed (qe-2)
 - [x] 6.4 Merged by TL
 
-## 7. FB-7 · dev-1 · [ui] Member row keeps its schedule readable with the Vice lead mark at 360px
+## 7. FB-7 · dev-1 · [ui] Vice lead row: name and mark on their own line
 - [ ] 7.1 Tests written and seen failing
 - [ ] 7.2 Implementation green
 - [ ] 7.3 QE passed (qe-2)
