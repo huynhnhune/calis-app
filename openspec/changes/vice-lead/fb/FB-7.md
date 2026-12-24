@@ -55,6 +55,7 @@ Trial picker → Phi Le (trưởng nhóm) → Giao bài → Thành viên → Xem
 - Stakeholder decision (asked and answered after qe-2's browser re-check failed): name and mark on their own line in the vice-lead row only.
 - The first fix, a 120px cap on the first column, did not bind: the 100px summary minimum did. The cap is removed.
 - At 320px the schedule summary was drawn over the name column: a defect of the earlier layout, fixed by this one.
+- Known item for the report (QE, out of scope, not a blocker): Leo's unmarked row at 320px has a 43px summary (4 lines), unchanged from before this FB. The card keeps unmarked rows as they are; a later change may widen them.
 
 ## Rules that apply
 - Visual lines name the element, property, value and viewports; measured, not assumed (`docs/ui-spec.md`: 44px tap targets).
