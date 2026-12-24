@@ -9,7 +9,8 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import { addDays, dayLabel, dose, rowProblem, type Unit, unitWords, WEEKDAY_SHORT, weekday } from '@calis/domain';
 import { Fragment, useEffect, useLayoutEffect, useState } from 'react';
 import { api } from '../../shared/api';
-import { keepWork, keptWork, type UnsavedWorkout } from '../../shared/keptWork';
+import { forgetWork, keepWork, keptWork, type UnsavedWorkout } from '../../shared/keptWork';
+import { leads } from '../../shared/roles';
 import type { Assignment, ItemInput, Lesson, Level } from '../../shared/api/types';
 import { errorText, LEVEL_NAME } from '../../shared/labels';
 import { LibraryPanel } from './LibraryPanel';
@@ -27,6 +28,7 @@ export type ReturnTo = { kind: 'assign' } | { kind: 'library' } | { kind: 'membe
 /** Leader workspace: assigning, the lesson library and members. */
 export function AssignScreen() {
   const me = useMe();
+  const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>('assign');
   const [showLessons, setShowLessons] = useState(false);
   const [profile, setProfile] = useState<string | null>(null);
@@ -46,8 +48,11 @@ export function AssignScreen() {
     if (to.kind === 'library') { setShowLessons(true); setTab('library'); }
     else if (to.kind === 'member') { setProfile(to.member); setTab('members'); }
   };
+  useEffect(() => {
+    if (me.data && !leads(me.data.role)) forgetWork(qc);
+  }, [me.data, qc]);
   if (!me.data) return null;
-  if (me.data.role !== 'leader') return <div className="screen"><p className="muted">Chỉ trưởng nhóm giao bài.</p></div>;
+  if (!leads(me.data.role)) return <div className="screen"><p className="muted">Chỉ trưởng nhóm và vice lead giao bài.</p></div>;
   return (
     <div className="screen">
       {!showLessons && profile === null && !editorOpen && <>

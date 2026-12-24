@@ -14,6 +14,7 @@ import { PhotoImg } from '../../shared/PhotoParts';
 import { Avatar } from '../../shared/Avatar';
 import { BODY_METRIC, errorText, LEVEL_NAME, SKILL_NAME, TEST_NAME, WEEKDAY_FULL } from '../../shared/labels';
 import { useMe } from '../../shared/useMe';
+import { ROLE_LABEL } from '../../shared/roles';
 import { NotificationSettings } from './NotificationSettings';
 import { type UnsavedWorkout, unsavedWorkout } from '../../shared/keptWork';
 import { useSignOut } from '../../shared/useSignOut';
@@ -114,7 +115,7 @@ function ProfileContent({ me }: { me: Me }) {
             onChange={(e) => { const file = e.target.files?.[0]; if (file) avatarUpload.mutate(file); e.target.value = ''; }} />
         </label>
         <div className="grow"><h2>{me.name}</h2>
-          <p className="lvl">{me.role === 'leader' && 'Trưởng nhóm · '}Nhóm {LEVEL_NAME[me.level]}</p></div>
+          <p className="lvl">{ROLE_LABEL[me.role] && `${ROLE_LABEL[me.role]} · `}Nhóm {LEVEL_NAME[me.level]}</p></div>
       </header>
 
       {avatarUpload.error && <p className="err" role="alert">{errorText(avatarUpload.error)}</p>}

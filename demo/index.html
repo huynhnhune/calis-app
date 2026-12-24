@@ -919,7 +919,7 @@ const isPlanRest=(m,ds)=>restOnPlan(planOf(m),ds);
 // done = trained · rest = unplanned rest (daily trainers lose the streak) · plan = planned rest · null = not yet
 function statusOf(m){const st=S.daily[TODAY]&&S.daily[TODAY][m.id]&&S.daily[TODAY][m.id].status;return st||(isPlanRest(m,TODAY)?'plan':null)}
 const planPreview=p=>`<span class="pp" aria-label="7 ngày tới">${[0,1,2,3,4,5,6].map(i=>{const ds=off(i);return`<i class="${restOnPlan(p,ds)?'r':''}" title="${fmtD(ds)}: ${restOnPlan(p,ds)?'nghỉ':'tập'}">${i===0?'Nay':WD[parse(ds).getDay()]}</i>`}).join('')}</span>`;
-const isLeader=()=>me().role==='leader';
+const isLeader=()=>me().role==='leader'||me().role==='vice_lead';
 const day=id=>{S.daily[TODAY]=S.daily[TODAY]||{};return S.daily[TODAY][id]=S.daily[TODAY][id]||{checked:[],status:null}};
 const initials=n=>n.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const av=(m,c='')=>{const ph=S.media&&S.media.avatars[m.id];return ph?`<img class="av ${c}" src="${ph}" alt="" aria-hidden="true">`:`<span class="av ${c}" style="--h:${m.hue}" aria-hidden="true">${esc(initials(m.name))}</span>`};
@@ -1271,7 +1271,7 @@ function vToday(){
       return{l,rest:!ids.length||ids.every(id=>restingOn(id,ds)),done:S.assignments.some(a=>a.date===ds&&a.target.type==='level'&&a.target.id===k)}});
     const open=lv.filter(x=>!x.rest&&!x.done).map(x=>x.l);
     const status=!inPlan?'':open.length?'Chưa giao: '+open.join(', '):lv.some(x=>x.done)?'Đã giao đủ':'Cả nhóm nghỉ';
-    return`<button class="card link-card lead-card ${open.length?'missing':''}" data-act="leadgive" data-v="${ds}"><div class="grow"><span class="lab">Trưởng nhóm</span><b>Giao bài · ${dayTxt}</b>${status?`<span class="small muted">${status}</span>`:''}</div><span class="chev">›</span></button>`})():''}`;
+    return`<button class="card link-card lead-card ${open.length?'missing':''}" data-act="leadgive" data-v="${ds}"><div class="grow"><span class="lab">${me().role==='vice_lead'?'Vice lead':'Trưởng nhóm'}</span><b>Giao bài · ${dayTxt}</b>${status?`<span class="small muted">${status}</span>`:''}</div><span class="chev">›</span></button>`})():''}`;
 }
 
 function coverCard(){
@@ -1389,7 +1389,7 @@ function vCommit(c){
     ${chalStats(c)}
   </div>`;
   const mine=!joined?(st==='done'?'':`<div class="card join-card"><h3>Tham gia challenge</h3>
-      <p class="small">Để tham gia, nộp <b>ảnh bụng trước khi bắt đầu</b>. Ảnh chỉ bạn và anh Phi Le xem được, không đăng lên bảng tin.</p>
+      <p class="small">Để tham gia, nộp <b>ảnh bụng trước khi bắt đầu</b>. Ảnh chỉ bạn, trưởng nhóm và vice lead xem được, không đăng lên bảng tin.</p>
       <label class="btn pri" for="up-cb-${c.id}">Chụp hoặc chọn ảnh để tham gia</label><input type="file" accept="image/*" id="up-cb-${c.id}" hidden></div>`)
    :`<div class="card"><div class="sec-h"><h3>Tiến độ của bạn</h3><span class="pill ${info.pass?'good':info.possible?'acc':'warn'}">${info.pass?'Đã đạt yêu cầu':info.possible?'Đang thực hiện':'Không thể đạt '+pct+'%'}</span></div>
       ${checkinGrid(c,m.id)}
@@ -1400,7 +1400,7 @@ function vCommit(c){
         <div class="ba-i"><span class="lab">Ảnh trước</span><div class="ba-ph">${ph(m.id,'before')||'<span class="ph-sample">Chưa có</span>'}</div></div>
         <div class="ba-i"><span class="lab">Ảnh sau</span><div class="ba-ph">${ph(m.id,'after')||(afterOpen?`<label class="btn sm" for="up-ca-${c.id}">Nộp ảnh sau</label><input type="file" accept="image/*" id="up-ca-${c.id}" hidden>`:`<span class="ph-sample">Mở từ ${fmtD(afterFrom)}</span>`)}</div></div>
       </div>
-      <p class="small muted">Ảnh chỉ bạn và anh Phi Le xem được.</p></div>`;
+      <p class="small muted">Ảnh chỉ bạn, trưởng nhóm và vice lead xem được.</p></div>`;
   const prog=`<div class="card"><div class="sec-h"><h3>Bài tập của challenge</h3>${L&&L.name!==c.name?`<span class="small muted">${esc(L.name)}</span>`:''}</div>
     ${L?lessonSections(L.items)+(L.note?`<div class="note">${esc(L.note)}</div>`:''):'<p class="muted small">Chưa chọn bài tập.</p>'}
     ${isLeader()?'<a class="btn ghost sm" href="#lessons" style="align-self:flex-start">Sửa bài trong Thư viện</a>':''}</div>`;
@@ -1599,7 +1599,7 @@ function vProfile(){
   const badges=[['7 ngày','Chuỗi 7 ngày',m.streak>=7],['30 ngày','Chuỗi 30 ngày',m.streak>=30],['100 ngày','Chuỗi 100 ngày',m.streak>=100],['Công viên','Đi tập chung 5 buổi',m.attended>=5],['Top 3','Top 3 một challenge',S.challenges.some(c=>ranking(c).slice(0,3).some(r=>r.id===m.id))],['Kỷ lục','Phá PR trong tháng',Object.values(m.tests).some(s=>last(s).v>Math.max(...s.slice(0,-1).map(x=>x.v)))]];
   const opts=Object.entries(TESTS).map(([k,l])=>`<option value="t:${k}">${l}</option>`).join('')+Object.entries(BODY).map(([k,[l,u]])=>`<option value="b:${k}">${l} (${u})</option>`).join('');
   return`<div class="row"><label for="up-avatar" class="avedit">${av(m,'lg')}<span>Đổi ảnh</span></label><input type="file" accept="image/*" id="up-avatar" hidden>
-    <div class="grow"><h2>${esc(m.name)}</h2><p class="lvl">${m.role==='leader'?'Trưởng nhóm · ':''}Nhóm ${LEVELS[m.level]}</p></div></div>
+    <div class="grow"><h2>${esc(m.name)}</h2><p class="lvl">${m.role==='leader'?'Trưởng nhóm · ':m.role==='vice_lead'?'Vice lead · ':''}Nhóm ${LEVELS[m.level]}</p></div></div>
   ${bento(m)}
 
   <div class="hlgrid">
@@ -1688,6 +1688,7 @@ function vMember(m){
     :`<div class="mgrid"><div class="metric"><span class="lab">Body Weight</span><span class="num">${dec(last(m.body.weight).v,1)} kg</span>${deltaTag(last(m.body.weight).v-m.body.weight[0].v,0,1,'kg')}</div><div class="metric"><span class="lab">Waist</span><span class="num">${dec(last(m.body.waist).v,1)} cm</span>${deltaTag(last(m.body.waist).v-m.body.waist[0].v,-1,1,'cm')}</div></div><p class="small muted">${esc(m.name)} chia sẻ số liệu đầy đủ.</p>`;
   return`<button class="btn ghost" data-act="backmem" style="align-self:flex-start">← Thành viên</button>
   <div class="row">${av(m,'lg')}<div class="grow"><h2>${esc(m.name)}</h2><p class="lvl">${planLabel(planOf(m))}${own?' ('+(own.self?'tự chọn':'lịch riêng')+')':''}</p></div></div>
+  ${me().role==='leader'&&m.id!==me().id?`<button class="btn ghost sm" data-act="vice" data-id="${m.id}" style="align-self:flex-start">${m.role==='vice_lead'?'Thôi vice lead':'Đặt làm vice lead'}</button>`:''}
   <div class="card"><div class="row level-row" style="flex-wrap:wrap">
     <label class="field grow"><span>Level</span><select id="lv-${m.id}">${Object.entries(LEVELS).map(([k,l])=>`<option value="${k}" ${m.level===k?'selected':''}>${l}</option>`).join('')}</select></label>
     <button class="btn pri" data-act="memassign" data-id="${m.id}">Giao bài riêng</button></div></div>
@@ -1741,7 +1742,7 @@ function vAssign(){
     <div>${Object.entries(LEVELS).map(([k,l])=>{const p=S.plans.level[k],n=S.members.filter(x=>x.level===k).length;return`<div class="plan-edit"><div class="sec-h"><b>Nhóm ${l} <span class="small muted">· ${n} người</span></b><span class="small muted">${p.days.length} buổi/tuần</span></div>${dayPicker('level',k,p)}</div>`}).join('')}</div>
   </div>
   <div class="card"><h3>Từng thành viên</h3><p class="small muted">Bấm vào tên để xem hồ sơ: chỉ số tập, kỹ năng, chuyên cần, bài hay bỏ qua. Chỉ số cơ thể hiện theo lựa chọn chia sẻ của từng người.</p>
-    <div class="list">${S.members.map(m=>{const own=S.plans.member[m.id];return`<div class="item mem-plan"><div class="row"><button class="mem-open" data-act="viewmem" data-id="${m.id}" aria-label="Xem hồ sơ ${esc(m.name)}">${av(m,'sm')}<span><b>${esc(m.name)}</b> <span class="chev">›</span></span></button><div class="grow"><p class="small muted">${own?(own.self?'Tự chọn':'Lịch riêng'):'Theo nhóm'} · ${planLabel(planOf(m))}${own&&own.next?' · đổi từ '+fmtS(own.next.from):''}</p></div><select id="lv-${m.id}" style="width:auto" aria-label="Level của ${esc(m.name)}">${Object.entries(LEVELS).map(([k,l])=>`<option value="${k}" ${m.level===k?'selected':''}>${l}</option>`).join('')}</select></div>${own?dayPicker('member',m.id,own):''}<button type="button" class="btn ghost sm" data-act="pown" data-id="${m.id}" style="align-self:flex-start">${own?'Bỏ lịch riêng, theo nhóm':'Đặt lịch riêng'}</button></div>`}).join('')}</div></div>
+    <div class="list">${S.members.map(m=>{const own=S.plans.member[m.id];return`<div class="item mem-plan"><div class="row"><button class="mem-open" data-act="viewmem" data-id="${m.id}" aria-label="Xem hồ sơ ${esc(m.name)}">${av(m,'sm')}<span><b>${esc(m.name)}</b>${m.role==='vice_lead'?'<span class="small muted"> · Vice lead</span>':''} <span class="chev">›</span></span></button><div class="grow"><p class="small muted">${own?(own.self?'Tự chọn':'Lịch riêng'):'Theo nhóm'} · ${planLabel(planOf(m))}${own&&own.next?' · đổi từ '+fmtS(own.next.from):''}</p></div><select id="lv-${m.id}" style="width:auto" aria-label="Level của ${esc(m.name)}">${Object.entries(LEVELS).map(([k,l])=>`<option value="${k}" ${m.level===k?'selected':''}>${l}</option>`).join('')}</select></div>${own?dayPicker('member',m.id,own):''}<button type="button" class="btn ghost sm" data-act="pown" data-id="${m.id}" style="align-self:flex-start">${own?'Bỏ lịch riêng, theo nhóm':'Đặt lịch riêng'}</button></div>`}).join('')}</div></div>
   <div class="card"><h3>Mời thành viên mới</h3>
     ${S.invite&&S.invite.exp>=TODAY?`<div class="invite"><span class="invite-code num">${S.invite.code}</span><button class="btn sm" data-act="copyinv">Copy mã</button></div>
       <p class="small muted">Dùng được tới ${fmtD(S.invite.exp)}. Bạn mới mở app, đăng nhập bằng email, nhập mã này là vào nhóm với level Nền tảng. Sau đó anh đổi level ở mục Từng thành viên.</p>
@@ -1892,7 +1893,7 @@ function renderRegion(element,html){
 function render(){
   if((ui.tab==='assign'||ui.tab==='lessons')&&!isLeader())ui.tab='today';
   const sel=document.getElementById('me-select');
-  sel.innerHTML=S.members.map(m=>`<option value="${m.id}" ${m.id===S.me?'selected':''}>${esc(m.name)}${m.role==='leader'?' (trưởng nhóm)':''}</option>`).join('');
+  sel.innerHTML=S.members.map(m=>`<option value="${m.id}" ${m.id===S.me?'selected':''}>${esc(m.name)}${m.role==='leader'?' (trưởng nhóm)':m.role==='vice_lead'?' (vice lead)':''}</option>`).join('');
   const tabs=TABS.concat(isLeader()?[['assign','Giao bài']]:[]);
   const todo=isLeader()?unassignedDays():0;
   renderRegion(document.getElementById('nav'),tabs.map(([k,l])=>{const dot=k==='assign'&&todo;
@@ -2067,6 +2068,7 @@ document.addEventListener('click',e=>{
   case 'habitopen':ui.habitOpen=!ui.habitOpen;break;
   case 'viewmem':ui.viewMember=id;window.scrollTo(0,0);break;
   case 'backmem':ui.viewMember=null;break;
+  case 'vice':{const tm=M(id);tm.role=tm.role==='vice_lead'?'member':'vice_lead';break}
   // The member's next training day from the day looked at; a workout of their own already there opens for editing.
   case 'memassign':{ui.viewMember=null;ui.asub='give';const from=ui.draft.date,ds=next14().find(d=>d>=from&&!restingOn(id,d))||from;
     requestDraft(draftFor('member:'+id,ds,{editing:S.assignments.find(a=>a.date===ds&&a.target.type==='member'&&a.target.id===id),back:id}));break}

@@ -41,7 +41,7 @@ describe('Requirement: Self-chosen training days take effect tomorrow', () => {
   });
 });
 
-describe('Requirement: Leader override', () => {
+describe('Requirement: Leader and vice lead override', () => {
   it('Shows effective schedules and pending changes to the leader', async () => {
     const dong = await g.member('Đông', 'mid');
     const becky = await g.member('Becky', 'mid');

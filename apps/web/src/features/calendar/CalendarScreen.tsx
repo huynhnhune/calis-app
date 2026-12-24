@@ -10,6 +10,7 @@ import { api } from '../../shared/api';
 import type { Mode, RosterRow, Session } from '../../shared/api/types';
 import { Avatar } from '../../shared/Avatar';
 import { useMe } from '../../shared/useMe';
+import { leads, ROLE_LABEL } from '../../shared/roles';
 import { errorText, LEVEL_NAME, sessionName, WEEKDAY_FULL } from '../../shared/labels';
 import { LessonSections, TrainingLog } from '../../shared/ui/LessonSections';
 import { WorkoutCard } from './WorkoutCard';
@@ -45,7 +46,7 @@ export function CalendarScreen() {
   const extra = useMutation({ mutationFn: () => api.completeExtraDay(), onSuccess: () => qc.invalidateQueries(), onError: (e) => setError(errorText(e)) });
   const roster = useQuery({ queryKey: ['roster', selected], queryFn: () => api.roster(selected) });
   // The leader's shortcut reaches the days the assign screen plans (two weeks); the 7-day plan says what is still open.
-  const leaderLink = me.data?.role === 'leader' && selected >= today && selected <= addDays(today, 13);
+  const leaderLink = leads(me.data?.role) && selected >= today && selected <= addDays(today, 13);
   const plan = useQuery({ queryKey: ['plan'], queryFn: () => api.planOverview(), enabled: leaderLink });
   const planCells = (plan.data ?? []).filter((c) => c.day === selected);
   const openLevels = planCells.filter((c) => c.state === 'missing').map((c) => LEVEL_NAME[c.level]);
@@ -195,7 +196,7 @@ export function CalendarScreen() {
       {feedback && <p className="calendar-toast" role="status">{feedback}</p>}
       <Crew day={selected} today={today} members={roster.data ?? []} userId={userId} />
       {leaderLink && <a className={`card link-card lead-card${openLevels.length ? ' missing' : ''}`} href={`#assign/${selected}`}>
-        <div className="grow"><span className="lab">Trưởng nhóm</span><b>Giao bài · {selected === today ? 'hôm nay' : dayLabel(selected)}</b>
+        <div className="grow"><span className="lab">{me.data && ROLE_LABEL[me.data.role]}</span><b>Giao bài · {selected === today ? 'hôm nay' : dayLabel(selected)}</b>
           {planStatus && <span className="small muted">{planStatus}</span>}</div>
         <span className="chev" aria-hidden="true">›</span>
       </a>}

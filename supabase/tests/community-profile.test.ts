@@ -130,7 +130,7 @@ describe('profile', () => {
     });
   });
 
-  describe('Requirement: Leader member view', () => {
+  describe('Requirement: Leader and vice lead member view', () => {
     it('Attendance', async () => {
       const dong = await g.member('Đông', 'mid');
       await g.db.admin(`insert into public.member_plans (group_id, user_id, weekdays, effective_from, set_by)
@@ -147,7 +147,7 @@ describe('profile', () => {
 });
 
 describe('profile (change add-leader-management-ui)', () => {
-  describe('Requirement: Leader member view', () => {
+  describe('Requirement: Leader and vice lead member view', () => {
     it('Recent skips', async () => {
       const dong = await g.member('Đông', 'mid');
       await g.db.setToday('2026-11-24');

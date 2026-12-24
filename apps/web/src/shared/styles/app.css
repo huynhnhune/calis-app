@@ -242,6 +242,9 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
 .mem-list > .mem-plan:first-child { border-top: 0; }
 .mem-plan-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2); }
 .mem-plan-main select { max-width: 100%; }
+.mem-row-vice .mem-plan-main { grid-template-columns: minmax(0, 1fr) auto; }
+.mem-name-line { min-width: 0; }
+.mem-name-line .mem-open > span { min-width: 0; overflow-wrap: anywhere; }
 .mem-open { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
 .mem-open:hover { color: var(--accent); }
 .mem-open .muted { font-size: var(--fs-h2); }

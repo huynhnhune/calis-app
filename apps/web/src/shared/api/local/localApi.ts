@@ -2,7 +2,7 @@
 // Business rules run in the same SQL functions as production; reads mirror supabaseApi's mapping.
 import { vnToday } from '@calis/domain';
 import { resizePhoto } from '../../photos';
-import type { Api, Assignment, BodyRow, CheckinDay, Challenge, Item, Level, Me, MemberSchedule, Photo, ProfileData, RosterRow, Session, TestRow } from '../types';
+import type { Api, Assignment, BodyRow, CheckinDay, Challenge, Item, Level, Me, MemberSchedule, Photo, ProfileData, Role, RosterRow, Session, TestRow } from '../types';
 import type { LocalDb, Row, Tx } from './localDb';
 
 let state: Promise<{ db: LocalDb; ids: Record<string, string> }> | null = null;
@@ -22,9 +22,15 @@ function boot() {
 }
 
 /** Trial bar: the sample members, and switching who is signed in. */
-export async function trialMembers(): Promise<{ current: string; members: Array<{ id: string; name: string; leader: boolean }> }> {
-  const { ids } = await boot();
-  return { current, members: Object.entries(ids).map(([name, id]) => ({ id, name, leader: id === ids['Phi Le'] })) };
+export async function trialMembers(): Promise<{ current: string; members: Array<{ id: string; name: string; role: Role }> }> {
+  const { db, ids } = await boot();
+  const roles = new Map((await db.admin<{ id: string; role: Role }>('select user_id::text as id, role::text as role from public.memberships')).map((r) => [r.id, r.role]));
+  const members = Object.entries(ids).map(([name, id]) => {
+    const role = roles.get(id);
+    if (!role) throw new Error(`trial member ${name} (${id}) has no membership row`);
+    return { id, name, role };
+  });
+  return { current, members };
 }
 export function switchTrialUser(id: string): void { current = id; }
 
@@ -293,6 +299,7 @@ export const localApi: Api = {
     };
   },
   async setLevel(userId, level) { await rpc('set_level', { p_user: userId, p_level: level }); },
+  async setViceLead(userId, on) { await rpc('set_vice_lead', { p_user: userId, p_on: on }); },
   async leaderSetTrainingDays(userId, days) { await rpc('leader_set_training_days', { p_user: userId, p_days: days }); },
   async levelPlans() {
     const out: Record<Level, number[]> = { base: [], mid: [], adv: [] };

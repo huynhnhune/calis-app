@@ -5,6 +5,7 @@ import { type ReactElement, useEffect, useState } from 'react';
 import { api, configured, trial } from '../shared/api';
 import { TrialWho } from './TrialBar';
 import { useMe } from '../shared/useMe';
+import { leads } from '../shared/roles';
 import { AssignScreen } from '../features/assignments/AssignScreen';
 import { CalendarScreen } from '../features/calendar/CalendarScreen';
 import { GroupScreen } from '../features/community/GroupScreen';
@@ -39,7 +40,7 @@ function useHash(): string {
 export function App() {
   const tab = useHash();
   const me = useMe();
-  const leader = me.data?.role === 'leader';
+  const leader = leads(me.data?.role);
   const todo = useQuery({
     queryKey: ['plan'], queryFn: () => api.planOverview(), enabled: leader,
     select: (cells) => new Set(cells.filter((c) => c.state === 'missing').map((c) => c.day)).size,

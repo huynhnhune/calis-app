@@ -11,6 +11,7 @@ import { WeekdayPicker } from '../../shared/WeekdayPicker';
 import { Avatar } from '../../shared/Avatar';
 import { PhotoPicker, PhotoImg } from '../../shared/PhotoParts';
 import { useMe } from '../../shared/useMe';
+import { leads } from '../../shared/roles';
 
 /** Park sessions: the next two weeks, answers, check-in, and cancellation with a reason (leader). */
 export function SessionsScreen() {
@@ -22,7 +23,7 @@ export function SessionsScreen() {
   const [adding, setAdding] = useState(false);
   const upcoming = (sessions.data ?? []).filter((s) => s.day >= today);
   const past = (sessions.data ?? []).filter((s) => s.day < today).reverse();
-  const leader = me.data?.role === 'leader';
+  const leader = leads(me.data?.role);
   const recent = past.filter((s) => !s.cancelledReason).slice(0, 8);
   const attendance = recent.filter((s) => s.checkedIn).length;
   return (

@@ -1,8 +1,8 @@
-// spec: community (Automatic feed events, Reactions and comments), challenges (Commitment progress)
+// spec: community (Automatic feed events, Reactions and comments), challenges (Commitment progress, Joining a commit challenge needs a before photo), app-shell (Vice lead role)
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeApi, phi } from '../../test/fakeApi';
+import { dong, fakeApi, leo, phi } from '../../test/fakeApi';
 import { renderWithQuery } from '../../test/render';
 import type { Api } from '../../shared/api/types';
 import { GroupScreen } from './GroupScreen';
@@ -105,5 +105,42 @@ describe('GroupScreen', () => {
     await user.upload(screen.getByLabelText('+ Thêm ảnh'), file);
     await user.click(screen.getByRole('button', { name: 'Đăng ảnh' }));
     expect(h.api.uploadPhoto).toHaveBeenCalledWith('album', file, '', null);
+  });
+
+  it('Vice lead sees challenge creation and the cover control', async () => {
+    h.api = fakeApi(dong);
+    vi.mocked(h.api.groupCover).mockResolvedValue({ id: 'cv', kind: 'cover', path: 'g/cover.jpg', caption: '', ownerName: 'Phi Le', createdAt: '2026-11-26T01:00:00Z', sessionId: null });
+    const user = userEvent.setup();
+    renderWithQuery(<GroupScreen />);
+    expect(await screen.findByText('Đổi ảnh')).toBeInTheDocument();
+    await user.click(await screen.findByRole('tab', { name: 'Challenge' }));
+    expect(await screen.findByRole('button', { name: '+ Tạo challenge' })).toBeInTheDocument();
+  });
+
+  it('A member still sees no leader controls', async () => {
+    h.api = fakeApi(leo);
+    vi.mocked(h.api.groupCover).mockResolvedValue({ id: 'cv', kind: 'cover', path: 'g/cover.jpg', caption: '', ownerName: 'Phi Le', createdAt: '2026-11-26T01:00:00Z', sessionId: null });
+    const user = userEvent.setup();
+    renderWithQuery(<GroupScreen />);
+    expect(await screen.findByRole('button', { name: 'Xem ảnh bìa nhóm' })).toBeInTheDocument();
+    expect(screen.queryByText('Đổi ảnh')).not.toBeInTheDocument();
+    expect(screen.queryByText('Thêm ảnh')).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('tab', { name: 'Challenge' }));
+    expect(await screen.findByText('Chưa có challenge nào.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '+ Tạo challenge' })).not.toBeInTheDocument();
+  });
+
+  it('Join section names who sees the photos', async () => {
+    vi.mocked(h.api.challenges).mockResolvedValue([{
+      id: 'c1', name: 'Core 30 ngày', type: 'commit', startDay: '2026-12-01', endDay: '2026-12-30', joined: false,
+      penalty: 'Bao nước', progress: null, myRank: null, participants: 4, target: null, minRate: 0.75, checkedToday: false,
+      myBeforePhoto: null, myAfterPhoto: null,
+    }]);
+    const user = userEvent.setup();
+    renderWithQuery(<GroupScreen />);
+    await user.click(await screen.findByRole('tab', { name: 'Challenge' }));
+    await user.click(await screen.findByRole('button', { name: /Core 30 ngày/ }));
+    expect(await screen.findByText('Nộp ảnh trước khi bắt đầu. Ảnh chỉ bạn, trưởng nhóm và vice lead xem được.')).toBeInTheDocument();
+    expect(screen.getByText('Ảnh trước · chỉ bạn, trưởng nhóm và vice lead xem')).toBeInTheDocument();
   });
 });

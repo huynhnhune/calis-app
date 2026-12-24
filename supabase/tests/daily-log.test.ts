@@ -61,7 +61,7 @@ describe('Requirement: History snapshot', () => {
   });
 });
 
-describe('Requirement: Leader sees skips', () => {
+describe('Requirement: Leader and vice lead see skips', () => {
   it('Skip shown to the leader', async () => {
     const dong = await midMemberWithWorkout('Đông');
     await skip(dong, 3, 'Đau gối');

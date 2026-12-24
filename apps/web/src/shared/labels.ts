@@ -45,12 +45,14 @@ export function ago(iso: string, now = Date.now()): string {
 /** Maps database error messages to Vietnamese. */
 export function errorText(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e);
+  if (m.includes("cannot change the leader's level or days")) return 'Chỉ trưởng nhóm đổi được level và lịch của trưởng nhóm.';
+  if (m.includes('only the group leader')) return 'Chỉ trưởng nhóm làm được việc này.';
   if (m.includes('expired')) return 'Mã mời đã hết hạn. Nhờ anh Phi Le tạo mã mới.';
   if (m.includes('invite code is invalid')) return 'Mã mời không đúng. Kiểm tra lại giúp mình nhé.';
   if (m.includes('reason')) return 'Cần ghi lý do.';
   if (m.includes('every exercise')) return 'Hãy tick hoặc bỏ qua (kèm lý do) mọi bài trước khi hoàn thành.';
   if (m.includes('nobody trains')) return 'Không ai tập vào ngày đã chọn.';
-  if (m.includes('only the leader')) return 'Chỉ trưởng nhóm làm được việc này.';
+  if (m.includes('only the leader')) return 'Chỉ trưởng nhóm hoặc vice lead làm được việc này.';
   if (m.includes('before photo')) return 'Cần gửi ảnh trước khi tham gia.';
   if (m.includes('last three days')) return 'Ảnh sau mở trong 3 ngày cuối của challenge.';
   if (m.includes('check in to the session')) return 'Check-in buổi tập trước khi thêm ảnh.';

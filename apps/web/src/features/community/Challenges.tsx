@@ -13,6 +13,7 @@ import { Avatar } from '../../shared/Avatar';
 import { errorText, SECTION_NAME } from '../../shared/labels';
 import { PhotoImg, PhotoPicker } from '../../shared/PhotoParts';
 import { useMe } from '../../shared/useMe';
+import { leads } from '../../shared/roles';
 import { CheckinGrid } from './CheckinGrid';
 
 const TYPE_NAME: Record<ChallengeType, string> = {
@@ -34,7 +35,7 @@ export function Challenges({ open, onOpen }: { open: string | null; onOpen: (id:
   const list = useQuery({ queryKey: ['challenges'], queryFn: () => api.challenges() });
   const roster = useQuery({ queryKey: ['roster', today], queryFn: () => api.roster(today) });
   const [creating, setCreating] = useState(false);
-  const leader = me.data?.role === 'leader';
+  const leader = leads(me.data?.role);
   const all = list.data ?? [];
   const current = open ? all.find((c) => c.id === open) : undefined;
   if (current) {
@@ -105,7 +106,7 @@ function ChallengeCard({ c }: { c: Challenge }) {
   const minimum = Math.round((c.minRate ?? 0) * 100);
   const lessons = useQuery({ queryKey: ['lessons'], queryFn: () => api.lessons(), enabled: Boolean(commit && c.lessonId) });
   const participantPhotos = useQuery({ queryKey: ['challenges', c.id, 'photos'], queryFn: () => api.challengeParticipantPhotos(c.id),
-    enabled: commit && me.data?.role === 'leader' });
+    enabled: commit && leads(me.data?.role) });
   const gridOn = c.joined && (commit || c.type === 'consistency');
   const grid = useQuery({ queryKey: ['challenges', c.id, 'days'], queryFn: () => api.challengeDays(c.id), enabled: gridOn });
   const lesson = lessons.data?.find((l) => l.id === c.lessonId);
@@ -161,8 +162,8 @@ function ChallengeCard({ c }: { c: Challenge }) {
 
       {!c.joined && !ended && (
         <div className="editor">
-          {commit && <><h3>Tham gia challenge</h3><p className="small">Nộp ảnh trước khi bắt đầu. Ảnh chỉ bạn và trưởng nhóm xem được.</p></>}
-          {commit && <PhotoPicker label={before ? `Ảnh trước: ${before.name}` : 'Ảnh trước · chỉ bạn và anh Phi Le xem'} onPick={setBefore} className="btn ghost" />}
+          {commit && <><h3>Tham gia challenge</h3><p className="small">Nộp ảnh trước khi bắt đầu. Ảnh chỉ bạn, trưởng nhóm và vice lead xem được.</p></>}
+          {commit && <PhotoPicker label={before ? `Ảnh trước: ${before.name}` : 'Ảnh trước · chỉ bạn, trưởng nhóm và vice lead xem'} onPick={setBefore} className="btn ghost" />}
           <ActionButton type="button" className="btn pri" disabled={(commit && !before) || join.isPending} onClick={() => join.mutate()}>
             {join.isPending ? 'Đang gửi…' : 'Tham gia challenge'}</ActionButton>
         </div>

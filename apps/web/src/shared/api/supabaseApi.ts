@@ -359,6 +359,7 @@ export const supabaseApi: Api = {
     };
   },
   async setLevel(userId, level) { await rpc('set_level', { p_user: userId, p_level: level }); },
+  async setViceLead(userId, on) { await rpc('set_vice_lead', { p_user: userId, p_on: on }); },
   async leaderSetTrainingDays(userId, days) { await rpc('leader_set_training_days', { p_user: userId, p_days: days }); },
   async levelPlans() {
     const rows = check(await db().from('level_plans').select('level, weekdays')) as Array<{ level: Level; weekdays: number[] }>;

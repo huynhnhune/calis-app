@@ -1,5 +1,5 @@
 // End-to-end journeys through the real database rules (trial mode).
-// spec: training-calendar, daily-log, park-sessions, challenges, community — change add-end-to-end-tests
+// spec: training-calendar, daily-log, park-sessions, challenges, community, membership — change add-end-to-end-tests
 import { expect, test } from '@playwright/test';
 import { jpeg, openAs, tab } from './helpers';
 
@@ -29,6 +29,19 @@ test('member day: confirm the park session, tick, skip with a reason, complete',
   await page.getByRole('tab', { name: 'Thành viên' }).click();
   await page.getByRole('button', { name: 'Xem hồ sơ Leo' }).click();
   await expect(page.getByText(/Pistol squat \(mỗi chân\): Đau hoặc chấn thương/)).toBeVisible();
+});
+
+test('Trial picker marks the vice lead', async ({ page }) => {
+  await openAs(page, 'Phi Le', 'assign');
+  await tab(page, 'Giao bài').click();
+  await page.getByRole('tab', { name: 'Thành viên' }).click();
+  await page.getByRole('button', { name: 'Xem hồ sơ Đông' }).click();
+  await page.getByRole('button', { name: 'Đặt làm vice lead' }).click();
+  await expect(page.getByRole('button', { name: 'Thôi vice lead' })).toBeVisible();
+  await page.getByLabel('Đang xem với tư cách').selectOption({ label: 'Đông (vice lead)' });
+  await expect(tab(page, 'Giao bài')).toBeVisible();
+  await tab(page, 'Tôi').click();
+  await expect(page.getByText('Vice lead · Nhóm Trung cấp')).toBeVisible();
 });
 
 // spec: specs/workout-assignment/spec.md — A level's new workout starts empty; Copying says where it came from; An empty workout cannot be assigned; A plan cell opens the editor screen; Assigning goes back to the day; Deleting asks first

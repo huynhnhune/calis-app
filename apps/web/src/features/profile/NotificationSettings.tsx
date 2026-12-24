@@ -55,7 +55,7 @@ export function NotificationSettings() {
       {open && s && (
         <div className="menu-body">
           {s === 'off' && <>
-            <p className="small muted">Nhắc lúc 21:00 nếu chưa tập, khi có người nhắc bạn, khi buổi tập chung bị hủy, khi trưởng nhóm giao hoặc sửa bài riêng cho bạn và khi có người bình luận bài của bạn.</p>
+            <p className="small muted">Nhắc lúc 21:00 nếu chưa tập, khi có người nhắc bạn, khi buổi tập chung bị hủy, khi trưởng nhóm hoặc vice lead giao hoặc sửa bài riêng cho bạn và khi có người bình luận bài của bạn.</p>
             <ActionButton type="button" className="btn pri" disabled={enable.isPending} onClick={() => enable.mutate()}>Bật thông báo</ActionButton>
           </>}
           {s === 'on' && <>
