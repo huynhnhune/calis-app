@@ -141,14 +141,18 @@ describe('Members', () => {
       ...dongRow, role: 'vice_lead', own_plan: true, days: [1, 4, 6],
     }]);
     await membersTab();
-    const row = (await screen.findByRole('button', { name: 'Xem hồ sơ Đông' })).closest('li') as HTMLElement;
-    const main = row.querySelector('.mem-plan-main') as HTMLElement;
-    expect(main).toHaveTextContent('Đông');
-    expect(main).toHaveTextContent('· Vice lead');
-    const summary = main.querySelector('.mem-plan-summary') as HTMLElement;
+    const button = await screen.findByRole('button', { name: 'Xem hồ sơ Đông' });
+    const row = button.closest('li') as HTMLElement;
+    const line = button.closest('.mem-name-line') as HTMLElement;
+    expect(line).not.toBeNull();
+    expect(line.parentElement).toBe(row);
+    expect(line).toHaveTextContent('Đông');
+    expect(line).toHaveTextContent('· Vice lead');
+    const summary = row.querySelector('.mem-plan-summary') as HTMLElement;
+    expect(line.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(summary).toHaveTextContent('Lịch riêng');
     expect(summary).toHaveTextContent('Tập');
-    expect(summary.closest('.mem-open')).toBeNull();
+    expect(line.contains(summary)).toBe(false);
   });
 
   it('No appoint button on the leader\'s own detail', async () => {
