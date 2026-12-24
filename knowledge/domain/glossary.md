@@ -11,6 +11,7 @@ tags: [domain, language]
 | UI term (vi) | Code / spec term | Meaning |
 |---|---|---|
 | Trưởng nhóm | leader | The member who plans training (Phi Le) |
+| Vice lead | vice lead (`vice_lead`) | A member the leader appoints to act as the leader when he is busy; everything the leader does, except appointing, handover and the leader's own level and days |
 | Thành viên | member | Any person in the group |
 | Nhóm level: Nền tảng / Trung cấp / Nâng cao | level: `base` / `mid` / `adv` | Training level used to target assignments |
 | Ngày tập | training days | Weekdays a member trains; others are planned rest |

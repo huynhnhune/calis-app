@@ -2,7 +2,7 @@
 type: "Decision"
 title: "Vice lead permissions through a widened is_leader"
 description: "Vice leads are a third member_role value; is_leader accepts them, so every leader check follows, and a strict is_group_leader guards appointing and the leader's own level and days."
-status: "draft"
+status: "stable"
 tags: [architecture, membership]
 ---
 
@@ -16,7 +16,7 @@ tags: [architecture, membership]
 - Vice leads see commitment-challenge photos (Q6).
 - A vice lead may not change the leader's level or training days (Q10). The text is `Chỉ trưởng nhóm đổi được level và lịch của trưởng nhóm.`
 
-**Decision (draft until the TL closes the change):**
+**Decision (stable, closed 2026-12-24):**
 - `member_role` gains the value `vice_lead`. It is added in a migration of its own, because Postgres cannot use a new enum value in the transaction that adds it.
 - `is_leader(p_group)` is redefined to accept `leader` or `vice_lead`. Every leader function, row policy and storage policy calls it, so all of them follow with no edit, and so will any future one.
 - A new strict helper, `is_group_leader(p_group)` (role `leader` only), guards the leader-only actions:

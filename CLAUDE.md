@@ -89,12 +89,12 @@ Compare the app against the Chakra build or `demo/index.html`, never the raw pro
 
 ## Known failing tests
 
-None. Measured 2026-12-21 on `change/ios-app-testflight` with the machine quiet:
-- Knowledge: 0 problems. Specs: 12 items valid. Type check: green.
-- Web: 183/183. Domain: 22/22. Database: 113/113.
-- `visual:compare` and the full Playwright run time out on this Mac, and the same on `main`; this is environmental, not a failure of a change.
+None. Measured 2026-12-24 on `change/vice-lead` with the machine quiet (qe-1 final re-run, `npm run check` exit 0):
+- Knowledge: 0 problems. OpenSpec: 0 problems. Type check: green.
+- Web: 249/249. Domain: 22/22. Database: 190/190.
+- Playwright: 48/48 with `--workers=1`. `visual:compare`: 2 passed, the members screenshots in the 1–12% band. On 2026-12-21 both timed out on this Mac, so a timeout there is environmental, not a failure of a change.
 
-Earlier that day, under heavy load, database tests timed out (see Environment quirks); that is not a failure. A failure listed here is not blamed on a new FB; any other failure is.
+Earlier (2026-12-21) under heavy load, database tests timed out (see Environment quirks); that is not a failure. A failure listed here is not blamed on a new FB; any other failure is.
 
 ## Environment quirks
 
