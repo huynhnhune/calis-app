@@ -100,13 +100,18 @@ function MemberScheduleRow({ member, onOpen }: { member: MemberSchedule; onOpen:
     onSuccess: () => qc.invalidateQueries(),
   });
   const label = member.own_plan ? member.self_managed ? 'Tự chọn' : 'Lịch riêng' : 'Theo nhóm';
+  const vice = member.role === 'vice_lead';
+  const open = (
+    <ActionButton type="button" className="mem-open" aria-label={`Xem hồ sơ ${member.name}`} onClick={onOpen}>
+      <Avatar id={member.user_id} name={member.name} size="sm" />
+      <span><b>{member.name}</b>{vice && <span className="small muted"> · Vice lead</span>} <span className="chev" aria-hidden="true">›</span></span>
+    </ActionButton>
+  );
   return (
-    <li className="mem-plan">
+    <li className={vice ? 'mem-plan mem-row-vice' : 'mem-plan'}>
+      {vice && <div className="mem-name-line">{open}</div>}
       <div className="mem-plan-main">
-        <ActionButton type="button" className="mem-open" aria-label={`Xem hồ sơ ${member.name}`} onClick={onOpen}>
-          <Avatar id={member.user_id} name={member.name} size="sm" />
-          <span><b>{member.name}</b>{member.role === 'vice_lead' && <span className="small muted"> · Vice lead</span>} <span className="chev" aria-hidden="true">›</span></span>
-        </ActionButton>
+        {!vice && open}
         <p className="small muted mem-plan-summary">{label} · {planLabel(member.days)}
           {member.pending_from && ` · đổi từ ${dayLabel(member.pending_from)}`}</p>
         <LevelSelect member={member} disabled={level.isPending || schedule.isPending} onChange={(value) => level.mutate(value)} />
