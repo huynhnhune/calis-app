@@ -27,6 +27,6 @@ Out of scope this round: 4 (custom metrics), 7 (stepping a skill back), 8 (expla
 
 ## Impact
 
-- `supabase/migrations/20261128002300_lock_answer_after_checkin.sql` (new); must be pushed to `calis-prod` before the web deploy.
+- `supabase/migrations/20261128002500_lock_answer_after_checkin.sql` (new); must be pushed to `calis-prod` before the web deploy.
 - `apps/web/src`: Calendar, Sessions, Profile, App shell, CSS, `shared/refresh.ts`.
 - Prototype not updated in this round (see report).
