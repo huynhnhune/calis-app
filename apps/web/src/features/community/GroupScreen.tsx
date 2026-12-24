@@ -12,6 +12,7 @@ import { Avatar } from '../../shared/Avatar';
 import { EMOJI, ago, errorText, feedText } from '../../shared/labels';
 import { PhotoDialog, PhotoImg, PhotoPicker } from '../../shared/PhotoParts';
 import { useMe } from '../../shared/useMe';
+import { leads } from '../../shared/roles';
 import { Challenges } from './Challenges';
 
 type Tab = 'feed' | 'challenge' | 'album';
@@ -75,7 +76,7 @@ function GroupCover() {
           {members.length > 5 && <span className="av sm more" aria-hidden="true">+{members.length - 5}</span>}
         </div>
         <span className="grow small muted">{roster.isSuccess ? `${members.length} thành viên` : 'Đang tải thành viên…'}</span>
-        {me.data?.role === 'leader' && (
+        {leads(me.data?.role) && (
           <PhotoPicker label={upload.isPending ? 'Đang tải…' : cover.data ? 'Đổi ảnh' : 'Thêm ảnh'}
             onPick={(file) => upload.mutate(file)} disabled={upload.isPending} className="btn sm" />
         )}

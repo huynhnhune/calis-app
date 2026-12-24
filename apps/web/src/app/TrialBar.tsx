@@ -17,7 +17,7 @@ export function TrialWho() {
         setWho(e.target.value);
         void qc.resetQueries({ predicate: (q) => q.queryKey[0] !== 'trial-members' });
       }}>
-        {(list.data?.members ?? []).map((m) => <option key={m.id} value={m.id}>{m.name}{m.leader ? ' (trưởng nhóm)' : ''}</option>)}
+        {(list.data?.members ?? []).map((m) => <option key={m.id} value={m.id}>{m.name}{m.role === 'leader' ? ' (trưởng nhóm)' : m.role === 'vice_lead' ? ' (vice lead)' : ''}</option>)}
       </Select>
     </div>
   );

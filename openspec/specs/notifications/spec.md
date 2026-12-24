@@ -15,7 +15,7 @@ At 21:00 in the group's time zone, members who planned to train today and have n
 - **THEN** Becky receives one reminder
 
 ### Requirement: Event notifications
-Members SHALL be notified when they are poked, when a session they answered is cancelled, when the leader assigns or changes their personal workout, and when someone else comments on their post. Assigning a personal workout for several days at once SHALL send one notification naming the leader and the days; it SHALL say the workout was changed only when every one of those days already had the member's workout. Deleting a workout and reacting to a post SHALL NOT send notifications.
+Members SHALL be notified when they are poked, when a session they answered is cancelled, when the leader or the vice lead assigns or changes their personal workout, and when someone else comments on their post. Assigning a personal workout for several days at once SHALL send one notification naming who assigned it and the days; it SHALL say changed only when every one of those days already had the member's workout. Deleting a workout and reacting SHALL NOT notify.
 
 #### Scenario: Session cancelled
 - **GIVEN** Leo answered going to Tuesday's session
@@ -45,6 +45,21 @@ Members SHALL be notified when they are poked, when a session they answered is c
 - **GIVEN** Becky's check-in is on the group feed
 - **WHEN** Đông comments on it, Becky comments on it and Đông reacts to it
 - **THEN** Becky receives one notification with Đông's name and comment
+
+#### Scenario: Personal workout from the vice lead names the vice lead
+- **GIVEN** Đông is the vice lead
+- **WHEN** Đông assigns Leo a personal workout for Friday and Saturday at once
+- **THEN** Leo receives one notification naming Đông and the two days
+
+#### Scenario: Session cancelled by the vice lead
+- **GIVEN** Đông is the vice lead and Leo answered going to Tuesday's session
+- **WHEN** Đông cancels it with the reason "Trời mưa"
+- **THEN** Leo receives a notification with "Trời mưa"
+
+#### Scenario: Notification settings name the vice lead
+- **GIVEN** Leo has notifications off
+- **WHEN** Leo opens the notification settings in the Tôi tab
+- **THEN** the text says `khi trưởng nhóm hoặc vice lead giao hoặc sửa bài riêng cho bạn`
 
 ### Requirement: Opt-in subscriptions
 Notifications SHALL be sent only to devices whose owner allowed them; a member SHALL be able to turn them off.

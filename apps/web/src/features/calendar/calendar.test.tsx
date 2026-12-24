@@ -3,7 +3,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeApi, leo, phi, TODAY } from '../../test/fakeApi';
+import { dong, fakeApi, leo, phi, TODAY } from '../../test/fakeApi';
 import { renderWithQuery } from '../../test/render';
 import type { Api, Assignment, Session } from '../../shared/api/types';
 import { CalendarScreen } from './CalendarScreen';
@@ -158,5 +158,28 @@ describe('CalendarScreen · fix-app-feedback', () => {
     await user.click(await screen.findByRole('button', { name: 'Hoàn thành buổi tự tập' }));
     expect(h.api.completeExtraDay).toHaveBeenCalled();
     expect(screen.queryByText(/chưa giao bài/)).not.toBeInTheDocument();
+  });
+});
+
+describe('CalendarScreen · vice lead shortcut', () => {
+  beforeEach(() => {
+    h.api = fakeApi(dong);
+    vi.mocked(h.api.sessions).mockResolvedValue([park]);
+    vi.mocked(h.api.myAssignment).mockResolvedValue(workout);
+    vi.mocked(h.api.planOverview).mockResolvedValue([
+      { day: TODAY, level: 'base', state: 'rest' }, { day: TODAY, level: 'mid', state: 'missing' }, { day: TODAY, level: 'adv', state: 'assigned' },
+    ]);
+  });
+
+  it('Vice lead sees the Lịch shortcut to Giao bài', async () => {
+    renderWithQuery(<CalendarScreen />);
+    const link = await screen.findByRole('link', { name: /Giao bài · hôm nay/ });
+    expect(link).toHaveAttribute('href', `#assign/${TODAY}`);
+  });
+
+  it('Vice lead\'s Lịch shortcut says Vice lead', async () => {
+    renderWithQuery(<CalendarScreen />);
+    const link = await screen.findByRole('link', { name: /Giao bài · hôm nay/ });
+    expect(within(link).getByText('Vice lead')).toBeInTheDocument();
   });
 });

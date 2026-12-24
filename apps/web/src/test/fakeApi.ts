@@ -8,6 +8,7 @@ export const leo: Me = {
   planDays: [0, 1, 2, 3, 4, 5, 6], pendingPlan: null, privacy: 'pct',
 };
 export const phi: Me = { ...leo, id: 'phi', name: 'Phi Le', role: 'leader' };
+export const dong: Me = { ...leo, id: 'dong', name: 'Đông', level: 'mid', role: 'vice_lead' };
 
 /** An Api whose every method is a vi.fn() with an empty default; tests override what they need. */
 export function fakeApi(me: Me = leo): Api {
@@ -91,6 +92,7 @@ export function fakeApi(me: Me = leo): Api {
     memberSchedules: vi.fn(async () => []),
     memberDetail: vi.fn(async () => ({ attendance: { done: 0, planned: 0 }, tests: [], body: [], skips: [], planDays: [1, 2, 4, 5, 6], ownPlan: false })),
     setLevel: vi.fn(async () => undefined),
+    setViceLead: vi.fn(async () => undefined),
     leaderSetTrainingDays: vi.fn(async () => undefined),
     levelPlans: vi.fn(async () => ({ base: [1, 3, 5], mid: [1, 2, 4, 5, 6], adv: [0, 1, 2, 3, 4, 5, 6] })),
     setLevelPlan: vi.fn(async () => undefined),

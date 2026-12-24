@@ -44,11 +44,26 @@ A member SHALL join a commit challenge only by submitting a before photo; the af
 - **THEN** the photo is attached to Leo's participation
 
 ### Requirement: Photo privacy
-Commit-challenge photos SHALL be readable only by their owner and the leader and SHALL never appear in the feed.
+Commit-challenge photos SHALL be readable only by their owner, the leader and the vice lead (Q6) and SHALL never appear in the feed. The join section SHALL say `Ảnh chỉ bạn, trưởng nhóm và vice lead xem được.` and the before-photo button `Ảnh trước · chỉ bạn, trưởng nhóm và vice lead xem`.
 
 #### Scenario: Another member reads a photo
 - **WHEN** a member requests another participant's before photo
 - **THEN** access is denied
+
+#### Scenario: Vice lead sees commitment photos
+- **GIVEN** Đông is the vice lead and Leo joined "Core 30 ngày" with a before photo
+- **WHEN** Đông reads the challenge's participant photos
+- **THEN** Đông gets Leo's before photo
+
+#### Scenario: A member still sees only their own commitment photos
+- **GIVEN** Đông is the vice lead and Leo and Becky joined "Core 30 ngày" with before photos
+- **WHEN** Becky, a member, reads the challenge's participant photos
+- **THEN** Becky gets only her own
+
+#### Scenario: Join section names who sees the photos
+- **GIVEN** Leo has not joined the commit challenge "Core 30 ngày"
+- **WHEN** Leo opens it
+- **THEN** it reads `Ảnh chỉ bạn, trưởng nhóm và vice lead xem được.` and the photo button `Ảnh trước · chỉ bạn, trưởng nhóm và vice lead xem`
 
 ### Requirement: One check-in per day
 A participant SHALL check in to a commit challenge at most once per day, only between its start and end.
@@ -71,11 +86,20 @@ After the end date, participants below the minimum SHALL be marked as penalised 
 - **THEN** the participant is marked as penalised
 
 ### Requirement: Creating challenges
-Only the leader SHALL create a challenge, giving its name, type and dates; a commit challenge also takes a minimum rate (default 75%) and a penalty, and a total challenge a target.
+Only the leader and the vice lead SHALL create a challenge, giving its name, type and dates; a commit challenge also takes a minimum rate (default 75%) and a penalty, and a total challenge a target.
 
 #### Scenario: Create Core 30 ngày
 - **WHEN** the leader creates a commit challenge "Core 30 ngày" from 1 to 30 December with a 75% minimum and a penalty
 - **THEN** the challenge is saved with those values and members can see it
+
+#### Scenario: Vice lead creates a challenge
+- **GIVEN** Đông is the vice lead
+- **WHEN** Đông creates a commit challenge "Core 30 ngày" from 1 to 30 December with a 75% minimum and a penalty
+- **THEN** the challenge is saved with those values and members can see it
+
+#### Scenario: Member cannot create a challenge
+- **WHEN** Leo, a member, tries to create a challenge
+- **THEN** the request is rejected
 
 ### Requirement: Check-in day grid
 On a joined commit or consistency challenge the page SHALL show one cell per challenge day, start to end, in date order, named `Ngày {n}, {dd/mm}: {state}`. The state SHALL be `đã check-in`, `không check-in` (a past day without a check-in, days before joining included, as the rate counts them), `hôm nay, chưa check-in`, `hôm nay, đã check-in` or `chưa tới`.
@@ -162,7 +186,7 @@ Checking in with `Check-in hôm nay` SHALL turn today's cell to `hôm nay, đã 
 - **THEN** cell 3 still reads `hôm nay, chưa check-in`, an alert shows the error text and `Check-in hôm nay` can be tapped again
 
 ### Requirement: Check-in grid is read-only and personal
-Grid cells SHALL NOT be buttons: tapping one SHALL NOT check in, undo a check-in or check in for a past day. The grid SHALL show only the viewer's own check-ins, and SHALL NOT appear for anyone who has not joined the challenge, the leader included.
+Grid cells SHALL NOT be buttons: tapping one SHALL NOT check in, undo a check-in or check in for a past day. The grid SHALL show only the viewer's own check-ins, and SHALL NOT appear for anyone who has not joined the challenge, the leader and the vice lead included.
 
 #### Scenario: Tapping a past cell checks in nothing
 - **GIVEN** Đông missed yesterday in "Thử thách 23 ngày"
@@ -182,6 +206,11 @@ Grid cells SHALL NOT be buttons: tapping one SHALL NOT check in, undo a check-in
 #### Scenario: Leader who has not joined sees no grid
 - **GIVEN** Phi Le has not joined "Thử thách 23 ngày"
 - **WHEN** Phi Le opens the challenge
+- **THEN** no check-in grid is shown
+
+#### Scenario: Vice lead who has not joined sees no grid
+- **GIVEN** Becky is the vice lead and has not joined "Thử thách 23 ngày"
+- **WHEN** Becky opens the challenge
 - **THEN** no check-in grid is shown
 
 ### Requirement: Grid on commit and consistency challenges

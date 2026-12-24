@@ -1,6 +1,10 @@
 # Log
 
+## 2026-12-24
+- Change `vice-lead` closed on `change/vice-lead` (seven FBs merged, not merged into `main`, not pushed, migrations not applied to Supabase, archived): a third role `vice_lead` that the leader appoints in the app, with every leader function except appointing, the handover and changing the leader's own level or days. Decisions: [/decisions/vice-lead.md](decisions/vice-lead.md) and [/decisions/vice-lead-permissions.md](decisions/vice-lead-permissions.md), both stable. Manual check M1 (storage) is not run.
+
 ## 2026-12-23
+- BR of change `vice-lead` approved by the stakeholder (Q1–Q10 and the level-defaults answer "Cho phép", recorded in [/decisions/vice-lead.md](decisions/vice-lead.md)). The stand-in account is appointed in the app, not in the database.
 - Change `fix-app-feedback` built on `change/fix-app-feedback` (not merged into `main`, not pushed, no deploy) from the stakeholder's phone test. Scope chosen by him: group summary counts resting members; brand bar only in trial mode ("Bỏ ở mọi tab"); 16px fields against iOS zoom; answers locked after check-in ("Khóa hẳn sau check-in", new migration `20261128002500_lock_answer_after_checkin.sql`); immediate feedback with targeted reloads; rest-day self-training card only after choosing Tự tập. Feed fix: the actor embed was ambiguous because `reactions` also links feed_events to profiles; it now names `feed_events_actor_fkey`. Deferred: custom metrics, stepping a skill back, explaining records. Not done: prototype update, iPhone check.
 
 ## 2026-12-22

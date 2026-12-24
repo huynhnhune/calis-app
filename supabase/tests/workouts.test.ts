@@ -55,7 +55,7 @@ describe('workout-library', () => {
     });
   });
 
-  describe('Requirement: Library is leader-managed', () => {
+  describe('Requirement: Library is managed by the leader and the vice lead', () => {
     it('Member edits a lesson', async () => {
       const leo = await g.member('Leo');
       const [{ id }] = await g.db.as<{ id: string }>(g.leader, `select public.save_lesson(null, 'Push day', null, $1) as id`,
@@ -170,7 +170,7 @@ describe('workout-assignment', () => {
     });
   });
 
-  describe('Requirement: Only the leader assigns', () => {
+  describe('Requirement: Only the leader and the vice lead assign', () => {
     it('Member assigns', async () => {
       const leo = await g.member('Leo', 'mid');
       await rejects(g.db.as(leo, `select public.assign_workout('mid', null, '{2026-11-27}', $1, null)`,

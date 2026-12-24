@@ -1,9 +1,9 @@
 // spec: community (Album and sharing / Post to the album), challenges (Joining a commit challenge needs a before photo,
-//       One check-in per day, Creating challenges) — change add-photo-and-challenge-flows
+//       One check-in per day, Creating challenges) — change add-photo-and-challenge-flows; app-shell (Vice lead role, cover removal)
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeApi, phi } from '../../test/fakeApi';
+import { dong, fakeApi, leo, phi } from '../../test/fakeApi';
 import { renderWithQuery } from '../../test/render';
 import type { Api, Challenge } from '../../shared/api/types';
 import { GroupScreen } from './GroupScreen';
@@ -123,5 +123,30 @@ describe('Challenges', () => {
   it('members cannot create challenges', async () => {
     await open('Challenge');
     expect(screen.queryByRole('button', { name: '+ Tạo challenge' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Group cover photo view', () => {
+  const cover = { id: 'cv', kind: 'cover' as const, path: 'g/cover.jpg', caption: '', ownerName: 'Phi Le', createdAt: '2026-11-26T01:00:00Z', sessionId: null };
+
+  it('Vice lead sees the cover removal in the photo view', async () => {
+    h.api = fakeApi(dong);
+    vi.mocked(h.api.groupCover).mockResolvedValue(cover);
+    const user = userEvent.setup();
+    renderWithQuery(<GroupScreen />);
+    await user.click(await screen.findByRole('button', { name: 'Xem ảnh bìa nhóm' }));
+    await user.click(await screen.findByRole('button', { name: 'Gỡ ảnh bìa' }));
+    expect(await screen.findByRole('button', { name: 'Xác nhận xóa' })).toBeInTheDocument();
+  });
+
+  it('A member still sees no leader controls', async () => {
+    h.api = fakeApi(leo);
+    vi.mocked(h.api.groupCover).mockResolvedValue(cover);
+    const user = userEvent.setup();
+    renderWithQuery(<GroupScreen />);
+    await user.click(await screen.findByRole('button', { name: 'Xem ảnh bìa nhóm' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Gỡ ảnh bìa' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Xác nhận xóa' })).not.toBeInTheDocument();
   });
 });

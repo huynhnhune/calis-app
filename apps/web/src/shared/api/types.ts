@@ -8,10 +8,12 @@ export type PhotoKind = 'album' | 'session' | 'avatar' | 'cover' | 'challenge_be
 export type ChallengeType = 'total' | 'progress' | 'consistency' | 'commit';
 export type TestName = 'pushup' | 'pullup' | 'dips' | 'plank' | 'hang';
 
+export type Role = 'leader' | 'vice_lead' | 'member';
+
 export interface Me {
   id: string;
   name: string;
-  role: 'leader' | 'member';
+  role: Role;
   level: Level;
   groupId: string;
   /** Weekdays (0 = Sunday) the member trains today. */
@@ -64,6 +66,7 @@ export interface MemberSchedule {
   name: string;
   level: Level;
   days: number[];
+  role: Role;
   own_plan: boolean;
   self_managed: boolean;
   pending_from: string | null;
@@ -304,6 +307,8 @@ export interface Api {
   memberSchedules(): Promise<MemberSchedule[]>;
   memberDetail(userId: string): Promise<MemberDetail>;
   setLevel(userId: string, level: Level): Promise<void>;
+  /** Leader only: makes a member vice lead, or takes the role back. */
+  setViceLead(userId: string, on: boolean): Promise<void>;
   /** Effective today; null returns the member to the level default. */
   leaderSetTrainingDays(userId: string, days: number[] | null): Promise<void>;
   levelPlans(): Promise<Record<Level, number[]>>;
