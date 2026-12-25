@@ -1,8 +1,9 @@
 // spec: ios-app (Unsaved workout on the iOS app) — change ios-app-testflight
+// spec: workout-library (Unsaved library work survives another screen) — change library-form-fixes
 import { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { iosBridge } from '../test/iosBridgeMock';
-import { forgetWork, keepWork, keptWork, unsavedWorkout, type KeptWork } from './keptWork';
+import { forgetWork, keepDraft, keepWork, keptDraft, keptWork, unsavedWorkout, type KeptWork } from './keptWork';
 
 vi.mock('./ios/iosBridge', async () => (await import('../test/iosBridgeMock')).iosBridge);
 
@@ -52,5 +53,17 @@ describe('keptWork on the iOS app', () => {
     expect(keptWork(qc)).toEqual(entry);
     forgetWork(qc);
     expect(keptWork(qc)).toBeUndefined();
+  });
+});
+
+describe('library drafts', () => {
+  it('belong to one person and go with forgetWork', () => {
+    const qc = new QueryClient();
+    keepDraft(qc, 'phi', 'combo', { code: '5md' });
+    expect(keptDraft(qc, 'phi', 'combo')).toEqual({ code: '5md' });
+    expect(keptDraft(qc, 'phi', 'lesson')).toBeUndefined();
+    expect(keptDraft(qc, 'leo', 'combo')).toBeUndefined();
+    forgetWork(qc);
+    expect(keptDraft(qc, 'phi', 'combo')).toBeUndefined();
   });
 });
