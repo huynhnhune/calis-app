@@ -6,10 +6,12 @@ A training app for a group of ten friends who do calisthenics at Công viên Lê
 
 - Chat with the stakeholder in Vietnamese. Code, specs and documents are in English. The interface is in Vietnamese; standard metric names stay English.
 - **This repo uses the app team on the SDD/OpenSpec backbone.** Run every change through the `/build-feature` skill:
-  PO (BR) → SA spec review → stakeholder answers and approves → SA (EA) → TL (FB cards) → dev-1..3 (worktrees) → qe-1..2 → TL merge → integration QE → TL report.
+  PO (BR) → SA spec review → stakeholder answers and approves → SA (EA) → TL (FB cards) → dev-1..3 (worktrees) → qe-1..2 → TL merge → integration QE (with a breaker, qe-3, for a new or changed flow) → TL report.
   A typo or a log line can be done directly. A change already in `openspec/changes/` is resumed from where its artifacts stand.
 - Nothing is built without an approved scenario. Nothing is designed outside `design.md`. No dev works without an FB card. Every test carries its scenario's name (each test file lists its requirements in a `// spec:` header).
 - Business rules live in the database (SQL functions, views, RLS). Clients render data and call RPCs. "Today" is computed in `Asia/Ho_Chi_Minh`.
+- **A check, not a reminder** (2026-12-25): a defect that passed its FB's QE is fixed together with the check that should have caught it. Prefer a lint rule or script, then a type or constraint, then a test.
+- **Invariants** (2026-12-25): when a change saves, syncs, retries or has two writers of the same state, `design.md` lists what must hold in every order of events as `I<n>`, and each gets a property test titled `I<n>: <the sentence>`. No property-test library is installed: use a seeded loop in Vitest. PGlite has a single connection, so it can test the order of calls but not two transactions at the same moment; list that case as a manual check.
 - Open questions stay `draft` decisions in `knowledge/decisions/` until the stakeholder decides. Never guess.
 - Rules and lessons: `docs/lessons-learned.md`, `docs/ui-spec.md` and `knowledge/decisions/process.md`.
 
@@ -21,7 +23,7 @@ A training app for a group of ten friends who do calisthenics at Công viên Lê
 | SA | app-sa | Opus 5.5 · medium | Spec review before approval (`spec-review.md`); EA: `design.md`, architecture decisions |
 | TL | app-tl | Sonnet 5.5 · medium | FB: `fb/*.md`, `tasks.md`; review and merge; `report.md` |
 | dev-1..3 | app-dev | Haiku 5.5 · low | one FB card each, in its own worktree |
-| qe-1..2 | app-qe | Haiku 5.5 · low | qe-1 functional, qe-2 experience |
+| qe-1..3 | app-qe | Haiku 5.5 · low | qe-1 functional, qe-2 experience, qe-3 breaker (integration, for a new or changed flow) |
 
 ## Commands
 
@@ -45,6 +47,10 @@ npm run sync -w @calis/ios                           # build:ios and cap sync
 npm run build:sim -w @calis/ios                      # simulator build, no signing
 npm run seed:demo -w @calis/db                       # demo group for Apple's review (maintainer, against a real database)
 ```
+
+**Lint on FB cards:** the repo has no linter, so a card says `Lint: none (no linter)`. The type check covers all workspaces in a few seconds and runs at every FB. A script added for an escaped defect goes in `scripts/` and joins `npm run check`; from then on it is the card's Lint command.
+
+**Breaker (qe-3):** trial mode on a free port, `npm run dev:local -w @calis/web -- --port <port> --strictPort`, in a fresh browser context. Never `npm run dev`: it talks to real Supabase.
 
 `npm run dev` runs against real Supabase and needs `apps/web/.env.local`; agents use trial mode.
 
@@ -81,6 +87,7 @@ Compare the app against the Chakra build or `demo/index.html`, never the raw pro
 
 - [ ] BR approved; every scenario has a test with its exact name (test commit before feat commit)
 - [ ] Every FB passed QE and was merged by the TL
+- [ ] Each invariant in `design.md` has a property test; each escaped defect came with the check that should have caught it
 - [ ] Integration: `npm run check` green; e2e green; touched screens checked at 320–1280px in light and dark, screenshots opened
 - [ ] Prototype updated, demo and Chakra build rebuilt, visual parity run
 - [ ] `knowledge/product/overview.md` (with "Last updated") and `knowledge/log.md` updated; `docs/ui-spec.md` if a UI rule changed
