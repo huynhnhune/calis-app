@@ -20,7 +20,7 @@ One scale for the whole app. Be Vietnam Pro for headings, numbers and running te
 | `--fs-h1` | 26 / 32 | 800 | Screen title | `Chào Leo` |
 | `--fs-metric` | 28 / 32 | 800 | Metric values | `41 rep`, `69,2 kg` |
 | `--fs-h2` | 18 / 24 | 800 | Card title, sentence case | `Bài hôm nay` |
-| `--fs-title` | 16 / 21 | 800 | Row title, session line, doses | `18:00 · Tập chung`, `4 × 12s` |
+| `--fs-title` | 16 / 21 | 800 | Row title, session line, doses; every input, select and text area (400) | `18:00 · Tập chung`, `4 × 12s` |
 | `--fs-body` | 15 / 22 | 400–600 | Body text, exercise names | `Muscle-up negative` |
 | `--fs-small` | 13 / 18 | 400–600 | Secondary lines, notes | `4 công viên · 2 tự tập` |
 | `--fs-label` | 12 / 16 | 600–700 | Navigation, section and field labels | `NHÓM NÂNG CAO` |
@@ -29,6 +29,7 @@ One scale for the whole app. Be Vietnam Pro for headings, numbers and running te
 Rules:
 - Every `font-size` uses a token; no `rem`/`px` literals, no inline `style="font-size:…"`, no per-element heading overrides.
 - Numbers (`.num`) are 700 by default; metric and display values are 800. Be Vietnam Pro has a 400 weight, which Montserrat (600–800 only) did not, so a number without a weight would render thin.
+- Fields are 16px because iOS Safari zooms into smaller ones; only the trial member picker keeps 13px.
 - Values below 11px (`.55rem`, `.6rem`, …) are not allowed anywhere, including the bottom navigation on screens under 380px.
 
 ## 2. Colour tokens (light · dark)
@@ -114,6 +115,8 @@ Icons come from one set, Lucide through `react-icons/lu`, listed once in `apps/w
   - Rows: the field label is `Bài tập`. Line 1 is the exercise select and `×` (`Xóa dòng n`); line 2 is the numbers with their words, `hiệp` and `rep` or `giây`, or `vòng` alone for a combo. There are no buttons to move a row; rows keep the order they were added or copied in. A wrong number marks its input in the danger colour and the reason reads `{Bài} ở dòng n: số … phải là số nguyên lớn hơn 0.`
   - Days: one by default; `+ Giao thêm ngày khác` (`Chọn ngày` when none is left) opens the quick picks (`Ngày chưa giao · 7 ngày tới`, `· 14 ngày tới`) and a 14-day grid (`· có bài`, `· nghỉ`). Days to be replaced are listed in the warning colour (`… đã có bài, bài mới sẽ thay bài cũ.`).
   - Dropping unsaved work (the back control asks only when there is something unsaved; an untouched workout goes back without asking; the bottom navigation never asks and keeps the draft until the page reloads): `Bỏ bài đang soạn?` (`… chưa giao`) or `Bỏ thay đổi?` (`… chưa lưu`), with more than two days counted, not listed. The buttons: `Tiếp tục soạn` / `Tiếp tục sửa` (never `Hủy`) and `Bỏ bài này` / `Bỏ thay đổi`.
+- **Thư viện editors (2026-12-25).** The first reason a lesson or combo cannot be saved stands under its disabled button: `Nhập tên giáo án.` / `Nhập mã combo.`, then `Chọn ít nhất một bài.` (one empty row) or `Chọn bài ở dòng n hoặc xóa dòng đó.`, or `{Bài} ở dòng n: số … phải là số nguyên lớn hơn 0.` with the number in the danger colour. A combo row is a grid of exercise, 70px repetitions and 44px `×`, aligned at the bottom.
+- **A screen that fails** shows `Màn hình này gặp lỗi. Tải lại trang để thử lại.` and `Tải lại trang` (`btn pri`) above the navigation, which stays.
 - **Vice lead (2026-12-24).** The role label is `Vice lead` (the leader's is `Trưởng nhóm`; a member has none). It shows before the level on Tôi (`Vice lead · Nhóm Trung cấp`), as the label of the Lịch shortcut to Giao bài, and in the trial picker as `Name (vice lead)`. In Giao bài › Thành viên a vice lead's row puts the name and ` · Vice lead` on their own line above the schedule summary and the level select, so the schedule keeps at least 100px at 320px; unmarked rows keep the three-part row. In the member detail only the leader sees a 44px `Đặt làm vice lead` / `Thôi vice lead` button under the level row (none on the leader's own detail or for a vice lead); it applies at once with no confirm.
 
 ## 6. Verification

@@ -8,7 +8,7 @@ tags: [product, overview]
 
 # App overview
 
-**Last updated:** 2026-12-24 (change `vice-lead` built and closed on `change/vice-lead`, not merged into `main`, not pushed, its two migrations `20261128002300` and `20261128002400` not applied to Supabase; version 0.5.2; change `challenge-checkin-grid` is merged into `main` and pushed, its migration `20261128002200_challenge_checkin_grid.sql` not yet applied to Supabase; `ios-app-testflight` and `play-store-twa` are merged into `main` and pushed, with no APNs key, TestFlight build or real Play signing fingerprint yet)
+**Last updated:** 2026-12-25 (change `library-form-fixes` built on its branch, not merged into `main`, not pushed; before it, change `vice-lead` built and closed on `change/vice-lead`, not merged into `main`, not pushed, its two migrations `20261128002300` and `20261128002400` not applied to Supabase; version 0.5.2; change `challenge-checkin-grid` is merged into `main` and pushed, its migration `20261128002200_challenge_checkin_grid.sql` not yet applied to Supabase; `ios-app-testflight` and `play-store-twa` are merged into `main` and pushed, with no APNs key, TestFlight build or real Play signing fingerprint yet)
 
 A one-page map of the app. Details and reasons live in the linked decisions and in `openspec/specs/`; when they disagree, they win and this page is fixed.
 

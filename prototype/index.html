@@ -449,7 +449,7 @@ button.pg-h.sel{background:var(--accent-soft);color:var(--accent)}
 .asg-head{display:flex;align-items:center;gap:var(--sp-2)}
 .asg-head>p{flex:1;min-width:0}
 .asg-head>.pill,.asg-head>.btn{flex:none}
-.day-assign{align-self:flex-start;width:auto;max-width:100%;font-size:var(--fs-small);line-height:var(--lh-small);font-weight:600}
+.day-assign{align-self:flex-start;width:auto;max-width:100%;font-size:var(--fs-title);line-height:var(--lh-small);font-weight:600}
 @media (max-width:380px){
   .brand span,.who label{display:none}
   .brand b{font-size:var(--fs-h2);line-height:var(--lh-h2)}
@@ -613,6 +613,8 @@ select{-webkit-appearance:none;appearance:none;min-height:44px;padding-right:32p
   background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
   background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .x{min-width:44px}
+/* 16px: iOS Safari zooms into a field with smaller text. */
+input,select,textarea{font-size:var(--fs-title)}
 .drow{grid-template-columns:minmax(0,1fr) 46px 46px 32px}
 /* Narrow number boxes (no spinners: numbers are typed) leave the exercise name room to be read on a phone. */
 .drow input{text-align:center;padding-inline:var(--sp-2);-moz-appearance:textfield;appearance:textfield}

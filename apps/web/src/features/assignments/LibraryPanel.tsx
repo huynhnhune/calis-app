@@ -3,34 +3,47 @@ import { Input, Textarea } from '@chakra-ui/react';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { comboText, dose } from '@calis/domain';
-import { useState } from 'react';
+import { comboText, dose, isCount, rowProblem, unitWords } from '@calis/domain';
+import { useEffect, useState } from 'react';
 import { api } from '../../shared/api';
 import type { Combo, ComboPart, ItemInput, Lesson, Section } from '../../shared/api/types';
+import { keepDraft, keptDraft } from '../../shared/keptWork';
 import { errorText, SECTION_NAME } from '../../shared/labels';
 
 type Row = { section: Section; pick: string; sets: number; reps: number }; // pick = exercise id or "combo:<id>"
 const blankRow = (section: Section = 'main'): Row => ({ section, pick: '', sets: 3, reps: 10 });
 
+/** What stays when the leader goes to another tab or screen: which entry is open and its form. */
+type LessonForm = { name: string; note: string; rows: Row[] };
+type ComboForm = { code: string; parts: ComboPart[] };
+type Kept<Entry, Form> = { editing: Entry | 'new'; form: Form };
+
+const pickExercise = (n: number, rows: number) => rows === 1 ? 'Chọn ít nhất một bài.' : `Chọn bài ở dòng ${n} hoặc xóa dòng đó.`;
+const wrongNumber = (name: string, n: number, word: string) => `${name} ở dòng ${n}: số ${word} phải là số nguyên lớn hơn 0.`;
+
 /** Leader: lesson shortcut and group combos, or the dedicated lesson library. */
-export function LibraryPanel({ showLessons, onLessons, onAssign }: {
+export function LibraryPanel({ userId, showLessons, onLessons, onAssign }: {
+  userId: string;
   showLessons: boolean; onLessons: (open: boolean) => void; onAssign: (lesson: Lesson) => void;
 }) {
   const lessons = useQuery({ queryKey: ['lessons'], queryFn: () => api.lessons() });
-  if (showLessons) return <LessonLibrary lessons={lessons.data ?? []} onBack={() => onLessons(false)} onAssign={onAssign} />;
+  if (showLessons) return <LessonLibrary userId={userId} lessons={lessons.data ?? []} onBack={() => onLessons(false)} onAssign={onAssign} />;
   return <>
     <ActionButton type="button" className="card link-card library-link" aria-label="Mở thư viện giáo án" onClick={() => onLessons(true)}>
       <div className="grow"><b>Giáo án</b>
         <p className="small muted">{lessons.data?.length ?? 0} giáo án · soạn một lần, giao nhiều lần</p></div>
       <span className="chev" aria-hidden="true">›</span>
     </ActionButton>
-    <ComboLibrary />
+    <ComboLibrary userId={userId} />
   </>;
 }
 
-function LessonLibrary({ lessons, onBack, onAssign }: { lessons: Lesson[]; onBack: () => void; onAssign: (lesson: Lesson) => void }) {
+function LessonLibrary({ userId, lessons, onBack, onAssign }: { userId: string; lessons: Lesson[]; onBack: () => void; onAssign: (lesson: Lesson) => void }) {
   const qc = useQueryClient();
-  const [editing, setEditing] = useState<Lesson | 'new' | null>(null);
+  const [kept, setKept] = useState(() => keptDraft<Kept<Lesson, LessonForm>>(qc, userId, 'lesson'));
+  const [editing, setEditingState] = useState<Lesson | 'new' | null>(kept?.editing ?? null);
+  /** Opening another lesson or closing the form drops the kept one. */
+  const setEditing = (next: Lesson | 'new' | null) => { keepDraft(qc, userId, 'lesson', undefined); setKept(undefined); setEditingState(next); };
   const [confirm, setConfirm] = useState<string | null>(null);
   const duplicate = useMutation({ mutationFn: (id: string) => api.duplicateLesson(id), onSuccess: () => qc.invalidateQueries() });
   const remove = useMutation({
@@ -45,7 +58,8 @@ function LessonLibrary({ lessons, onBack, onAssign }: { lessons: Lesson[]; onBac
     </div>
     <p className="small muted">Chia buổi tập theo 5 phần: khởi động, kỹ năng, sức mạnh chính, phụ trợ, giãn cơ.</p>
     {editing && <Panel as="section" className="card"><h3>{editing === 'new' ? 'Giáo án mới' : 'Sửa giáo án'}</h3>
-      <LessonEditor key={editing === 'new' ? editing : editing.id} lesson={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />
+      <LessonEditor key={editing === 'new' ? editing : editing.id} lesson={editing === 'new' ? null : editing} start={kept?.form}
+        onChange={(form) => keepDraft(qc, userId, 'lesson', { editing, form } satisfies Kept<Lesson, LessonForm>)} onDone={() => setEditing(null)} />
     </Panel>}
     {!editing && lessons.length === 0 && <p className="small muted">Chưa có giáo án.</p>}
     {lessons.map((lesson) => <Panel as="section" className="card" key={lesson.id}>
@@ -72,11 +86,13 @@ function LessonLibrary({ lessons, onBack, onAssign }: { lessons: Lesson[]; onBac
   </>;
 }
 
-function ComboLibrary() {
+function ComboLibrary({ userId }: { userId: string }) {
   const combos = useQuery({ queryKey: ['combos'], queryFn: () => api.combos() });
   const exercises = useQuery({ queryKey: ['exercises'], queryFn: () => api.exercises() });
   const qc = useQueryClient();
-  const [editing, setEditing] = useState<Combo | 'new' | null>(null);
+  const [kept, setKept] = useState(() => keptDraft<Kept<Combo, ComboForm>>(qc, userId, 'combo'));
+  const [editing, setEditingState] = useState<Combo | 'new' | null>(kept?.editing ?? null);
+  const setEditing = (next: Combo | 'new' | null) => { keepDraft(qc, userId, 'combo', undefined); setKept(undefined); setEditingState(next); };
   const remove = useMutation({
     mutationFn: (id: string) => api.deleteCombo(id),
     onSuccess: () => { setEditing(null); return qc.invalidateQueries(); },
@@ -90,26 +106,29 @@ function ComboLibrary() {
       <b>{c.code}</b><span className="grow small">{comboText(c.parts, exName)}</span>
       {!editing && <ActionButton type="button" className="btn sm" aria-label={`Sửa combo ${c.code}`} onClick={() => setEditing(c)}>Sửa</ActionButton>}
     </div>)}
-    {editing && <ComboEditor key={editing === 'new' ? editing : editing.id} combo={editing === 'new' ? null : editing}
+    {editing && <ComboEditor key={editing === 'new' ? editing : editing.id} combo={editing === 'new' ? null : editing} start={kept?.form}
+      onChange={(form) => keepDraft(qc, userId, 'combo', { editing, form } satisfies Kept<Combo, ComboForm>)}
       onDone={() => setEditing(null)} onDelete={editing === 'new' ? undefined : () => remove.mutate(editing.id)} deleting={remove.isPending} />}
     {remove.error && <p className="err" role="alert">{errorText(remove.error)}</p>}
   </Panel>;
 }
 
-function LessonEditor({ lesson, onDone }: { lesson: Lesson | null; onDone: () => void }) {
+function LessonEditor({ lesson, start, onChange, onDone }: {
+  lesson: Lesson | null; start?: LessonForm; onChange: (form: LessonForm) => void; onDone: () => void;
+}) {
   const exercises = useQuery({ queryKey: ['exercises'], queryFn: () => api.exercises() });
   const combos = useQuery({ queryKey: ['combos'], queryFn: () => api.combos() });
   const qc = useQueryClient();
-  const [name, setName] = useState(lesson?.name ?? '');
-  const [note, setNote] = useState(lesson?.note ?? '');
-  const [rows, setRows] = useState<Row[]>(lesson
+  const [name, setName] = useState(start?.name ?? lesson?.name ?? '');
+  const [note, setNote] = useState(start?.note ?? lesson?.note ?? '');
+  const [rows, setRows] = useState<Row[]>(start ? start.rows : lesson
     ? lesson.items.map((i) => ({ section: i.section, pick: i.combo ? `combo:${i.combo}` : (i.exercise ?? ''), sets: i.sets, reps: i.reps }))
     : [blankRow()]);
   const [error, setError] = useState('');
   const set = (i: number, patch: Partial<Row>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const save = useMutation({
     mutationFn: () => {
-      const items: ItemInput[] = rows.filter((r) => r.pick).map((r) => ({
+      const items: ItemInput[] = rows.map((r) => ({
         section: r.section, exercise: r.pick.startsWith('combo:') ? null : r.pick,
         combo: r.pick.startsWith('combo:') ? r.pick.slice(6) : null, sets: r.sets, reps: r.reps,
       }));
@@ -118,10 +137,17 @@ function LessonEditor({ lesson, onDone }: { lesson: Lesson | null; onDone: () =>
     onSuccess: () => { onDone(); return qc.invalidateQueries(); },
     onError: (e) => setError(errorText(e)),
   });
-  const preview = (r: Row) => {
-    const unit = r.pick.startsWith('combo:') ? 'round' : (exercises.data ?? []).find((e) => e.id === r.pick)?.unit ?? 'rep';
-    return dose({ sets: r.sets, reps: r.reps, unit });
+  useEffect(() => { onChange({ name, note, rows }); }, [name, note, rows]); // eslint-disable-line react-hooks/exhaustive-deps
+  const unitOf = (r: Row) => r.pick.startsWith('combo:') ? 'round' : (exercises.data ?? []).find((e) => e.id === r.pick)?.unit ?? 'rep';
+  const nameOf = (r: Row) => (r.pick.startsWith('combo:') ? (combos.data ?? []).find((c) => c.id === r.pick.slice(6))?.code
+    : (exercises.data ?? []).find((e) => e.id === r.pick)?.name) ?? 'Bài';
+  const problemOf = (r: Row) => r.pick ? rowProblem({ sets: r.sets, reps: r.reps, unit: unitOf(r) }) : null;
+  const reasonFor = (r: Row, i: number) => {
+    if (!r.pick) return pickExercise(i + 1, rows.length);
+    const problem = problemOf(r);
+    return problem && wrongNumber(nameOf(r), i + 1, unitWords(unitOf(r))[problem] ?? '');
   };
+  const blocker = !name.trim() ? 'Nhập tên giáo án.' : rows.map(reasonFor).find(Boolean) ?? null;
 
   return (
     <div className="editor">
@@ -142,60 +168,68 @@ function LessonEditor({ lesson, onDone }: { lesson: Lesson | null; onDone: () =>
               </Select></label>
             <div className="row">
               <label className="field"><span>{`Hiệp ${i + 1}`}</span>
-                <Input type="number" inputMode="numeric" min={1} value={r.sets || ''} onChange={(e) => set(i, { sets: Number(e.target.value) })} /></label>
+                <Input type="number" inputMode="numeric" min={1} aria-invalid={problemOf(r) === 'sets' ? true : undefined} value={r.sets || ''} onChange={(e) => set(i, { sets: Number(e.target.value) })} /></label>
               <label className="field"><span>{`Rep/giây ${i + 1}`}</span>
-                <Input type="number" inputMode="numeric" min={1} value={r.reps || ''} onChange={(e) => set(i, { reps: Number(e.target.value) })} /></label>
+                <Input type="number" inputMode="numeric" min={1} aria-invalid={problemOf(r) === 'reps' ? true : undefined} value={r.reps || ''} onChange={(e) => set(i, { reps: Number(e.target.value) })} /></label>
               {rows.length > 1 && <ActionButton type="button" className="btn ghost danger" aria-label={`Bỏ bài ${i + 1}`}
                 onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}>×</ActionButton>}
             </div>
-            {r.pick && <span className="small muted">{preview(r)}</span>}
+            {r.pick && <span className="small muted">{dose({ sets: r.sets, reps: r.reps, unit: unitOf(r) })}</span>}
           </li>
         ))}
       </ol>
       <ActionButton type="button" className="btn ghost" onClick={() => setRows((rs) => [...rs, blankRow(rs[rs.length - 1]?.section)])}>+ Thêm bài</ActionButton>
       <label className="field"><span>Ghi chú</span><Textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
       {error && <p className="err" role="alert">{error}</p>}
+      {blocker && <p className="small muted" id="lesson-blocker">{blocker}</p>}
       <div className="row">
-        <ActionButton type="button" className="btn pri" disabled={!name.trim() || !rows.some((r) => r.pick) || save.isPending} onClick={() => save.mutate()}>Lưu giáo án</ActionButton>
+        <ActionButton type="button" className="btn pri" aria-describedby={blocker ? 'lesson-blocker' : undefined} disabled={Boolean(blocker) || save.isPending} onClick={() => save.mutate()}>Lưu giáo án</ActionButton>
         <ActionButton type="button" className="btn" onClick={onDone}>Hủy</ActionButton>
       </div>
     </div>
   );
 }
 
-function ComboEditor({ combo, onDone, onDelete, deleting }: { combo: Combo | null; onDone: () => void; onDelete?: () => void; deleting: boolean }) {
+function ComboEditor({ combo, start, onChange, onDone, onDelete, deleting }: {
+  combo: Combo | null; start?: ComboForm; onChange: (form: ComboForm) => void; onDone: () => void; onDelete?: () => void; deleting: boolean;
+}) {
   const exercises = useQuery({ queryKey: ['exercises'], queryFn: () => api.exercises() });
   const qc = useQueryClient();
-  const [code, setCode] = useState(combo?.code ?? '');
-  const [parts, setParts] = useState<ComboPart[]>(combo?.parts ?? [{ exercise: '', reps: 5 }]);
+  const [code, setCode] = useState(start?.code ?? combo?.code ?? '');
+  const [parts, setParts] = useState<ComboPart[]>(start?.parts ?? combo?.parts ?? [{ exercise: '', reps: 5 }]);
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(false);
   const set = (i: number, patch: Partial<ComboPart>) => setParts((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)));
   const save = useMutation({
-    mutationFn: () => api.saveCombo(combo?.id ?? null, code.trim(), parts.filter((p) => p.exercise)),
+    mutationFn: () => api.saveCombo(combo?.id ?? null, code.trim(), parts),
     onSuccess: () => { onDone(); return qc.invalidateQueries(); },
     onError: (e) => setError(errorText(e)),
   });
+  useEffect(() => { onChange({ code, parts }); }, [code, parts]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nameOf = (p: ComboPart) => (exercises.data ?? []).find((e) => e.id === p.exercise)?.name ?? 'Bài';
+  const blocker = !code.trim() ? 'Nhập mã combo.' : parts.map((p, i) => !p.exercise ? pickExercise(i + 1, parts.length)
+    : isCount(p.reps) ? null : wrongNumber(nameOf(p), i + 1, 'rep')).find(Boolean) ?? null;
   return (
     <div className="editor">
       <label className="field"><span>Mã combo</span><Input value={code} maxLength={12} onChange={(e) => setCode(e.target.value)} placeholder="5md" /></label>
       {parts.map((p, i) => (
-        <div key={i} className="row">
-          <label className="field grow"><span>{`Bài trong vòng ${i + 1}`}</span>
+        <div key={i} className="combo-row">
+          <label className="field"><span>{`Bài trong vòng ${i + 1}`}</span>
             <Select value={p.exercise} onChange={(e) => set(i, { exercise: e.target.value })}>
               <option value="">Chọn bài…</option>
               {(exercises.data ?? []).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
             </Select></label>
           <label className="field"><span>{`Số rep ${i + 1}`}</span>
-            <Input type="number" inputMode="numeric" min={1} value={p.reps || ''} onChange={(e) => set(i, { reps: Number(e.target.value) })} /></label>
+            <Input type="number" inputMode="numeric" min={1} aria-invalid={p.exercise && !isCount(p.reps) ? true : undefined} value={p.reps || ''} onChange={(e) => set(i, { reps: Number(e.target.value) })} /></label>
           {parts.length > 1 && <ActionButton type="button" className="btn ghost" aria-label={`Xóa bài ${i + 1} khỏi combo`}
             onClick={() => setParts((current) => current.filter((_, j) => j !== i))}>×</ActionButton>}
         </div>
       ))}
       <ActionButton type="button" className="btn ghost" onClick={() => setParts((ps) => [...ps, { exercise: '', reps: 10 }])}>+ Thêm bài vào vòng</ActionButton>
       {error && <p className="err" role="alert">{error}</p>}
+      {blocker && <p className="small muted" id="combo-blocker">{blocker}</p>}
       <div className="row">
-        <ActionButton type="button" className="btn pri" disabled={!code.trim() || !parts.some((p) => p.exercise) || save.isPending} onClick={() => save.mutate()}>Lưu combo</ActionButton>
+        <ActionButton type="button" className="btn pri" aria-describedby={blocker ? 'combo-blocker' : undefined} disabled={Boolean(blocker) || save.isPending} onClick={() => save.mutate()}>Lưu combo</ActionButton>
         <ActionButton type="button" className="btn" onClick={onDone}>Hủy</ActionButton>
         {onDelete && <ActionButton type="button" className="btn danger" disabled={deleting}
           onClick={() => confirm ? onDelete() : setConfirm(true)}>{confirm ? 'Xác nhận xóa combo' : 'Xóa combo'}</ActionButton>}

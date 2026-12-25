@@ -62,7 +62,7 @@ export function AssignScreen() {
       <ViewTabs label="Mục quản lý" value={tab} options={TABS} hideList={showLessons || profile !== null || editorOpen}
         onChange={(next) => { setPreset({}); setTab(next); }}>
         {tab === 'assign' && <AssignPanel preset={preset} userId={me.data.id} visit={visit} onEditorChange={setEditorOpen} onBack={goBack} />}
-        {tab === 'library' && <LibraryPanel showLessons={showLessons} onLessons={(open) => {
+        {tab === 'library' && <LibraryPanel userId={me.data.id} showLessons={showLessons} onLessons={(open) => {
           setShowLessons(open); document.body.scrollIntoView?.();
         }} onAssign={(lesson) => openAssign({ lesson })} />}
         {tab === 'members' && <MembersPanel initialProfile={profile} onProfileChange={setProfile} onAssign={(member) => openAssign({ member })} />}

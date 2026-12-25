@@ -1,3 +1,4 @@
+import { ErrorBoundary } from '../shared/ui/ErrorBoundary';
 import { AppShell } from '../shared/ui/AppShell';
 import { Icon, type IconName } from '../shared/icons';
 import { useQuery } from '@tanstack/react-query';
@@ -72,5 +73,5 @@ export function App() {
   </>} tabs={tabs.map((t) => ({
     ...t, icon: <NavIcon id={t.id} />,
     alert: t.id === 'assign' && todo.data ? `${t.label}, còn ${todo.data} ngày chưa giao bài` : undefined,
-  }))}>{screens[tab] ?? screens.today}</AppShell>;
+  }))}><ErrorBoundary key={tab}>{screens[tab] ?? screens.today}</ErrorBoundary></AppShell>;
 }
