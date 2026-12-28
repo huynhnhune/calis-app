@@ -47,6 +47,8 @@ body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
 *{box-sizing:border-box}
 button,input,select,textarea{font:inherit;color:inherit}
+/* iOS zooms the page into any field under 16px and does not zoom back. */
+input,select,textarea{font-size:16px!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1}
 h2{font-size:var(--fs-h1);line-height:var(--lh-h1);text-transform:uppercase}
@@ -1138,6 +1140,9 @@ function modeOf(id,ds){const d=(S.daily[ds]||{})[id];if(d&&d.mode)return d.mode;
   if(se&&!se.cancelled&&se.rsvp[id]==='yes')return'park';if(d&&d.status==='rest')return'rest';return null}
 function weekCount(m){const mon=off(-((T0.getDay()+6)%7));let p=0,dn=0;
   for(let i=0;i<7;i++){const ds=iso(parse(mon).getTime()+i*DAY);if(!isPlanRest(m,ds))p++;if(weekState(m,ds)==='done')dn++}return[dn,p]}
+// A member who checked in was there: the answer and the day are locked.
+const lockedDay=(id,ds)=>{const s=sessionOn(ds);return!!s&&!s.cancelled&&s.checkins.includes(id)};
+const LOCKED_MSG='Bạn đã check-in buổi này nên không đổi được nữa.';
 const MODE_LABEL={park:'Tập ở công viên',self:'Tự tập',rest:'Nghỉ'};
 const TREE=ICON.park;
 const HOUSE=ICON.home;
@@ -1203,7 +1208,7 @@ function vToday(){
   let confirm;
   if(past)confirm=`<p class="small muted">${done?'Bạn đã tập xong ngày này.':myMode?'Bạn đã chọn: '+MODE_LABEL[myMode]+'.':'Bạn không xác nhận ngày này.'}</p>`;
   else if(done)confirm=`<div class="my-state done">Đã hoàn thành buổi tập${myMode==='park'?' ở công viên':''}</div>`;
-  else if(myMode)confirm=`<div class="my-state ${myMode}"><span>Bạn: <b>${MODE_LABEL[myMode]}</b>${myMode==='park'&&isT&&se&&se.checkins.includes(m.id)?' · đã check-in':''}</span><button class="btn ghost sm" data-act="clearmode">Đổi</button></div>
+  else if(myMode)confirm=`<div class="my-state ${myMode}"><span>Bạn: <b>${MODE_LABEL[myMode]}</b>${myMode==='park'&&isT&&se&&se.checkins.includes(m.id)?' · đã check-in':''}</span>${lockedDay(m.id,ds)&&myMode==='park'?'':'<button class="btn ghost sm" data-act="clearmode">Đổi</button>'}</div>
       ${myMode==='park'&&isT&&park&&!se.checkins.includes(m.id)?`<button class="btn flame block" data-act="checkin" data-id="${se.id}">Check-in khi đến công viên</button>`:''}`;
   else confirm=`<p class="ask"><b>${isT?'Hôm nay':fmtD(ds)} bạn tập thế nào?</b></p>
     <div class="confirm-btns">${park?'<button class="btn pri" data-act="setmode" data-v="park">Tập ở công viên</button>':''}<button class="btn ${park?'':'pri'}" data-act="setmode" data-v="self">Tự tập</button><button class="btn" data-act="setmode" data-v="rest">Nghỉ</button></div>`;
@@ -1211,10 +1216,12 @@ function vToday(){
   const active=myMode==='park'||myMode==='self'||done;
   const open=ui.showContent===ds;
   const a=assignmentFor(m.id,ds);
-  const remindAssign=isT&&!isLeader()&&!a&&(active||(!myMode&&!isPlanRest(m,ds)));
+  const restDay=isPlanRest(m,ds),selfOnRest=isT&&!a&&!done&&restDay&&myMode==='self';
+  const remindAssign=isT&&!isLeader()&&!a&&!done&&(restDay?myMode==='park':myMode!=='rest');
   const content=remindAssign
     ?`<section class="card assignment-alert" aria-label="Bài hôm nay"><h3>Bài hôm nay</h3><p class="muted">Anh Phi Le chưa giao bài cho hôm nay. Bạn có thể nhắn anh Phi Le để được giao bài.</p></section>`
-    :isT&&active?todayWork():'';
+    :selfOnRest?`<section class="card" aria-label="Tự tập ngày nghỉ"><h3>Tự tập ngày nghỉ</h3><p class="small muted">Hôm nay không có bài được giao. Tập xong thì bấm hoàn thành để tính thêm một buổi trong tuần.</p><button class="btn pri" data-act="volfree">Hoàn thành buổi tự tập</button></section>`
+    :isT&&active&&(a||!done)?todayWork():'';
   const hasDetails=past||!!(park&&se.plan)||!(isT&&active);
   const details=open?`<div class="hero-more">
       ${park&&past?`<div><span class="lab">Đã check-in · ${going.length}</span><p class="small">${going.length?going.map(x=>x.id===m.id?'Bạn':esc(x.name)).join(', '):'Không có ai'}</p></div>`:''}
@@ -1247,7 +1254,7 @@ function vToday(){
   ${content}
   <div class="card crew-card">
     <button class="crew-head" data-act="crewopen" aria-expanded="${!!ui.crewOpen}"><div class="grow"><b>${isT?'Cả nhóm hôm nay':'Cả nhóm · '+fmtD(ds)}</b>
-      <span class="small muted">${[G.park.length?G.park.length+' công viên':'',G.self.length?G.self.length+' tự tập':'',G.none.length?G.none.length+' chưa xác nhận':''].filter(Boolean).join(' · ')||'Chưa ai xác nhận'}</span></div><span class="chev">${ui.crewOpen?'−':'›'}</span></button>
+      <span class="small muted">${[G.park.length?G.park.length+' ở công viên':'',G.self.length?G.self.length+' tự tập':'',G.none.length?G.none.length+' chưa xác nhận':'',G.rest.length?G.rest.length+' nghỉ':''].filter(Boolean).join(' · ')||'Chưa có thành viên'}</span></div><span class="chev">${ui.crewOpen?'−':'›'}</span></button>
     ${ui.crewOpen?`${grp('park','Ở công viên',ppl(G.park))}${grp('self','Tự tập',ppl(G.self))}${grp('none',isT?'Chưa xác nhận · bấm để nhắc':'Chưa xác nhận',pokeList)}${grp('rest','Nghỉ',ppl(G.rest))}`:''}
   </div>
   ${isLeader()&&!past&&ds<=off(13)?(()=>{const dayTxt=isT?'hôm nay':fmtD(ds),inPlan=ds<=off(6);
@@ -1452,15 +1459,15 @@ function sessCard(s,big){
     ${sessName(s.title)?`<h3 style="text-transform:none;font-size:var(--fs-h2)">${esc(s.title)}</h3>`:''}<p class="small"><b>Lý do:</b> ${esc(s.cancelled.reason)}</p>
     ${isLeader()?`<button class="btn sm" data-act="restores" data-id="${s.id}" style="align-self:flex-start">Khôi phục buổi</button>`:''}</div>`;
   const m=me(),mine=s.rsvp[m.id]||'';
-  const yes=S.members.filter(x=>s.rsvp[x.id]==='yes'),no=S.members.filter(x=>s.rsvp[x.id]==='no');
+  const yes=S.members.filter(x=>s.rsvp[x.id]==='yes'),no=S.members.filter(x=>s.rsvp[x.id]==='no'&&!s.checkins.includes(x.id)),toCome=yes.filter(x=>!s.checkins.includes(x.id));
   const isToday=s.date===TODAY,inn=s.checkins.includes(m.id);
   return`<div class="card">
     <div class="when"><span class="num">${s.time}</span><span class="muted">${isToday?'Hôm nay':fmtD(s.date)}</span>${s.repeat?`<span class="pill">${esc(s.repeat)}</span>`:''}</div>
     ${sessName(s.title)?`<h3 style="text-transform:none;font-size:var(--fs-h2)">${esc(s.title)}</h3>`:''}
     ${s.place&&s.place!=='Công viên Lê Văn Tám'?`<div class="place"><span>${esc(s.place)}</span></div>`:''}
     ${big&&s.plan?`<p class="small">${esc(s.plan)}</p>`:''}
-    <div class="row"><div class="stack">${yes.map(x=>av(x,'sm')).join('')}</div><span class="small muted">${yes.length} sẽ đến${no.length?' · '+no.length+' không đến':''}${s.checkins.length?' · '+s.checkins.length+' đã check-in':''}</span></div>
-    <div class="seg" role="group" aria-label="Bạn có đi không">${[['yes','Tham gia'],['no','Không']].map(([v,l])=>`<button data-act="rsvp" data-id="${s.id}" data-v="${v}" aria-pressed="${mine===v}">${l}</button>`).join('')}</div>
+    <div class="row"><div class="stack">${yes.map(x=>av(x,'sm')).join('')}</div><span class="small muted">${toCome.length} sẽ đến${no.length?' · '+no.length+' không đến':''}${s.checkins.length?' · '+s.checkins.length+' đã check-in':''}</span></div>
+    ${inn?'':`<div class="seg" role="group" aria-label="Bạn có đi không">${[['yes','Tham gia'],['no','Không']].map(([v,l])=>`<button data-act="rsvp" data-id="${s.id}" data-v="${v}" aria-pressed="${mine===v}">${l}</button>`).join('')}</div>`}
     ${sessPhotos(s)}
     ${isToday?`<button class="btn ${inn?'':'flame'} block" data-act="checkin" data-id="${s.id}" ${inn?'disabled':''}>${inn?'Đã check-in tại công viên':'Check-in tại công viên'}</button>`:''}
     ${isLeader()?(ui.confirmCancel===s.id?`<div class="cancel-ed"><span class="lab">Lý do hủy buổi</span>
@@ -1928,7 +1935,7 @@ document.addEventListener('click',e=>{
   case 'joinc':{const c=S.challenges.find(x=>x.id===id);const i=c.participants.indexOf(m.id);
     if(i<0){c.participants.push(m.id);c.progress[m.id]=c.progress[m.id]||{b:0,v:0,last:null};toast('Đã tham gia '+c.name)}else{c.participants.splice(i,1);toast('Đã rời challenge')}break}
   case 'logc':{const c=S.challenges.find(x=>x.id===id);const before=rankOf(c,m.id);const p=c.progress[m.id];p.v++;p.last=TODAY;if(c.type==='consistency'){p.days=p.days||[];if(!p.days.includes(TODAY))p.days.push(TODAY)}afterLog(c,before);break}
-  case 'rsvp':{const s=S.sessions.find(x=>x.id===id);s.rsvp[m.id]=t.dataset.v;{const dd=dayOf(m.id,s.date);if(t.dataset.v==='yes')dd.mode='park';else if(dd.mode==='park')dd.mode=null}toast(t.dataset.v==='yes'?'Đã báo sẽ đến':'Đã báo không đến');break}
+  case 'rsvp':{const s=S.sessions.find(x=>x.id===id);if(t.dataset.v!=='yes'&&s.checkins.includes(m.id)){toast(LOCKED_MSG);break}s.rsvp[m.id]=t.dataset.v;{const dd=dayOf(m.id,s.date);if(t.dataset.v==='yes')dd.mode='park';else if(dd.mode==='park')dd.mode=null}toast(t.dataset.v==='yes'?'Đã báo sẽ đến':'Đã báo không đến');break}
   case 'checkin':{const s=S.sessions.find(x=>x.id===id);if(!s.checkins.includes(m.id)){s.checkins.push(m.id);s.rsvp[m.id]='yes';m.attended=Math.min(8,m.attended+1);
     const f=S.feed.find(p=>p.kind==='meet'&&p.sid===s.id);
     if(f){f.who=m.id;f.text='và '+(s.checkins.length-1)+' người khác đã check-in buổi <b>'+esc(s.title)+'</b>';f.ts=Date.now()}
@@ -2032,12 +2039,14 @@ document.addEventListener('click',e=>{
   case 'showcontent':{const ds=ui.selDate||TODAY;ui.showContent=ui.showContent===ds?null:ds;break}
   case 'setmode':{const ds=ui.selDate||TODAY,v=t.dataset.v,se=sessionOn(ds),dd=dayOf(m.id,ds);
     if(dd.status==='done'){toast('Bạn đã tập xong ngày này');break}
+    if(v!=='park'&&lockedDay(m.id,ds)){toast(LOCKED_MSG);break}
     if(v==='rest'&&ds===TODAY){if(isDaily(m)&&dd.prevStreak==null){dd.prevStreak=m.streak;m.streak=0}dd.status='rest'}
     if(v!=='rest'&&dd.status==='rest'){dd.status=null;if(dd.prevStreak!=null){m.streak=dd.prevStreak;dd.prevStreak=null}}
     dd.mode=v;if(se&&!se.cancelled)se.rsvp[m.id]=v==='park'?'yes':'no';
     if(v==='park'||v==='self')ui.volTrain=true;
     toast(v==='park'?'Đã xác nhận tập ở công viên':v==='self'?'Đã xác nhận tự tập':isDaily(m)&&ds===TODAY?'Đã báo nghỉ, chuỗi về 0':'Đã báo nghỉ');if(ds===TODAY)allDoneCheck();break}
   case 'clearmode':{const ds=ui.selDate||TODAY,se=sessionOn(ds),dd=dayOf(m.id,ds);
+    if(lockedDay(m.id,ds)){toast(LOCKED_MSG);break}
     if(dd.status==='rest'){dd.status=null;if(dd.prevStreak!=null){m.streak=dd.prevStreak;dd.prevStreak=null}}
     dd.mode=null;if(se&&se.rsvp[m.id])delete se.rsvp[m.id];ui.volTrain=false;break}
   case 'gochal':{location.hash='#challenge';setTimeout(()=>{ui.chal=id;render()},60);break}
