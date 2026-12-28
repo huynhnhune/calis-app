@@ -1,5 +1,8 @@
 # Log
 
+## 2026-12-25
+- Change `library-form-fixes` built on `change/library-form-fixes` (merged into `main` on 2026-12-28; the iPhone check is still open): combo rows keep the exercise readable on a phone, the lesson and combo editors name an incomplete row instead of dropping it or sending a wrong number (blank lesson reps were stored as 1), their drafts survive another tab, an e2e check keeps every field at 16px, and a screen that fails no longer blanks the app.
+
 ## 2026-12-24
 - Change `vice-lead` closed on `change/vice-lead` (seven FBs merged, not merged into `main`, not pushed, migrations not applied to Supabase, archived): a third role `vice_lead` that the leader appoints in the app, with every leader function except appointing, the handover and changing the leader's own level or days. Decisions: [/decisions/vice-lead.md](decisions/vice-lead.md) and [/decisions/vice-lead-permissions.md](decisions/vice-lead-permissions.md), both stable. Manual check M1 (storage) is not run.
 

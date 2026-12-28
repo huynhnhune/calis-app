@@ -158,6 +158,12 @@ h3.muted { color: var(--muted); }
 .ed-rows { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
 .ed-row { display: flex; flex-direction: column; gap: var(--sp-2); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line); }
 .ed-row .row .field { flex: 1; min-width: 96px; }
+.editor input[aria-invalid="true"] { border-color: var(--danger); }
+/* A combo's exercise takes the width; aligned at the bottom so a wrapped label does not shift its control. */
+.combo-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px 44px; gap: var(--sp-2); align-items: end; }
+.combo-row > * { min-width: 0; }
+.combo-row select, .combo-row input { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.combo-row .btn { padding: 0; }
 .lib-list, .mem-list { list-style: none; padding: 0; }
 .lib-list li { display: flex; align-items: center; gap: var(--sp-1); min-height: 44px; border-top: 1px solid var(--line); }
 .lib-list li .grow { display: flex; flex-direction: column; }
@@ -212,7 +218,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
 .asg-head > p { flex: 1; min-width: 0; }
 .asg-head > .pill, .asg-head > .btn { flex: none; }
 /* The day card's one way to assign: a select of groups and people that reads as a button. */
-.day-assign { align-self: flex-start; width: auto; max-width: 100%; border-radius: var(--r-sm); font-size: var(--fs-small); line-height: var(--lh-small); font-weight: 600; }
+.day-assign { align-self: flex-start; width: auto; max-width: 100%; border-radius: var(--r-sm); font-size: var(--fs-title); line-height: var(--lh-small); font-weight: 600; }
 .assign-form .field { gap: var(--sp-2); }
 .assign-form .field > select, .assign-exercise > * { min-width: 0; }
 .assign-form label.field select { text-overflow: ellipsis; }
@@ -233,6 +239,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 32px;
 .assign-nums input { flex: 0 0 44px; width: 44px; min-width: 0; }
 .assign-exercise input { padding-inline: var(--sp-2); text-align: center; -moz-appearance: textfield; appearance: textfield; }
 .assign-exercise input::-webkit-inner-spin-button, .assign-exercise input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.assign-nums input { padding-inline: 4px; } /* three digits at 16px */
 .assign-exercise select { padding-left: var(--sp-2); padding-right: 22px; text-overflow: ellipsis;
   background-position: calc(100% - 13px) 50%, calc(100% - 8px) 50%; }
 .assign-exercise .btn { padding: 0; font-size: var(--fs-h2); color: var(--muted); }
