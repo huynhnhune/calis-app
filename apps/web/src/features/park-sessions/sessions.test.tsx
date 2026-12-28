@@ -91,3 +91,26 @@ describe('SessionsScreen', () => {
     expect(await screen.findByRole('button', { name: 'Khôi phục' })).toBeInTheDocument();
   });
 });
+
+// spec: change fix-app-feedback — park-sessions (Attendance answers)
+describe('SessionsScreen · fix-app-feedback', () => {
+  it('No change of answer after check-in', async () => {
+    vi.mocked(h.api.sessions).mockResolvedValue([{ ...next, id: 's1', day: TODAY, myAnswer: true, checkedIn: true,
+      going: [{ userId: 'leo', name: 'Leo' }], checkedInMembers: [{ userId: 'leo', name: 'Leo' }], declinedCount: 0 }]);
+    renderWithQuery(<SessionsScreen />);
+    expect(await screen.findByText('0 sẽ đến · 1 đã check-in')).toBeInTheDocument();
+    expect(screen.getByText(/Đã check-in/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Không' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tham gia' })).not.toBeInTheDocument();
+  });
+
+  it('An answer shows at once', async () => {
+    const user = userEvent.setup();
+    let reply = () => {};
+    vi.mocked(h.api.answerSession).mockImplementation(() => new Promise<void>((resolve) => { reply = resolve; }));
+    renderWithQuery(<SessionsScreen />);
+    await user.click(await screen.findByRole('button', { name: 'Tham gia' }));
+    expect(screen.getByRole('button', { name: 'Tham gia' })).toHaveAttribute('aria-pressed', 'true');
+    reply();
+  });
+});

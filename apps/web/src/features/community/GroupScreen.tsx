@@ -100,6 +100,7 @@ function Feed() {
   return (
     <>
       <PhotoPost label="+ Đăng ảnh" />
+      {feed.isError && <p className="err" role="alert">Không tải được bảng tin. {errorText(feed.error)}</p>}
       {feed.isSuccess && feed.data.length === 0 && <p className="muted small center">Chưa có hoạt động nào.</p>}
       {(feed.data ?? []).map((e) => {
         const photo = photos.data?.find((p) => p.id === e.payload.photo_id);

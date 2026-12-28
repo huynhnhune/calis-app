@@ -11,6 +11,7 @@ import { WeekdayPicker } from '../../shared/WeekdayPicker';
 import { Avatar } from '../../shared/Avatar';
 import { PhotoPicker, PhotoImg } from '../../shared/PhotoParts';
 import { useMe } from '../../shared/useMe';
+import { answerOptimistically, refreshDay } from '../../shared/refresh';
 import { leads } from '../../shared/roles';
 
 /** Park sessions: the next two weeks, answers, check-in, and cancellation with a reason (leader). */
@@ -58,7 +59,8 @@ function SessionDate({ day }: { day: string }) {
 
 function SessionRow({ session: s, onOpen }: { session: Session; onOpen: () => void }) {
   const qc = useQueryClient();
-  const answer = useMutation({ mutationFn: () => api.answerSession(s.id, s.myAnswer !== true), onSuccess: () => qc.invalidateQueries() });
+  const answer = useMutation({ mutationFn: (going: boolean) => api.answerSession(s.id, going),
+    onMutate: (going) => answerOptimistically(qc, s.id, going), onError: (_, __, undo) => undo?.(), onSettled: () => refreshDay(qc) });
   return <Panel as="article" className="card">
     <div className="session-row">
       <ActionButton type="button" className="session-summary" aria-label={`Xem chi tiết ${s.title} · ${dayLabel(s.day)}`} onClick={onOpen}>
@@ -68,7 +70,7 @@ function SessionRow({ session: s, onOpen }: { session: Session; onOpen: () => vo
       </ActionButton>
       {s.cancelledReason ? <span className="pill warn">Đã hủy</span>
         : <ActionButton type="button" className={`btn sm ${s.myAnswer === true ? 'pri' : ''}`} aria-pressed={s.myAnswer === true}
-            disabled={answer.isPending} onClick={() => answer.mutate()}>{s.myAnswer === true ? 'Đã tham gia' : 'Tham gia'}</ActionButton>}
+            onClick={() => answer.mutate(s.myAnswer !== true)}>{s.myAnswer === true ? 'Đã tham gia' : 'Tham gia'}</ActionButton>}
     </div>
     {answer.error && <p className="err" role="alert">{errorText(answer.error)}</p>}
   </Panel>;
@@ -113,9 +115,11 @@ function SessionCard({ s, today, leader, onClose }: { s: Session; today: string;
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
-  const opts = { onSuccess: () => qc.invalidateQueries(), onError: (e: unknown) => setError(errorText(e)) };
-  const answer = useMutation({ mutationFn: (going: boolean) => api.answerSession(s.id, going), ...opts });
-  const checkIn = useMutation({ mutationFn: () => api.checkIn(s.id), ...opts });
+  const opts = { onSuccess: () => { setError(''); return qc.invalidateQueries(); }, onError: (e: unknown) => setError(errorText(e)) };
+  const answer = useMutation({ mutationFn: (going: boolean) => api.answerSession(s.id, going),
+    onMutate: (going) => { setError(''); return answerOptimistically(qc, s.id, going); },
+    onError: (e, _, undo) => { undo?.(); setError(errorText(e)); }, onSettled: () => refreshDay(qc) });
+  const checkIn = useMutation({ mutationFn: () => api.checkIn(s.id), onSuccess: () => { setError(''); return refreshDay(qc); }, onError: opts.onError });
   const cancel = useMutation({ mutationFn: () => api.cancelSession(s.id, reason.trim()), ...opts, onSuccess: () => { setCancelling(false); return qc.invalidateQueries(); } });
   const restore = useMutation({ mutationFn: () => api.restoreSession(s.id), ...opts });
   const [added, setAdded] = useState(0);
@@ -139,11 +143,11 @@ function SessionCard({ s, today, leader, onClose }: { s: Session; today: string;
           {s.plan && <p className="small">{s.plan}</p>}
           <div className="row"><span className="stack">{s.going.slice(0, 6).map((g) =>
             <Avatar key={g.userId} id={g.userId} name={g.name} size="sm" />)}</span>
-            <span className="small muted">{s.going.length} sẽ đến{Boolean(s.declinedCount) && ` · ${s.declinedCount} không đến`}{Boolean(s.checkedInMembers?.length) && ` · ${s.checkedInMembers?.length} đã check-in`}</span></div>
-          <div className="seg" role="group" aria-label="Bạn có đi không">
+            <span className="small muted">{attendanceLine(s)}</span></div>
+          {!s.checkedIn && <div className="seg" role="group" aria-label="Bạn có đi không">
             <ActionButton type="button" aria-pressed={s.myAnswer === true} onClick={() => answer.mutate(true)}>Tham gia</ActionButton>
             <ActionButton type="button" aria-pressed={s.myAnswer === false} onClick={() => answer.mutate(false)}>Không</ActionButton>
-          </div>
+          </div>}
           <SessionPhotos id={s.id} />
           {s.day === today && !s.checkedIn && <ActionButton type="button" className="btn flame block" onClick={() => checkIn.mutate()}>Check-in</ActionButton>}
           {s.checkedIn && (
@@ -171,6 +175,14 @@ function SessionCard({ s, today, leader, onClose }: { s: Session; today: string;
       {onClose && <ActionButton type="button" className="btn ghost sm" onClick={onClose}>Thu gọn</ActionButton>}
     </Panel>
   );
+}
+
+/** Each member is counted once: checked in, else going, else not going. */
+function attendanceLine(s: Session) {
+  const checkedIn = s.checkedInMembers ?? [];
+  const going = s.going.filter((g) => !checkedIn.some((c) => c.userId === g.userId)).length;
+  return [`${going} sẽ đến`, s.declinedCount ? `${s.declinedCount} không đến` : null,
+    checkedIn.length ? `${checkedIn.length} đã check-in` : null].filter(Boolean).join(' · ');
 }
 
 /** Leader: the fixed weekly schedule and extra sessions. */

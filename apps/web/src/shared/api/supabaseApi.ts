@@ -171,7 +171,10 @@ export const supabaseApi: Api = {
 
   async feed(): Promise<FeedEvent[]> {
     const rows = check(await db().from('feed_events')
-      .select('id, actor, kind, payload, created_at, profiles(display_name), reactions(user_id, emoji), comments(body, created_at, profiles(display_name))')
+      // `reactions` (event_id, user_id in its key) also links feed_events to profiles, so the actor's profile must be named.
+      .select('id, actor, kind, payload, created_at, profiles!feed_events_actor_fkey(display_name), reactions(user_id, emoji), comments(body, created_at, profiles(display_name))')
+      // Check-ins are recorded as events but not shown; filtered here so they do not use up the limit.
+      .neq('kind', 'checkin')
       .order('created_at', { ascending: false }).limit(50));
     type Row = { id: string; actor: string | null; kind: string; payload: Record<string, unknown>; created_at: string; profiles: { display_name: string } | null;
       reactions: Array<{ user_id: string; emoji: FeedEvent['reactions'] extends Partial<Record<infer E, unknown>> ? E : never }>;

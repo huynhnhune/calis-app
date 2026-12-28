@@ -22,7 +22,6 @@ export function feedText(e: FeedEvent): string {
     case 'skill': return `lên bậc ${p.stage} ${SKILL_NAME[p.skill as string] ?? p.skill}`;
     case 'streak': return `đạt chuỗi ${p.days} ngày tập liên tục`;
     case 'challenge_rank': return `lên hạng ${p.rank} trong challenge`;
-    case 'checkin': return 'đã check-in buổi tập chung';
     case 'session_cancelled': return `hủy buổi tập chung ${dayLabel(String(p.day))}: ${p.reason}`;
     default: return 'có cập nhật mới';
   }
@@ -56,6 +55,7 @@ export function errorText(e: unknown): string {
   if (m.includes('before photo')) return 'Cần gửi ảnh trước khi tham gia.';
   if (m.includes('last three days')) return 'Ảnh sau mở trong 3 ngày cuối của challenge.';
   if (m.includes('check in to the session')) return 'Check-in buổi tập trước khi thêm ảnh.';
+  if (m.includes('already checked in')) return 'Bạn đã check-in buổi này nên không đổi được nữa.';
   if (m.includes('target in whole days')) return 'Challenge chăm chỉ cần mục tiêu là số ngày nguyên lớn hơn 0.';
   if (m.includes('not running') || m.includes('has ended')) return 'Challenge chưa bắt đầu hoặc đã kết thúc.';
   if (m.includes('decode') || m.includes('encode')) return 'Không đọc được ảnh này, thử ảnh khác nhé.';

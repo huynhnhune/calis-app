@@ -66,10 +66,11 @@ export function App() {
     today: <CalendarScreen />, schedule: <SessionsScreen />, group: <GroupScreen />, me: <ProfileScreen />, assign: <AssignScreen />,
   };
   const tabs = leader ? [...TABS, { id: 'assign', label: 'Giao bài' } as const] : TABS;
-  return <AppShell active={tab} header={<>
-    <div className="brand"><b>Calis Lê Văn Tám</b>{trial && <span title="Dữ liệu thử mất khi tải lại trang">Chế độ thử · dữ liệu mẫu</span>}</div>
-    {trial && <TrialWho />}
-  </>} tabs={tabs.map((t) => ({
+  // The brand bar only carries the trial member switch; for real members it just took space (stakeholder, 2026-12-23).
+  return <AppShell active={tab} header={trial ? <>
+    <div className="brand"><b>Calis Lê Văn Tám</b><span title="Dữ liệu thử mất khi tải lại trang">Chế độ thử · dữ liệu mẫu</span></div>
+    <TrialWho />
+  </> : null} tabs={tabs.map((t) => ({
     ...t, icon: <NavIcon id={t.id} />,
     alert: t.id === 'assign' && todo.data ? `${t.label}, còn ${todo.data} ngày chưa giao bài` : undefined,
   }))}>{screens[tab] ?? screens.today}</AppShell>;

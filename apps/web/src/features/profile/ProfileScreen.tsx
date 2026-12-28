@@ -56,7 +56,22 @@ function ProfileContent({ me }: { me: Me }) {
   const weekEntries = useQueries({ queries: days.map((day) => ({
     queryKey: ['day', day], queryFn: () => api.dayEntry(day), enabled: day <= today,
   })) });
-  const advance = useMutation({ mutationFn: (skill: Skill) => api.advanceSkill(skill), onSuccess: () => qc.invalidateQueries() });
+  const advance = useMutation({
+    mutationFn: (skill: Skill) => api.advanceSkill(skill),
+    onMutate: async (skill) => {
+      await qc.cancelQueries({ queryKey: ['profile-data', id] });
+      const before = qc.getQueryData<ProfileData>(['profile-data', id]);
+      if (before) {
+        const current = before.skills.find((s) => s.skill === skill);
+        const skills = current ? before.skills.map((s) => s.skill === skill ? { ...s, stage: s.stage + 1 } : s)
+          : [...before.skills, { skill, stage: 1, best: null, achieved_on: today }];
+        qc.setQueryData<ProfileData>(['profile-data', id], { ...before, skills });
+      }
+      return { before };
+    },
+    onError: (_, __, ctx) => { if (ctx?.before) qc.setQueryData(['profile-data', id], ctx.before); },
+    onSettled: () => qc.invalidateQueries({ predicate: (q) => ['profile-data', 'strengths', 'feed'].includes(String(q.queryKey[0])) }),
+  });
   const avatars = useQuery({ queryKey: ['avatar', id], queryFn: () => api.avatar(id) });
   const avatarUpload = useMutation({
     mutationFn: (file: File) => api.uploadPhoto('avatar', file, '', null),
@@ -178,7 +193,7 @@ function ProfileContent({ me }: { me: Me }) {
         {skillRows.map((s) => <div className="profile-skill" key={s.key}>
           <div className="sec-h"><b>{s.name}</b><span className="small muted">{s.stages[s.stage]}{s.best && ` · ${s.best}`}</span></div>
           <div className="row"><div className="grow"><SkillSteps stage={s.stage} /></div>
-            {s.stage < s.stages.length - 1 ? <ActionButton type="button" className="btn sm" disabled={advance.isPending || !owned}
+            {s.stage < s.stages.length - 1 ? <ActionButton type="button" className="btn sm" disabled={!owned || (advance.isPending && advance.variables === s.key)}
               aria-label={`Lên bậc ${s.name}`} onClick={() => advance.mutate(s.key)}>Lên bậc</ActionButton> : <span className="pill good">Xong</span>}
           </div>
         </div>)}
@@ -327,7 +342,7 @@ function RecordMetric({ onClose }: { onClose: () => void }) {
       const [kind, key] = metric.split(':');
       return kind === 'test' ? api.recordTest(key as TestName, Number(value)) : api.recordBodyMetric(key as BodyMetric, Number(value));
     },
-    onSuccess: () => { onClose(); return qc.invalidateQueries(); },
+    onSuccess: () => { onClose(); return qc.invalidateQueries({ predicate: (q) => ['profile-data', 'tests', 'strengths', 'feed', 'member'].includes(String(q.queryKey[0])) }); },
   });
   return <form className="card" onSubmit={(e) => { e.preventDefault(); if (Number(value) > 0 && !save.isPending) save.mutate(); }}>
     <h3>Ghi chỉ số mới</h3>

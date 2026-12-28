@@ -144,3 +144,12 @@ describe('GroupScreen', () => {
     expect(screen.getByText('Ảnh trước · chỉ bạn, trưởng nhóm và vice lead xem')).toBeInTheDocument();
   });
 });
+
+// spec: change fix-app-feedback — community (Automatic feed events)
+describe('GroupScreen · fix-app-feedback', () => {
+  it('A feed that fails to load says so', async () => {
+    vi.mocked(h.api.feed).mockRejectedValue(new Error('more than one relationship was found'));
+    renderWithQuery(<GroupScreen />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được bảng tin.');
+  });
+});
