@@ -233,6 +233,17 @@ test('profile records a new metric and uses the updated value', async ({ page })
   await expect(metric.getByText('21', { exact: true })).toBeVisible();
 });
 
+// The trial group has eight check-in events: seven from last week's session and one with reactions and a comment.
+test('Check-ins stay off the feed', async ({ page }) => {
+  await openAs(page, 'Leo', 'group');
+  await expect(page.getByText('đạt chuỗi 28 ngày tập liên tục')).toBeVisible();
+  for (const other of [/hủy buổi tập chung/, /phá kỷ lục Max Dips/, /lên hạng 5 trong challenge/, /lên bậc 3 Front lever/]) {
+    await expect(page.getByRole('article').filter({ hasText: other })).toHaveCount(1);
+  }
+  await expect(page.getByRole('article')).toHaveCount(5);
+  await expect(page.getByText(/check-in buổi tập chung/)).toHaveCount(0);
+});
+
 test('a group photo appears on the feed and opens in the album', async ({ page }) => {
   await openAs(page, 'Leo', 'group');
   await page.getByText('+ Đăng ảnh', { exact: true }).locator('input').setInputFiles({

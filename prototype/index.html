@@ -846,8 +846,7 @@ function seed(){
     {id:'f1',who:'dong',kind:'pr',text:'phá kỷ lục Dips: <b>15 rep</b> (cũ 13)',ts:now-2*H,re:{'🔥':['phi','nhu','becky'],'💪':['leo']},cm:[{who:'phi',t:'Form chuẩn rồi, tuần sau thử dips đeo tạ nhé'}]},
     {id:'f2',who:'becky',kind:'challenge',text:'vượt Phát, lên hạng 5 ở <b>'+esc(challenges.find(c=>c.id==='c1').name)+'</b>',ts:now-5*H,re:{'👏':['nhu','dong'],'😮':['phat']},cm:[{who:'phat',t:'Mai lấy lại hạng 😤'}]},
     {id:'f3',who:'phi',kind:'skill',text:'mở khóa <b>Straddle front lever</b>, giữ được 3 × 8s',ts:now-26*H,re:{'🔥':['leo','dong','becky','phat','nhu','quay','nhat','dai','ngoc'],'😮':['quay']},cm:[]},
-    {id:'f4',who:'nhu',kind:'streak',text:'đạt chuỗi <b>28 ngày</b> tập liên tục',ts:now-30*H,re:{'🔥':['phi','becky'],'👏':['leo','quay']},cm:[]},
-    {id:'f5',who:'phi',kind:'meet',text:'và 6 người khác đã check-in buổi <b>Push day</b>',ts:now-3*24*H,re:{'💪':['leo','dong','phat','nhu']},cm:[{who:'quay',t:'Tuần này em đi được rồi'}]}
+    {id:'f4',who:'nhu',kind:'streak',text:'đạt chuỗi <b>28 ngày</b> tập liên tục',ts:now-30*H,re:{'🔥':['phi','becky'],'👏':['leo','quay']},cm:[]}
   ];
 
   const daily={};daily[TODAY]={phi:{checked:[1,1,1,1],status:'done'},dong:{mode:'self',checked:[1,1,0,1],skips:{2:'Đau gối, hôm nay để gối nghỉ'},status:'done'},nhu:{checked:[1,1,1,1],status:'done'},nhat:{mode:'self',checked:[1,1,1,1],status:'done'},dai:{mode:'self',checked:[1,1,1,1],status:'done'},phat:{checked:[],status:'rest'},leo:{checked:[1],status:null}};
@@ -859,13 +858,13 @@ function seed(){
     const ok={mode:'park',checked:[1,1,1],status:'done'};
     daily[pd]={phi:{...ok},leo:{...ok},nhat:{...ok},dai:{...ok},phat:{...ok,checked:[1,1,0],skips:{2:'Hết giờ, trời tối'}},nhu:{...ok},dong:{...ok,checked:[1,0,1],skips:{1:'Vai trái còn đau'}}};}
   const pokes={};pokes[TODAY]={'phi>leo':1};
-  return{ver:13,seedDate:TODAY,me:'leo',members,challenges,sessions,assignments,feed,daily,pokes,groupStreak:4,groupDone:null};
+  return{ver:14,seedDate:TODAY,me:'leo',members,challenges,sessions,assignments,feed,daily,pokes,groupStreak:4,groupDone:null};
 }
 
 /* ---------- state ---------- */
 const KEY='calis-lvt-proto-v2';
 let S,old=null;
-try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.ver===13&&s.seedDate===TODAY)S=s;else old=s}}catch(e){}
+try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.ver===14&&s.seedDate===TODAY)S=s;else old=s}}catch(e){}
 if(!S){S=seed();if(old){if(old.media)S.media=old.media;if(old.combos)S.combos=old.combos;if(old.lessons)S.lessons=old.lessons;if(old.recurring)S.recurring=old.recurring;if(old.invite)S.invite=old.invite;if(old.plans)S.plans=old.plans}}
 S.media=S.media||{cover:null,avatars:{},album:[]};
 S.combos=S.combos||[{id:'5md',code:'5md',parts:[{ex:'pullup',reps:5},{ex:'pushup',reps:10}]}];
@@ -1937,9 +1936,6 @@ document.addEventListener('click',e=>{
   case 'logc':{const c=S.challenges.find(x=>x.id===id);const before=rankOf(c,m.id);const p=c.progress[m.id];p.v++;p.last=TODAY;if(c.type==='consistency'){p.days=p.days||[];if(!p.days.includes(TODAY))p.days.push(TODAY)}afterLog(c,before);break}
   case 'rsvp':{const s=S.sessions.find(x=>x.id===id);if(t.dataset.v!=='yes'&&s.checkins.includes(m.id)){toast(LOCKED_MSG);break}s.rsvp[m.id]=t.dataset.v;{const dd=dayOf(m.id,s.date);if(t.dataset.v==='yes')dd.mode='park';else if(dd.mode==='park')dd.mode=null}toast(t.dataset.v==='yes'?'Đã báo sẽ đến':'Đã báo không đến');break}
   case 'checkin':{const s=S.sessions.find(x=>x.id===id);if(!s.checkins.includes(m.id)){s.checkins.push(m.id);s.rsvp[m.id]='yes';m.attended=Math.min(8,m.attended+1);
-    const f=S.feed.find(p=>p.kind==='meet'&&p.sid===s.id);
-    if(f){f.who=m.id;f.text='và '+(s.checkins.length-1)+' người khác đã check-in buổi <b>'+esc(s.title)+'</b>';f.ts=Date.now()}
-    else{post(m.id,'meet','đã check-in buổi <b>'+esc(s.title)+'</b>');S.feed[0].sid=s.id}
     toast('Check-in thành công, +1 buổi tập chung')}break}
   case 'skillup':{const sk=m.skills[id],def=SKILLS[id];if(sk.s<def.st.length-1){sk.s++;sk.best='';sk.d=TODAY;post(m.id,'skill','mở khóa <b>'+esc(def.n+' '+def.st[sk.s])+'</b>');toast('Mở khóa '+def.st[sk.s]+'! Đã đăng lên bảng tin')}break}
   case 'view':ui.view=id;break;

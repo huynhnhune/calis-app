@@ -187,7 +187,7 @@ describe('notifications', () => {
       await subscribe(becky, 'https://push/becky');
       await subscribe(dong, 'https://push/dong');
       const [{ id }] = await g.db.admin<{ id: string }>(
-        `insert into public.feed_events (group_id, actor, kind) values ($1, $2, 'checkin') returning id`, [g.id, becky]);
+        `insert into public.feed_events (group_id, actor, kind) values ($1, $2, 'streak') returning id`, [g.id, becky]);
       const comment = (u: string, body: string) =>
         g.db.as(u, `insert into public.comments (event_id, user_id, body) values ($1, auth.uid(), $2)`, [id, body]);
       await comment(dong, 'Đỉnh quá!');

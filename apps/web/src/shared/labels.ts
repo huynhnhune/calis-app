@@ -22,7 +22,6 @@ export function feedText(e: FeedEvent): string {
     case 'skill': return `lên bậc ${p.stage} ${SKILL_NAME[p.skill as string] ?? p.skill}`;
     case 'streak': return `đạt chuỗi ${p.days} ngày tập liên tục`;
     case 'challenge_rank': return `lên hạng ${p.rank} trong challenge`;
-    case 'checkin': return 'đã check-in buổi tập chung';
     case 'session_cancelled': return `hủy buổi tập chung ${dayLabel(String(p.day))}: ${p.reason}`;
     default: return 'có cập nhật mới';
   }

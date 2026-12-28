@@ -149,7 +149,8 @@ export const localApi: Api = {
              coalesce((select json_agg(json_build_object('user_id', r.user_id, 'emoji', r.emoji)) from reactions r where r.event_id = e.id), '[]') as reactions,
              coalesce((select json_agg(json_build_object('name', cp.display_name, 'body', c.body) order by c.created_at)
                          from comments c join profiles cp on cp.id = c.user_id where c.event_id = e.id), '[]') as comments
-        from feed_events e left join profiles p on p.id = e.actor order by e.created_at desc limit 50`);
+        from feed_events e left join profiles p on p.id = e.actor
+       where e.kind <> 'checkin' order by e.created_at desc limit 50`);
     return rows.map((e) => {
       const reactions: Partial<Record<'fire' | 'muscle' | 'clap' | 'wow', string[]>> = {};
       for (const r of e.reactions) (reactions[r.emoji] ??= []).push(r.user_id);

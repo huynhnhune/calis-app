@@ -15,6 +15,8 @@ The stakeholder tested the iOS build on a phone (2026-12-17 to 2026-12-23) and l
 
 - **2. Empty feed.** Bảng tin stayed blank on the real database (photos reached only Album). The feed query embeds the actor's profile as `profiles(display_name)`, but `reactions` (with `event_id` and `user_id` in its primary key) is a second path from `feed_events` to `profiles`, so Supabase rejects the embed as ambiguous; trial mode reads SQL directly and never showed it. The embed now names `feed_events_actor_fkey`, and a failed feed shows an error. Added after the stakeholder's iPhone test on 2026-12-23 ("Bảng tin vẫn trống trơn").
 
+- **Check-ins off the feed.** Bảng tin no longer shows "đã check-in buổi tập chung", old events included. Both feed queries leave them out before the limit of 50. Check-ins, streaks, statistics and the stored events are unchanged; no migration. Added on 2026-12-24 at the stakeholder's request, relayed from another session ("Không cần thông báo này, sẽ làm loãng bảng tin").
+
 Out of scope this round: 4 (custom metrics), 7 (stepping a skill back), 8 (explaining records).
 
 ## Capabilities
@@ -23,10 +25,11 @@ Out of scope this round: 4 (custom metrics), 7 (stepping a skill back), 8 (expla
 - `park-sessions`: answers are locked after a check-in.
 - `training-calendar`: group summary counts resting members; self-training on a rest day.
 - `app-shell`: no brand bar outside trial mode; 16px fields; immediate feedback.
-- `community`: a failed feed says so.
+- `community`: a failed feed says so; check-ins are not shown.
+- `notifications`: the comment example uses a streak milestone, because check-ins are no longer on the feed.
 
 ## Impact
 
 - `supabase/migrations/20261128002500_lock_answer_after_checkin.sql` (new); must be pushed to `calis-prod` before the web deploy.
 - `apps/web/src`: Calendar, Sessions, Profile, App shell, CSS, `shared/refresh.ts`.
-- `prototype/index.html`, `demo/index.html`: the same UI changes (items 1, 5, 6 and 10); the brand bar stays, since the prototype always has the member switch.
+- `prototype/index.html`, `demo/index.html`: the same UI changes (items 1, 5, 6 and 10, and check-ins off the feed); the brand bar stays, since the prototype always has the member switch.
