@@ -1,4 +1,5 @@
 // spec: challenges (Check-in day grid, Check-in grid on the card, Check-in updates the grid, Check-in grid is read-only and personal, Grid on commit and consistency challenges, Consistency challenge target, Vice lead who has not joined sees no grid) — change challenge-checkin-grid
+// spec: challenges (Leaving asks first) — change challenge-polish
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -254,6 +255,7 @@ describe('Consistency challenge grid and target', () => {
     const user = await openChallenge(/Chăm chỉ 26 ngày/);
     await grid();
     await user.click(screen.getByRole('button', { name: 'Rời challenge' }));
+    await user.click(screen.getByRole('button', { name: 'Xác nhận rời' }));
     expect(h.api.leaveChallenge).toHaveBeenCalledWith('cons');
     await waitFor(() => expect(screen.queryByRole('list', { name: 'Ngày check-in' })).toBeNull());
     expect(screen.getByRole('button', { name: 'Tham gia challenge' })).toBeInTheDocument();
