@@ -7,8 +7,8 @@
 ## 2. FB-2 · dev-2 · [ui] Client API, error texts and challenge state helpers
 - [ ] 2.1 Tests written and seen failing
 - [ ] 2.2 Implementation green
-- [ ] 2.3 QE passed (qe-1)
-- [ ] 2.4 Merged by TL
+- [x] 2.3 QE passed (qe-1)
+- [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-3 · [proto] Prototype: edit, delete and cancel a challenge
 - [ ] 3.1 Prototype changed, demo and Chakra build rebuilt
