@@ -143,6 +143,17 @@ export interface Challenge {
   reward?: string | null;
   /** Consistency challenges the member has joined: their check-in day count (challenge_ranking value); otherwise null. */
   myCheckins?: number | null;
+  exerciseId?: string | null;
+  /** The Vietnam day it was cancelled; null or absent: not cancelled. */
+  cancelledOn?: string | null;
+  /** Bumped by every saved edit; the edit form sends the one it opened with. */
+  version?: number;
+}
+
+export interface ChallengePatch {
+  name?: string; type?: ChallengeType; startDay?: string; endDay?: string; minRate?: number | null; penalty?: string | null;
+  target?: number | null; teamTarget?: number | null; exerciseId?: string | null; lessonId?: string | null;
+  description?: string | null; reward?: string | null;
 }
 
 export interface ChallengeRank { userId: string; value: number | null; percent: number | null; rank: number }
@@ -257,6 +268,10 @@ export interface Api {
   challengeDays(id: string): Promise<CheckinDay[]>;
   /** Leader only. */
   createChallenge(c: NewChallenge): Promise<string>;
+  /** Sends only the changed fields; returns the new version. */
+  updateChallenge(id: string, version: number, patch: ChallengePatch): Promise<number>;
+  deleteChallenge(id: string): Promise<void>;
+  cancelChallenge(id: string): Promise<void>;
   /** A commit challenge needs the id of a before photo from uploadPhoto. */
   joinChallenge(id: string, beforePhoto: string | null): Promise<void>;
   /** Check-in (commit, consistency) or today's value (total, progress). */
