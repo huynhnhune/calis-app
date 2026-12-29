@@ -67,6 +67,8 @@ Prove with database tests the version check between two editors, delete, and tha
 Database half of a scenario owned by FB-4 (extra test, not counted as owned here):
 - **Second save of the same field is refused (database)**: Phi Le and Đông both read version v; Đông's `update_challenge(id, v, {"name": "Không bỏ buổi B"})` succeeds; Phi Le's save with version v of the same `name` field (a different value) is refused with `changed by someone else` and the stored name is Đông's.
 
+Extra test (title exact, not an owned scenario): **Leader of another group cannot reach the challenge (database)**: create a second group with its own leader (`const other = await g.db.account('other@example.com')` then `g.db.admin("select public.bootstrap_group('Other', $1, 'Other Leader')", [other])`); as `other`, `update_challenge`, `delete_challenge` and `cancel_challenge` on the first group's challenge are each refused with `challenge not found`, and the challenge is unchanged (name, version, `cancelled_on` null, row exists). This covers `lock_challenge`'s `group_id = my_group()` filter. The test count of this card is therefore 15 owned + 2 `(database)`/extra tests.
+
 Hints: "Retry after a failed request saves" sends the same save twice with the old version: the second returns the current version and writes nothing (version rose by 1 only once). "Deleting a commit challenge keeps before photos private": Leo joins a commit challenge with a photo from `beforePhoto(leo)`; the leader deletes the challenge; then `select * from public.photos where id = $1` as Leo, as the leader and as Đông returns the row, as Becky returns no row, and `select * from public.album()` as Becky does not list it. "Editing and deleting notify nobody" and "Cancelling notifies nobody": count rows of `notification_queue` and `feed_events` before and after (Leo has a push subscription via `public.subscribe_push` as in `vice-lead.test.ts`).
 ## Contract (copied from design.md, only what this FB needs)
 ### D2. One version number, bumped only by edits
@@ -147,7 +149,7 @@ Create: `supabase/tests/edit-challenge-versions.test.ts` · Edit: nothing · Tou
 ## Commands
 Test: `npm test -w @calis/db -- tests/edit-challenge-versions.test.ts` · Type check: `npm run typecheck` · Lint: none (no linter)
 ## Acceptance (QE checks each line)
-- [ ] The file has the 15 owned tests and the `(database)` test, titled exactly; all pass.
+- [ ] The file has the 15 owned tests, the `(database)` test and `Leader of another group cannot reach the challenge (database)`, titled exactly; all pass.
 - [ ] Version assertions read `version` from `public.challenges` with `g.db.admin` (rose by exactly 1 per saved edit; unchanged after join, check-in, cancel, a no-op retry).
 - [ ] The photo test asserts the four reads (Leo, leader, Đông see the row; Becky does not).
 - [ ] `git diff --stat change/edit-challenge...HEAD` lists only the created test file; `npm run typecheck` is green.

@@ -142,6 +142,7 @@ revoke execute on function public.refuse_cancelled(public.challenges) from publi
   - `lesson_id`: `nullif(p->>'lesson_id', '')::uuid`.
   - `type`: `::challenge_type`; `start_day`, `end_day`: `::date`; `target`, `team_target`, `min_rate`: `::numeric`.
   - After the keys are applied: `n.min_rate := case when n.type = 'commit' then coalesce(n.min_rate, 0.75) end`.
+- **Known, accepted (Team Lead, 2026-12-29):** a JSON null for `start_day`, `end_day` or `type` reaches step 15 and the table's not-null constraint raises `23502` with a raw message (the mapper shows the generic error) instead of a named one. The transaction rolls back and the row is unchanged. The edit form's `draftValid` requires both dates and a type, so no client of ours sends it, and no approved scenario asks for a named text.
 - Step 6 runs before step 7 on purpose (D2): a stale save that changes nothing is a success.
 - Steps 11–14 check only changed fields. A running consistency challenge created before the target rule can still be renamed.
 - No notification and no feed event.
