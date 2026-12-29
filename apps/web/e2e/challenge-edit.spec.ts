@@ -211,3 +211,28 @@ test('Layout: delete and cancel dialogs at 320 and 390px have no horizontal scro
     await page.getByRole('button', { name: 'Thôi' }).click();
   }
 });
+
+test('Cancelled header: the type pill and Đã hủy sit side by side at 320 and 390px', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await openAs(page, 'Phi Le', 'group');
+    await openChallenge(page, CORE);
+    await page.getByRole('button', { name: 'Hủy challenge', exact: true }).click();
+    await page.getByRole('button', { name: 'Xác nhận hủy' }).click();
+    await viewAs(page, 'Leo');
+    const back = page.getByRole('button', { name: '← Tất cả challenge' });
+    if (await back.count()) await back.click();
+    await tab(page, 'Nhóm').click();
+    await page.getByRole('tab', { name: 'Challenge' }).click();
+    await page.getByText(/Đã kết thúc \(/).click();
+    await page.getByRole('button', { name: CORE }).click();
+    const pills = await page.getByRole('article', { name: 'Core 30 ngày' }).locator('xpath=preceding-sibling::header[1]').evaluate((header) => {
+      const type = header.querySelector('.challenge-kind')!.getBoundingClientRect();
+      const cancelled = [...header.querySelectorAll('.pill')].find((el) => el.textContent?.trim() === 'Đã hủy')!.getBoundingClientRect();
+      return { type: { top: type.top, right: type.right }, cancelled: { top: cancelled.top, left: cancelled.left, width: cancelled.width }, headerWidth: header.getBoundingClientRect().width };
+    });
+    expect(Math.abs(pills.cancelled.top - pills.type.top), `same row at ${width}px`).toBeLessThanOrEqual(2);
+    expect(pills.cancelled.left, `beside the type pill at ${width}px`).toBeGreaterThanOrEqual(pills.type.right);
+    expect(pills.cancelled.width, `narrower than half the header at ${width}px`).toBeLessThan(pills.headerWidth / 2);
+  }
+});
