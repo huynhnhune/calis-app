@@ -348,17 +348,17 @@ Wave 1 runs in parallel; each later wave starts once the cards it needs are merg
 
 | FB | Lane | Files (only these) | Imitate | Needs |
 |---|---|---|---|---|
-| FB-1 | [db] | create `supabase/migrations/20261128002600_edit_challenge.sql`; create `supabase/tests/edit-challenge.test.ts` | `20261128002200_challenge_checkin_grid.sql`; `supabase/tests/vice-lead.test.ts` (its `challenge()` and `beforePhoto()` helpers) | — |
+| FB-1 | [db] | create `supabase/migrations/20261128002600_edit_challenge.sql`; create `supabase/tests/edit-challenge-core.test.ts` (FB-7, FB-8 and FB-9 add `edit-challenge-edit.test.ts`, `edit-challenge-versions.test.ts`, `edit-challenge-cancelled.test.ts`) | `20261128002200_challenge_checkin_grid.sql`; `supabase/tests/vice-lead.test.ts` (its `challenge()` and `beforePhoto()` helpers) | — |
 | FB-2 | [ui] | edit `shared/api/types.ts`, `shared/api/supabaseApi.ts`, `shared/api/local/localApi.ts`, `test/fakeApi.ts`, `shared/labels.ts`; create `features/community/challengeState.ts`, `features/community/challengeState.test.ts`, `shared/labels.test.ts` (new) | `createChallenge` and `leaveChallenge` in both APIs; `packages/domain/src/format.test.ts` for pure tests | — |
 | FB-3 | [proto] | `prototype/index.html`, `demo/index.html` (generated), the `prototype/chakra/` build output | `formChallenge()` and `vChallenge()` in `prototype/index.html` | — |
-| FB-4 | [ui] | create `features/community/ChallengeLeadControls.tsx`, `features/community/ChallengeEditForm.tsx`, `features/community/challengePatch.ts`, `features/community/challenge-edit.test.tsx`, `features/community/challengePatch.test.ts` | `ChallengeForm` (`Challenges.tsx:236-306`); `ConfirmDialog` use in `shared/PhotoParts.tsx` | FB-2 |
-| FB-5 | [db] | create `supabase/tests/edit-challenge-invariants.test.ts` | `supabase/tests/edit-challenge.test.ts` (FB-1) | FB-1 |
-| FB-6 | [ui][e2e] | edit `features/community/Challenges.tsx`; create `features/community/challenge-cancelled.test.tsx`, `apps/web/e2e/challenge-edit.spec.ts` | `features/community/checkin-grid.test.tsx`; the test `challenge: join Core 30 ngày with a before photo, then check in` in `e2e/journeys.spec.ts` with `openAs` and `tab` from `e2e/helpers.ts` | FB-2, FB-4 (and FB-1 for e2e) |
+| FB-4 | [ui] | create `features/community/ChallengeEditForm.tsx`, `features/community/challengePatch.ts`, `features/community/challenge-edit-form.test.tsx`, `features/community/challengePatch.test.ts` (FB-10 adds `ChallengeLeadControls.tsx` and `challenge-lead-controls.test.tsx`) | `ChallengeForm` (`Challenges.tsx:236-306`); `ConfirmDialog` use in `shared/PhotoParts.tsx` | FB-2 |
+| FB-5 | [db] | create `supabase/tests/edit-challenge-invariants.test.ts` | the FB-1 test files in `supabase/tests/` | FB-1 |
+| FB-6 | [ui] | edit `features/community/Challenges.tsx`; create `features/community/challenge-cancelled.test.tsx` (FB-11 mounts the controls in `Challenges.tsx` and adds `apps/web/e2e/challenge-edit.spec.ts`) | `features/community/checkin-grid.test.tsx`; the test `challenge: join Core 30 ngày with a before photo, then check in` in `e2e/journeys.spec.ts` with `openAs` and `tab` from `e2e/helpers.ts` | FB-2, FB-4 (and FB-1 for e2e) |
 
-All web paths are under `apps/web/src/` unless shown in full. Waves: 1 = FB-1, FB-2, FB-3 · 2 = FB-4, FB-5 · 3 = FB-6.
+All web paths are under `apps/web/src/` unless shown in full. The final split is 11 cards (see `fb/` and `tasks.md`): w1 FB-1, FB-2, FB-3 · w2 FB-4, FB-5, FB-6, FB-7, FB-8, FB-9 · w3 FB-10 · w4 FB-11.
 
 **Test file mocks and exports the rendered tree reads:**
-- `challenge-edit.test.tsx` (renders `ChallengeLeadControls` inside `renderWithQuery`):
+- `challenge-lead-controls.test.tsx` (renders `ChallengeLeadControls`; `challenge-edit-form.test.tsx` renders `ChallengeEditForm` with the same mocks inside `renderWithQuery`):
   - mock `../../shared/api` as `{ get api() { return h.api; } }`;
   - nothing else imports `trial` or `configured` in this tree (`useMe`, `roles`, `labels`, `ConfirmDialog`, `Select`, `ActionButton`, `Panel`).
   - `api` methods read: `me`, `today`, `exercises`, `lessons`, `updateChallenge`, `deleteChallenge`, `cancelChallenge`.
@@ -370,12 +370,12 @@ All web paths are under `apps/web/src/` unless shown in full. Waves: 1 = FB-1, F
 ## Test strategy
 
 Each test is named after its scenario; each file starts with `// spec: challenges (<requirements>) — change edit-challenge`. Commands:
-- `npm test -w @calis/db -- tests/edit-challenge.test.ts`
+- `npm test -w @calis/db -- tests/edit-challenge-core.test.ts` (and `-edit`, `-versions`, `-cancelled`)
 - `npm test -w @calis/db -- tests/edit-challenge-invariants.test.ts`
 - `npm test -w @calis/web -- src/features/community/<file>`
 - `npm run e2e -w @calis/web -- --workers=1 e2e/challenge-edit.spec.ts`
 
-**Database, `edit-challenge.test.ts` (FB-1)**, with `setToday` for the dates. Day turns are simulated by `setToday` between opening (reading the version) and saving.
+**Database, `edit-challenge-*.test.ts` (FB-1, FB-7, FB-8, FB-9)**, with `setToday` for the dates. Day turns are simulated by `setToday` between opening (reading the version) and saving.
 - Who edits: Member edit is refused by the database · Member delete is refused by the database · Vice lead edits a challenge (database half: Đông's save is stored).
 - Upcoming: Change every field before anyone joins · Change days with participants keeps them joined · Database refuses a new type with participants · Type unlocks when the only participant left (database half: a type change succeeds after Leo left) · Database refuses a wrong consistency target on edit.
 - Changed fields: Name-only save on a running progress challenge · Unchanged locked field sent with its saved value · Database refuses a blank name.
@@ -399,7 +399,7 @@ Each test is named after its scenario; each file starts with `// spec: challenge
 - `labels.test.ts` checks every new mapping. `this challenge was cancelled and is not running` must give `Challenge đã hủy nên không thay đổi được nữa.` in the new mapper and still contain `not running` (test "Older app check-in on a cancelled challenge").
 - Pure (FB-4), `challengePatch.test.ts`: "Name-only save on a running progress challenge" (only `name` is in the patch) · "Change every field before anyone joins" (type change clears `minRate` and `lessonId`) · "Form refuses a blank name" · "Form refuses a start day in the past" · "Edit form refuses a wrong consistency target" · "Edit form refuses an end before the start" (`draftValid`).
 
-**Component (FB-4, `challenge-edit.test.tsx`)**
+**Component (FB-4 `challenge-edit-form.test.tsx`, FB-10 `challenge-lead-controls.test.tsx`)**
 - Leader opens the edit form with saved values · Edit form shows the exercise and the team target · Vice lead edits a challenge · Member sees no edit or delete.
 - Type is locked once someone joined · Type unlocks when the only participant left · Edit form refuses a wrong consistency target · Edit form refuses an end before the start · Form refuses a blank name · Form refuses a start day in the past.
 - Running form shows only name, description and reward · Running challenge has no delete · Ended challenge shows no edit or delete · Upcoming challenge offers delete, not cancel · Member sees no cancel.
@@ -410,7 +410,7 @@ Each test is named after its scenario; each file starts with `// spec: challenge
 - Cancelled challenge page has no actions · Member who had not joined cannot join a cancelled challenge · Participant page of a cancelled commit challenge · Participant who had reached the minimum before the cancel · Non-participant page of a cancelled challenge.
 - Commitment photos stay visible to the leader · New app shows no penalty for a cancelled challenge · Check-in after the cancel is refused (log rejected; text shown) · Open page of a deleted challenge shows the list.
 
-**E2e (FB-6, `e2e/challenge-edit.spec.ts`, trial mode, Phi Le via `openAs(page, 'Phi Le', …)`)**
+**E2e (FB-11, `e2e/challenge-edit.spec.ts`, trial mode, Phi Le via `openAs(page, 'Phi Le', …)`)**
 - Confirmed delete removes the challenge for everyone (then `openAs(page, 'Leo')` after a reload).
 - Leader cancels a running challenge (`Core 30 ngày`, the page shows `Đã hủy`).
 - Cancelled challenge folds with the ended ones.
