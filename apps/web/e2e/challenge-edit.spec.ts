@@ -213,20 +213,21 @@ test('Layout: delete and cancel dialogs at 320 and 390px have no horizontal scro
 });
 
 test('Cancelled header: the type pill and Đã hủy sit side by side at 320 and 390px', async ({ page }) => {
+  await openAs(page, 'Phi Le', 'group');
+  await openChallenge(page, CORE);
+  await page.getByRole('button', { name: 'Hủy challenge', exact: true }).click();
+  await page.getByRole('button', { name: 'Xác nhận hủy' }).click();
+  await viewAs(page, 'Leo');
+  const back = page.getByRole('button', { name: '← Tất cả challenge' });
+  if (await back.count()) await back.click();
+  await tab(page, 'Nhóm').click();
+  await page.getByRole('tab', { name: 'Challenge' }).click();
+  await expect(page.getByRole('button', { name: UPCOMING })).toBeVisible();
+  await page.getByText(/Đã kết thúc \(/).click();
+  await page.getByRole('button', { name: CORE }).click();
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    await openAs(page, 'Phi Le', 'group');
-    await openChallenge(page, CORE);
-    await page.getByRole('button', { name: 'Hủy challenge', exact: true }).click();
-    await page.getByRole('button', { name: 'Xác nhận hủy' }).click();
-    await viewAs(page, 'Leo');
-    const back = page.getByRole('button', { name: '← Tất cả challenge' });
-    if (await back.count()) await back.click();
-    await tab(page, 'Nhóm').click();
-    await page.getByRole('tab', { name: 'Challenge' }).click();
-    await page.getByText(/Đã kết thúc \(/).click();
-    await page.getByRole('button', { name: CORE }).click();
-    const pills = await page.getByRole('article', { name: 'Core 30 ngày' }).locator('xpath=preceding-sibling::header[1]').evaluate((header) => {
+    const pills = await page.locator('header.screen-head', { has: page.getByRole('heading', { level: 2, name: 'Core 30 ngày' }) }).evaluate((header) => {
       const type = header.querySelector('.challenge-kind')!.getBoundingClientRect();
       const cancelled = [...header.querySelectorAll('.pill')].find((el) => el.textContent?.trim() === 'Đã hủy')!.getBoundingClientRect();
       return { type: { top: type.top, right: type.right }, cancelled: { top: cancelled.top, left: cancelled.left, width: cancelled.width }, headerWidth: header.getBoundingClientRect().width };
