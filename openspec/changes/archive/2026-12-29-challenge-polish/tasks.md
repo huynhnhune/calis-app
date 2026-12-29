@@ -23,6 +23,6 @@
 - [x] 4.4 Merged by TL
 
 ## 5. Close
-- [ ] 5.1 Integration test passed (qe-1 functional, qe-2 experience; includes the prototype parity run and manual check M1)
+- [x] 5.1 Integration test passed (qe-1 functional, qe-2 experience; includes the prototype parity run and manual check M1)
 - [x] 5.2 Overview, log and UI spec updated
-- [ ] 5.3 Report written and change archived
+- [x] 5.3 Report written and change archived
