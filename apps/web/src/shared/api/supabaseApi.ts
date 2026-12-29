@@ -194,9 +194,9 @@ export const supabaseApi: Api = {
     const id = await uid();
     const today = vnToday();
     const rows = check(await db().from('challenges')
-      .select('id, name, type, start_day, end_day, penalty, target, team_target, min_rate, lesson_id, description, reward, challenge_members(user_id, left_at, before:photos!challenge_members_before_photo_fkey(path), after:photos!challenge_members_after_photo_fkey(path))')
+      .select('id, name, type, start_day, end_day, penalty, target, team_target, min_rate, lesson_id, exercise_id, cancelled_on, version, description, reward, challenge_members(user_id, left_at, before:photos!challenge_members_before_photo_fkey(path), after:photos!challenge_members_after_photo_fkey(path))')
       .order('start_day', { ascending: false }));
-    type Row = { id: string; name: string; type: Challenge['type']; start_day: string; end_day: string; penalty: string | null; target: number | null; team_target: number | null; min_rate: number | null; lesson_id: string | null; description: string | null; reward: string | null;
+    type Row = { id: string; name: string; type: Challenge['type']; start_day: string; end_day: string; penalty: string | null; target: number | null; team_target: number | null; min_rate: number | null; lesson_id: string | null; exercise_id: string | null; cancelled_on: string | null; version: number; description: string | null; reward: string | null;
       challenge_members: Array<{ user_id: string; left_at: string | null; before: { path: string } | null; after: { path: string } | null }> };
     const mine = check(await db().from('challenge_entries').select('challenge_id').eq('user_id', id).eq('day', today)) as Array<{ challenge_id: string }>;
     return Promise.all((rows as unknown as Row[]).map(async (c) => {
@@ -204,14 +204,14 @@ export const supabaseApi: Api = {
       const me = active.find((m) => m.user_id === id);
       let progress: Challenge['progress'] = null;
       if (me && c.type === 'commit') {
-        const [p] = await rpc<Array<{ total: number; need: number; done: number; days_left: number; possible: boolean; passed: boolean; penalised: boolean }>>('commit_progress', { p_id: c.id, p_user: id });
+        const [p] = await rpc<Array<{ total: number; need: number; done: number; days_left: number; possible: boolean; passed: boolean; penalised: boolean }>>('challenge_commit_progress', { p_id: c.id, p_user: id });
         if (p) progress = { total: p.total, need: p.need, done: p.done, daysLeft: p.days_left, possible: p.possible, passed: p.passed, penalised: p.penalised };
       }
       const ranking = me || c.team_target ? await rpc<Array<{ user_id: string; rank: number; value: number | null }>>('challenge_ranking', { p_id: c.id }) : [];
       return { id: c.id, name: c.name, type: c.type, startDay: c.start_day, endDay: c.end_day, joined: Boolean(me), teamTarget: c.team_target === null ? null : Number(c.team_target), teamTotal: ranking.reduce((sum, row) => sum + Number(row.value ?? 0), 0), penalty: c.penalty, progress,
         myRank: ranking.find((r) => r.user_id === id)?.rank ?? null, participants: active.length,
         target: c.target === null ? null : Number(c.target), minRate: c.min_rate === null ? null : Number(c.min_rate), checkedToday: mine.some((e) => e.challenge_id === c.id),
-        lessonId: c.lesson_id, description: c.description, reward: c.reward, myBeforePhoto: me?.before?.path ?? null, myAfterPhoto: me?.after?.path ?? null,
+        lessonId: c.lesson_id, exerciseId: c.exercise_id, cancelledOn: c.cancelled_on, version: Number(c.version), description: c.description, reward: c.reward, myBeforePhoto: me?.before?.path ?? null, myAfterPhoto: me?.after?.path ?? null,
         myCheckins: me && c.type === 'consistency' ? Number(ranking.find((r) => r.user_id === id)?.value ?? 0) : null };
     }));
   },
@@ -227,6 +227,13 @@ export const supabaseApi: Api = {
       penalty: c.penalty || null, target: c.target, team_target: c.teamTarget ?? null, exercise_id: c.exerciseId, lesson_id: c.lessonId, description: c.description || null, reward: c.reward || null,
     } });
   },
+  updateChallenge(id, version, patch) {
+    const keys: Record<string, string> = { startDay: 'start_day', endDay: 'end_day', minRate: 'min_rate', teamTarget: 'team_target', exerciseId: 'exercise_id', lessonId: 'lesson_id' };
+    const p = Object.fromEntries(Object.entries(patch).map(([k, v]) => [keys[k] ?? k, v]));
+    return rpc<number>('update_challenge', { p_id: id, p_version: version, p });
+  },
+  async deleteChallenge(id) { await rpc('delete_challenge', { p_id: id }); },
+  async cancelChallenge(id) { await rpc('cancel_challenge', { p_id: id }); },
   async joinChallenge(id, beforePhoto) { await rpc('join_challenge', { p_id: id, p_before_photo: beforePhoto }); },
   async logChallenge(id, value) { await rpc('log_challenge', { p_id: id, p_value: value }); },
   async setAfterPhoto(id, photo) { await rpc('set_after_photo', { p_id: id, p_photo: photo }); },
