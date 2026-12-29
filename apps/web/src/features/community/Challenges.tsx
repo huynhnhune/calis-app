@@ -115,8 +115,10 @@ function ChallengeCard({ c, onDeleted }: { c: Challenge; onDeleted: () => void }
   return (
     <>
       <header className="screen-head">
-      <span className={`pill challenge-kind ${running ? 'good' : ''}`}>{TYPE_SHORT[c.type]}</span>
-      {cancelled && !(c.joined && commit && p) && <span className="pill">Đã hủy</span>}
+      <div className="row">
+        <span className={`pill challenge-kind ${running ? 'good' : ''}`}>{TYPE_SHORT[c.type]}</span>
+        {cancelled && !(c.joined && commit && p) && <span className="pill">Đã hủy</span>}
+      </div>
       <h2>{c.name}</h2>
       <p className="small muted">{dayLabel(c.startDay)} – {dayLabel(c.endDay)}</p>
       </header>
