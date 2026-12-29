@@ -1,5 +1,5 @@
 # Report: edit-challenge
-Date: 2026-12-29 · Branch: change/edit-challenge · Result: ⚠️ work left (qe-2 screens and the qe-3 breaker had not finished when this was written; the change is not merged into `main`, not pushed, not applied to calis-prod)
+Date: 2026-12-29 · Branch: change/edit-challenge · Result: ✅ done on the branch; ⚠️ work left for the stakeholder: not merged into `main`, not pushed, migrations not applied to calis-prod
 Models: Team Lead Opus 5.6 · PO Opus 5.5 medium · SA Opus 5.5 medium · TL Sonnet 5.5 medium · devs Haiku 5.5 low · QEs Haiku 5.5 low · overrides: none (from the status file: every `[auto]` line shows the definition's model)
 
 ## What users see change
@@ -39,7 +39,7 @@ Spec review (SA): two parts, fixed before GATE 1; the stakeholder answered the q
 
 ## Testing (QE)
 - npm run check (qe-1, d835860): exit 0. Knowledge 43 files, OpenSpec 16/16, type check green, web 348/348, domain 22/22, database 268/268.
-- e2e: 64/64 with 3 workers in 3.2 min. `visual:compare`: 2/2, challenges 10.7% light and 10.5% dark (1–12% band). Screens (qe-2) and the breaker (qe-3): not finished at the time of writing; their findings go below when they arrive.
+- e2e: 64/64 with 3 workers in 3.2 min. `visual:compare`: 2/2, challenges 10.7% light and 10.5% dark (1–12% band). Screens (qe-2): 60 captures at 320, 768 and 1280 px in both themes plus the four challenge types at 360 px: no overflow, no control under 44 px, texts as specified. Breaker (qe-3): two partial passes, no crash, no data loss; the gaps (wrong values, back and forward, keyboard, switching person mid-form, rapid presses, an ended challenge) were run by the Team Lead with a script in trial mode: wrong values blocked, six rapid presses give one delete or one cancel, an unsaved edit is dropped, focus stays in the dialog and returns to its button, no controls on an ended challenge, no console error. Final `npm run check` by the Team Lead on 045b8ca: exit 0.
 - Manual: M1 (concurrent pairs on calis-dev) 9/9 as designed; M3 rows and storage rule as designed, a real signed URL not tried; M2 (older client, by the Team Lead): the build 2 client (30793e1) in trial mode on migrations 002600 and 002700: 19/19; join and check-in refused cleanly; the old client still lists a cancelled challenge as running. Not covered: a real iPhone, Google sign-in, the Supabase client path
 
 ## Review and merge (TL)
@@ -47,6 +47,7 @@ Spec review (SA): two parts, fixed before GATE 1; the stakeholder answered the q
 - Escaped defects: a rejoin after leave and a type change to commit stored no before photo -> I1 should have caught it, but FB-5's generator never reached the sequence -> added: 2 regression tests, a generator that reaches leave/type-to-commit/rejoin, and mutation proofs for four rules (version, second cancel, late check-in, type lock).
 
 ## Open items and risks
+- Found at integration, accepted by the Team Lead as follow-ups (no fix card): (1) at 320 px the year in the date fields is cut (create and edit form) and `10 thành viên` wraps in the group header; at 320 and 360 px the long commitment type name is cut; the create form in production has the same rows. (2) A very long name without spaces (300 characters) makes the challenge page and list scroll sideways. (3) A days challenge accepts a target larger than its number of days (400 of 31). (4) Two challenges may have the same name; (5) `Rời challenge` has no confirmation: both are older than this change and are questions for the stakeholder.
 - Follow-ups proposed (not built): (1) a script that matches every `raise exception` text in new migrations against the test files (three `update_challenge` rules had no test until a mutation run); (2) a script that compares every scenario name of a change's spec with the `it(...)` titles (FB-9 drifted by one word); (3) a check for new class names that already exist in `app.css`; (4) the prototype shows `+ Tạo challenge` to a member and `+ Thêm ảnh` in the banner while the app does not: checked, both are older than this change (they are on `main`), so they are not caused here; (5) keep the images of a passing `visual:compare` run, so a later run can be compared.
 - A JSON null for `start_day`, `end_day` or `type` in `update_challenge` raises a raw 23502 (accepted, not reachable from the app).
 - A stale `after_photo` after leave and rejoin of a 1-2 day challenge needs a direct API call (accepted).
