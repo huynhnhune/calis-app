@@ -51,7 +51,14 @@ export function targetAboveDays(type: ChallengeType, target: string, startDay: s
 - `daysInclusive`: `(Date.parse(endDay) - Date.parse(startDay)) / 86_400_000 + 1`. ISO dates parse as UTC midnight, so the result is exact.
 - `targetAboveDays` returns `Mục tiêu không được lớn hơn số ngày của challenge (${n} ngày).` when `type === 'consistency'`, `n = daysInclusive(...)` is not null, and `Number(target) > n`.
 
-`challengePatch.ts` `draftValid`, upcoming mode: add `&& !targetAboveDays(d.type, d.target, d.startDay, d.endDay)`.
+`challengePatch.ts` (amended by the Team Lead on 2026-12-29; the spec sentence is unchanged): on edit the form applies the target rule only when the type, the target, the start or the end differs from the opened challenge, as the database does (D1), so an older challenge with a larger target can still be renamed.
+```ts
+export function draftTargetError(opened: ChallengeDraft, d: ChallengeDraft): string | null;
+export function draftValid(d: ChallengeDraft, mode: EditMode, today: string, opened: ChallengeDraft): boolean;
+```
+- `draftTargetError(opened, d)` returns `targetAboveDays(d.type, d.target, d.startDay, d.endDay)` when `d.type`, `d.target`, `d.startDay` or `d.endDay` differs from `opened`'s, otherwise `null`.
+- `draftValid` upcoming mode: add `&& !draftTargetError(opened, d)`. `opened` is a required parameter (the draft the form opened with, `draftOf(opened challenge)`); `ChallengeEditForm` passes its frozen opened draft. Running mode ignores it.
+- `targetAboveDays` is unchanged; the create form uses it directly.
 
 `Challenges.tsx` `ChallengeForm`: `valid` (`:266`) adds the same condition with `f`.
 

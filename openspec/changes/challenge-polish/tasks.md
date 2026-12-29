@@ -19,8 +19,8 @@
 ## 4. FB-4 · dev-3 · [proto] Prototype: target limit, shorter type name, leave dialog, layout
 - [ ] 4.1 Prototype changed, demo and Chakra build rebuilt
 - [ ] 4.2 Implementation done, type check green
-- [ ] 4.3 QE passed (qe-2)
-- [ ] 4.4 Merged by TL
+- [x] 4.3 QE passed (qe-2)
+- [x] 4.4 Merged by TL
 
 ## 5. Close
 - [ ] 5.1 Integration test passed (qe-1 functional, qe-2 experience; includes the prototype parity run and manual check M1)

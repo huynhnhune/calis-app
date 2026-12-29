@@ -13,7 +13,7 @@ Add the shared helpers and the error text, make the edit form refuse a target ab
 
 Notes:
 - "Commit type reads Cam kết (ảnh trước/sau)": in this card, the EDIT form (`Sửa challenge` on an upcoming challenge nobody joined): the select offers `Cam kết (ảnh trước/sau)` and no option reads `Cam kết (tỉ lệ tối thiểu, ảnh trước/sau)`. The create-form half is FB-3's extra test `Commit type reads Cam kết (ảnh trước/sau) (create form)`.
-- Extra pure tests (not owned scenarios; titles exact), in `challengeState.test.ts`, describe `Consistency target within the challenge's days`: `daysInclusive counts both ends`, `daysInclusive is null for a missing or reversed day`, `targetAboveDays is null when equal`, `targetAboveDays names the days when above`, `targetAboveDays ignores other types`; in `challengePatch.test.ts`: `draftValid refuses a consistency target above the days`, `draftValid allows a target equal to the days`; in `labels.test.ts`: `errorText: cannot be more than the days gives Mục tiêu không được lớn hơn số ngày của challenge.` and `errorText: the new message contains none of the old mapper keys` (asserts `includes` is false for each of `target in whole days`, `not running`, `has ended`, `reason`, `before photo`, `only the leader`, `expired`).
+- Extra pure tests (not owned scenarios; titles exact), in `challengeState.test.ts`, describe `Consistency target within the challenge's days`: `daysInclusive counts both ends`, `daysInclusive is null for a missing or reversed day`, `targetAboveDays is null when equal`, `targetAboveDays names the days when above`, `targetAboveDays ignores other types`; in `challengePatch.test.ts`: `draftValid refuses a consistency target above the days`, `draftValid allows a target equal to the days`, `draftTargetError is null when type, target, start and end are unchanged` and `draftTargetError names the days when the end is shortened`; in `labels.test.ts`: `errorText: cannot be more than the days gives Mục tiêu không được lớn hơn số ngày của challenge.` and `errorText: the new message contains none of the old mapper keys` (asserts `includes` is false for each of `target in whole days`, `not running`, `has ended`, `reason`, `before photo`, `only the leader`, `expired`).
 ## Contract (copied from design.md, only what this FB needs)
 ### Client
 
@@ -32,7 +32,14 @@ export function targetAboveDays(type: ChallengeType, target: string, startDay: s
 - `daysInclusive`: `(Date.parse(endDay) - Date.parse(startDay)) / 86_400_000 + 1`. ISO dates parse as UTC midnight, so the result is exact.
 - `targetAboveDays` returns `Mục tiêu không được lớn hơn số ngày của challenge (${n} ngày).` when `type === 'consistency'`, `n = daysInclusive(...)` is not null, and `Number(target) > n`.
 
-`challengePatch.ts` `draftValid`, upcoming mode: add `&& !targetAboveDays(d.type, d.target, d.startDay, d.endDay)`.
+`challengePatch.ts` (amended by the Team Lead on 2026-12-29; the spec sentence is unchanged): on edit the form applies the target rule only when the type, the target, the start or the end differs from the opened challenge, as the database does (D1), so an older challenge with a larger target can still be renamed.
+```ts
+export function draftTargetError(opened: ChallengeDraft, d: ChallengeDraft): string | null;
+export function draftValid(d: ChallengeDraft, mode: EditMode, today: string, opened: ChallengeDraft): boolean;
+```
+- `draftTargetError(opened, d)` returns `targetAboveDays(d.type, d.target, d.startDay, d.endDay)` when `d.type`, `d.target`, `d.startDay` or `d.endDay` differs from `opened`'s, otherwise `null`.
+- `draftValid` upcoming mode: add `&& !draftTargetError(opened, d)`. `opened` is a required parameter (the draft the form opened with, `draftOf(opened challenge)`); `ChallengeEditForm` passes its frozen opened draft. Running mode ignores it.
+- `targetAboveDays` is unchanged; the create form uses it directly.
 
 `Challenges.tsx` `ChallengeForm`: `valid` (`:266`) adds the same condition with `f`.
 
@@ -50,7 +57,7 @@ if (m.includes('cannot be more than the days')) return 'Mục tiêu không đư�
   ```tsx
   {targetAboveDays(f.type, f.target, f.startDay, f.endDay) && <p className="err">{targetAboveDays(f.type, f.target, f.startDay, f.endDay)}</p>}
   ```
-  Store the result in a const first; `.err` is `app.css:25`. The edit form uses `d` in place of `f`.
+  Store the result in a const first; `.err` is `app.css:25`. The edit form shows `draftTargetError(opened, d)` in place of `targetAboveDays(...)` (an unchanged older target shows no line).
 
 **`GroupScreen.tsx:78`:** `<span className="grow small muted">` becomes `<span className="group-cover-count small muted">`.
 
@@ -106,6 +113,7 @@ Imports gained: `useRef` from `react`, and `ConfirmDialog` from `'../../shared/u
 
 ### D4. One source for the type names: `CHALLENGE_TYPE_NAME` in `challengeState.ts`
 `features/community/challengeState.ts` is already the pure module both forms import. `Challenges.tsx:21` and `ChallengeEditForm.tsx:14` drop their copies. `TYPE_SHORT` (the page pill, `Challenges.tsx:25`) stays where it is: it has other texts and one user.
+Extra test (titles exact, not an owned scenario) in `challenge-edit-form.test.tsx`: `Older challenge with a larger target keeps it (upcoming)`: an upcoming consistency challenge of 30 days with target 35; renaming it only keeps `Lưu thay đổi` enabled and shows no `Mục tiêu không được …` line; then shortening the end to 20 days shows `Mục tiêu không được lớn hơn số ngày của challenge (20 ngày).` and disables the button.
 ## Files
 Edit: `apps/web/src/features/community/challengeState.ts`, `apps/web/src/features/community/challengePatch.ts`, `apps/web/src/features/community/ChallengeEditForm.tsx`, `apps/web/src/features/community/GroupScreen.tsx`, `apps/web/src/shared/labels.ts`, `apps/web/src/shared/styles/app.css`, and the tests `apps/web/src/features/community/challengeState.test.ts`, `apps/web/src/features/community/challengePatch.test.ts`, `apps/web/src/features/community/challenge-edit-form.test.tsx`, `apps/web/src/shared/labels.test.ts` · Touch nothing else (`Challenges.tsx` is FB-3: do NOT remove its `TYPE_NAME` copy; the two copies coexist until FB-3 merges).
 ## Pattern to follow
