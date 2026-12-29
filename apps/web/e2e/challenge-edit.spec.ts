@@ -197,8 +197,8 @@ test('Layout: delete and cancel dialogs at 320 and 390px have no horizontal scro
     await page.getByRole('button', { name: 'Xóa challenge', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Xác nhận xóa' })).toBeVisible();
     expect(await overflow(page), `delete dialog at ${width}px`).toBeLessThanOrEqual(0);
-    const minHeight = await page.getByRole('button', { name: 'Thôi' }).evaluate((el) => parseFloat(getComputedStyle(el).minHeight));
-    expect(minHeight, `Thôi button min-height at ${width}px`).toBeGreaterThanOrEqual(48);
+    const thoi = page.getByRole('button', { name: 'Thôi' });
+    await expect.poll(async () => (await thoi.boundingBox())?.height ?? 0, { message: `Thôi button height at ${width}px` }).toBeGreaterThanOrEqual(48);
     await attach(page, testInfo, `dialog-delete-${width}.png`);
     await page.getByRole('button', { name: 'Thôi' }).click();
 
