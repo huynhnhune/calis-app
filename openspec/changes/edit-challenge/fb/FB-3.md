@@ -61,6 +61,7 @@ Buttons row (`div.row`):
   - The two result lines (`Challenges.tsx:146-147`) are not rendered.
 - **Hidden when cancelled:** the join section, `Check-in hôm nay`, `Ghi`, `Rời challenge` and the after-photo picker.
 - **Still shown:** the grid, the ranking, `Ảnh cam kết của thành viên` and the team progress.
+Decision after QE (Team Lead): the prototype's edit form has no participant checkboxes (the create form has them; the app has none and no scenario allows editing participants). Commit `dce3c7c`. Merged with it.
 ## Files
 Edit: `prototype/index.html`, `demo/index.html` (generated: do not hand-edit; run `python3 scripts/build_demo.py`) · Touch nothing else. The Chakra build output (`prototype/chakra/dist`) is not tracked; `prototype/chakra/src/main.jsx` needs no edit unless the build fails.
 Seed `ver` stays 14: no sample-data change (do not add a cancelled sample challenge).

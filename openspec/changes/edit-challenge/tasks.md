@@ -11,10 +11,10 @@
 - [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-3 · [proto] Prototype: edit, delete and cancel a challenge
-- [ ] 3.1 Prototype changed, demo and Chakra build rebuilt
-- [ ] 3.2 Implementation done, type check green
-- [ ] 3.3 QE passed (qe-2)
-- [ ] 3.4 Merged by TL
+- [x] 3.1 Prototype changed, demo and Chakra build rebuilt
+- [x] 3.2 Implementation done, type check green
+- [x] 3.3 QE passed (qe-2)
+- [x] 3.4 Merged by TL
 
 ## 4. FB-4 · dev-2 · [ui] Edit form and patch helper
 - [ ] 4.1 Tests written and seen failing
