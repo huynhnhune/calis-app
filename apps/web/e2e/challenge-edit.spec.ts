@@ -251,12 +251,16 @@ test('Layout: exercise rows on Core 30 ngày keep the dose on one line and the s
       const range = document.createRange();
       range.selectNodeContents(dose);
       const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
-      return { lines, sectionBelowName: section.top >= name.bottom - 1, doseOnNameLine: Math.abs(dose.getBoundingClientRect().top - name.top) <= 4 };
+      const sectionStyle = getComputedStyle(row.querySelector('.lesson-section')!);
+      return { lines, sectionBelowName: section.top >= name.bottom - 1, doseOnNameLine: Math.abs(dose.getBoundingClientRect().top - name.top) <= 4,
+        borderTop: parseFloat(sectionStyle.borderTopWidth), gap: section.top - name.bottom };
     }));
     expect(rows.length, `rows at ${width}px`).toBeGreaterThan(0);
     expect(rows.filter((r) => r.lines !== 1), `dose on one line at ${width}px`).toEqual([]);
     expect(rows.filter((r) => !r.sectionBelowName), `section under name at ${width}px`).toEqual([]);
     expect(rows.filter((r) => !r.doseOnNameLine), `dose on the name line at ${width}px`).toEqual([]);
+    expect(rows.filter((r) => r.borderTop !== 0), `section has no top border at ${width}px`).toEqual([]);
+    expect(rows.filter((r) => r.gap >= 6), `section sits under the name, gap under 6px at ${width}px`).toEqual([]);
     expect(await overflow(page), `no sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
   }
 });
