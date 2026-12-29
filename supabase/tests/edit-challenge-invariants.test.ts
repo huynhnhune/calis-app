@@ -36,6 +36,8 @@ interface Run {
   snaps: Map<string, string>;
   versions: Map<string, number>;
   deleted: { id: string; photos: string[] }[];
+  left: boolean;
+  commitAfterLeft: boolean;
 }
 
 interface Ev {
@@ -50,6 +52,7 @@ interface Action {
   kind: string;
   staleName?: boolean;
   midnight?: boolean;
+  rejoinAfterCommit?: boolean;
   run: () => Promise<unknown>;
 }
 
@@ -58,6 +61,7 @@ interface Stats {
   accepted: Record<string, number>;
   staleAttempts: number;
   midnights: number;
+  rejoinsAfterCommit: number;
 }
 
 type Check = (r: Run, ev: Ev) => Promise<void>;
@@ -99,6 +103,26 @@ async function nextAction(r: Run, n: number): Promise<Action> {
   const who = r.rnd() < 0.5 ? r.leo : r.becky;
   const editor = r.rnd() < 0.5 ? r.leader : r.dong;
   const id = r.id;
+  if (!r.commitAfterLeft && r.rnd() < 0.5) {
+    return {
+      kind: 'edit',
+      run: async () => {
+        await r.g.db.as(r.leo, `select public.join_challenge($1, null)`, [id]);
+        await r.g.db.as(r.leo, `select public.leave_challenge($1)`, [id]);
+        await r.g.db.as(r.becky, `select public.leave_challenge($1)`, [id]);
+        await r.g.db.as(editor, `select public.update_challenge($1, $2, $3::jsonb)`,
+          [id, await version(r), JSON.stringify({ type: 'commit' })]);
+        r.commitAfterLeft = true;
+      },
+    };
+  }
+  if (r.commitAfterLeft && r.rnd() < 0.5) {
+    const photo = await newPhoto(r, r.leo);
+    return {
+      kind: 'join', rejoinAfterCommit: true,
+      run: () => r.g.db.as(r.leo, `select public.join_challenge($1, $2)`, [id, photo]),
+    };
+  }
   if (x < 0.12) {
     const days = Math.floor(r.rnd() * 3);
     return {
@@ -110,7 +134,15 @@ async function nextAction(r: Run, n: number): Promise<Action> {
     const photo = r.rnd() < 0.6 ? await newPhoto(r, who) : null;
     return { kind: 'join', run: () => r.g.db.as(who, `select public.join_challenge($1, $2)`, [id, photo]) };
   }
-  if (x < 0.32) return { kind: 'leave', run: () => r.g.db.as(who, `select public.leave_challenge($1)`, [id]) };
+  if (x < 0.32) {
+    return {
+      kind: 'leave',
+      run: async () => {
+        await r.g.db.as(who, `select public.leave_challenge($1)`, [id]);
+        r.left = true;
+      },
+    };
+  }
   if (x < 0.44) {
     const value = 1 + Math.floor(r.rnd() * 10);
     return { kind: 'checkin', run: () => r.g.db.as(who, `select public.log_challenge($1, $2)`, [id, value]) };
@@ -146,7 +178,7 @@ async function nextAction(r: Run, n: number): Promise<Action> {
 }
 
 function emptyStats(): Stats {
-  return { attempts: {}, accepted: {}, staleAttempts: 0, midnights: 0 };
+  return { attempts: {}, accepted: {}, staleAttempts: 0, midnights: 0, rejoinsAfterCommit: 0 };
 }
 
 async function runSequences(g: Group, check: Check): Promise<Stats> {
@@ -156,11 +188,13 @@ async function runSequences(g: Group, check: Check): Promise<Stats> {
   const becky = await g.member('Becky');
   const r: Run = {
     g, leader: g.leader, dong, leo, becky, rnd: mulberry32(SEED), dayIndex: 0, seq: 0, id: '',
-    photoN: 0, snaps: new Map(), versions: new Map(), deleted: [],
+    photoN: 0, snaps: new Map(), versions: new Map(), deleted: [], left: false, commitAfterLeft: false,
   };
   const stats = emptyStats();
   for (let seq = 0; seq < SEQUENCES; seq++) {
     r.seq = seq;
+    r.left = false;
+    r.commitAfterLeft = false;
     const start = r.dayIndex + Math.floor(r.rnd() * 4);
     const len = 3 + Math.floor(r.rnd() * 6);
     const type = TYPES[Math.floor(r.rnd() * TYPES.length)]!;
@@ -184,6 +218,7 @@ async function runSequences(g: Group, check: Check): Promise<Stats> {
       if (!refused) {
         stats.accepted[action.kind] = (stats.accepted[action.kind] ?? 0) + 1;
         if (action.midnight) stats.midnights += 1;
+        if (action.rejoinAfterCommit) stats.rejoinsAfterCommit += 1;
       }
       const ev: Ev = { n, kind: action.kind, refused, error, staleName: action.staleName };
       events.push(ev);
@@ -306,8 +341,23 @@ describe('Invariants: edit-challenge', () => {
   it('I6: The version grows by one with each saved edit and never otherwise, and a save sent with an older version that would change something is never stored.', () => runSequences(g, i6), TIMEOUT);
   it('I7: A deleted challenge leaves no members and no entries, and its before photos remain.', () => runSequences(g, i7), TIMEOUT);
 
+  it('I1: A participant of a commit challenge always has a before photo. (leave, type to commit, rejoin)', async () => {
+    const leo = await g.member('Leo');
+    const [{ id }] = await g.db.as<{ id: string }>(g.leader, `select public.create_challenge($1::jsonb) as id`,
+      [JSON.stringify({ name: 'Seq scripted', type: 'consistency', target: 2, start_day: day(5), end_day: day(20) })]);
+    await g.db.as(leo, `select public.join_challenge($1, null)`, [id]);
+    await g.db.as(leo, `select public.leave_challenge($1)`, [id]);
+    const [{ version }] = await g.db.admin<{ version: number }>(`select version from public.challenges where id = $1`, [id]);
+    await g.db.as(g.leader, `select public.update_challenge($1, $2, $3::jsonb)`, [id, version, JSON.stringify({ type: 'commit' })]);
+    const [{ photo }] = await g.db.as<{ photo: string }>(leo,
+      `select public.add_photo('challenge_before', $1, null, null) as photo`, [`${g.id}/${leo}/scripted.jpg`]);
+    await g.db.as(leo, `select public.join_challenge($1, $2)`, [id, photo]);
+    await i1({ g } as unknown as Run);
+  }, TIMEOUT);
+
   it('generator reaches the interesting events', async () => {
     const stats = await runSequences(g, async () => {});
+    expect(stats.rejoinsAfterCommit).toBeGreaterThan(0);
     expect(stats.accepted['join'] ?? 0).toBeGreaterThan(0);
     expect(stats.accepted['cancel'] ?? 0).toBeGreaterThan(0);
     expect(stats.accepted['delete'] ?? 0).toBeGreaterThan(0);
