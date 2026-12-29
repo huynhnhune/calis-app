@@ -87,6 +87,7 @@ p{margin:0}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px;display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
 .row{display:flex;align-items:center;gap:var(--sp-3);min-width:0}
+.date-row>.field{flex:1 1 158px}
 .grow{flex:1;min-width:0}
 .list{display:flex;flex-direction:column}
 .list>.item{display:flex;align-items:center;gap:var(--sp-3);padding:10px 0;border-top:1px solid var(--line);min-width:0}
@@ -238,7 +239,8 @@ details.card summary{cursor:pointer;list-style-position:inside}
 .cover-art{display:block;width:100%;max-width:100%;aspect-ratio:16/9;height:auto;color:var(--accent)}
 .cover-btn{display:block;border:0;padding:0;width:100%;background:var(--surface-2);cursor:zoom-in}
 .cover-img{display:block;width:100%;max-width:100%;aspect-ratio:16/9;object-fit:cover}
-.cover-bar{display:flex;align-items:center;gap:var(--sp-3);padding:10px 12px;min-width:0}
+.cover-bar{display:flex;align-items:center;gap:var(--sp-3);padding:10px 12px;min-width:0;flex-wrap:wrap}
+.group-cover-count{flex:1 0 auto;white-space:nowrap}
 .strip{display:flex;gap:var(--sp-2);overflow-x:auto;padding-bottom:4px}
 .strip .thumb{flex:none;width:104px}
 .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
@@ -592,7 +594,7 @@ button.link-card{width:100%;font:inherit;text-align:left;cursor:pointer}
 .chev{font-size:var(--fs-metric);line-height:var(--lh-metric);color:var(--muted);line-height:1;font-weight:400}
 .ch{width:100%;text-align:left;cursor:pointer;gap:var(--sp-2);color:var(--fg);font:inherit}
 .ch:hover{border-color:var(--accent)}
-.ch-n{font-size:var(--fs-title);line-height:var(--lh-title)}
+.ch-n{font-size:var(--fs-title);line-height:var(--lh-title);overflow-wrap:anywhere;min-width:0}
 .album{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2)}
 .skill-row{display:flex;flex-direction:column;gap:var(--sp-2);padding:10px 0;border-top:1px solid var(--line)}
 .skill-row:first-child{border-top:0;padding-top:0}
@@ -1288,7 +1290,7 @@ function vToday(){
 
 function coverCard(){
   return`<div class="card cover">${S.media.cover?`<button class="cover-btn" data-act="view" data-id="cover" aria-label="Xem ảnh nhóm"><img class="cover-img" src="${S.media.cover}" alt="Ảnh nhóm"></button>`:COVER_ART}
-    <div class="cover-bar"><div class="stack">${S.members.slice(0,5).map(x=>av(x,'sm')).join('')}${S.members.length>5?`<span class="av sm more">+${S.members.length-5}</span>`:''}</div><span class="grow small muted">${S.members.length} thành viên</span><label class="btn sm" for="up-cover">${S.media.cover?'Đổi ảnh':'Thêm ảnh'}</label><input type="file" accept="image/*" id="up-cover" hidden></div></div>`}
+    <div class="cover-bar"><div class="stack">${S.members.slice(0,5).map(x=>av(x,'sm')).join('')}${S.members.length>5?`<span class="av sm more">+${S.members.length-5}</span>`:''}</div><span class="grow small muted group-cover-count">${S.members.length} thành viên</span><label class="btn sm" for="up-cover">${S.media.cover?'Đổi ảnh':'Thêm ảnh'}</label><input type="file" accept="image/*" id="up-cover" hidden></div></div>`}
 
 function vGroup(){
   const sub=ui.sub||'feed';
@@ -1360,12 +1362,15 @@ function formChallenge(){
   return`<form class="card" data-form="challenge">
     <label class="field"><span>Tên challenge</span><input type="text" id="cf-name" placeholder="VD: Tháng 12 – 10.000 Push-up" required></label>
     <div class="grid2">
-      <label class="field"><span>Loại</span><select id="cf-type"><option value="total">Tích lũy rep</option><option value="progress">Tiến bộ %</option><option value="consistency">Kiên trì (số ngày)</option><option value="commit">Cam kết (tỉ lệ tham gia, ảnh trước/sau)</option></select></label>
+      <label class="field"><span>Loại</span><select id="cf-type"><option value="total">Tích lũy rep</option><option value="progress">Tiến bộ %</option><option value="consistency">Kiên trì (số ngày)</option><option value="commit">Cam kết (ảnh trước/sau)</option></select></label>
       <label class="field"><span>Bài tập</span><select id="cf-ex">${exOpts}</select></label>
+    </div>
+    <div class="row date-row">
       <label class="field"><span>Bắt đầu</span><input type="date" id="cf-start" value="${off(1)}"></label>
       <label class="field"><span>Kết thúc</span><input type="date" id="cf-end" value="${off(30)}"></label>
     </div>
     <label class="field"><span>Mục tiêu mỗi người</span><input type="number" id="cf-target" min="0" value="1000"></label>
+    <p class="err" id="cf-target-note" hidden></p>
     <details class="fold"><summary>Thêm tùy chọn</summary><div class="sec">
       <p class="small muted">Cho loại Cam kết:</p>
       <label class="field"><span>Tỉ lệ tham gia tối thiểu (%)</span><input type="number" id="cf-min" min="10" max="100" value="75"></label>
@@ -1377,7 +1382,7 @@ function formChallenge(){
       <div class="field"><span>Người tham gia (mặc định cả nhóm)</span><div class="checks">${S.members.map(m=>`<label><input type="checkbox" id="cf-p-${m.id}" checked>${esc(m.name)}</label>`).join('')}</div></div>
     </div></details>
     ${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}
-    <button class="btn pri">Tạo challenge</button>
+    <button class="btn pri" id="cf-save">Tạo challenge</button>
   </form>`;
 }
 
@@ -1448,7 +1453,7 @@ function leadControls(c){
 function chalEditForm(c){
   const mode=ui.chalEdit.mode,d=ui.chalEdit.d||draftOf(c);
   const err=ui.err?`<p class="err" role="alert">${esc(ui.err)}</p>`:'';
-  const buttons=`<div class="row"><button class="btn pri" ${d.name?'':'disabled'}>Lưu thay đổi</button><button type="button" class="btn" data-act="cedclose" data-id="${c.id}">Hủy</button></div>`;
+  const buttons=`<div class="row"><button class="btn pri" id="ef-save" ${d.name?'':'disabled'}>Lưu thay đổi</button><button type="button" class="btn" data-act="cedclose" data-id="${c.id}">Hủy</button></div>`;
   if(mode==='running')return`<div class="card" role="region" aria-label="Sửa challenge"><h3>Sửa challenge</h3>
     <p class="small muted">Challenge đang chạy: chỉ sửa được tên, mô tả và phần thưởng.</p>
     <form data-form="chaledit" data-id="${c.id}">
@@ -1457,7 +1462,7 @@ function chalEditForm(c){
     <label class="field"><span>Phần thưởng</span><input type="text" id="ef-reward" value="${esc(d.reward)}"></label>
     ${err}${buttons}</form></div>`;
   const locked=c.participants.length>0;
-  const typeOpts=[['total','Tích lũy rep'],['progress','Tiến bộ %'],['consistency','Kiên trì (số ngày)'],['commit','Cam kết (tỉ lệ tham gia, ảnh trước/sau)']].map(([k,l])=>`<option value="${k}" ${k===d.type?'selected':''}>${l}</option>`).join('');
+  const typeOpts=[['total','Tích lũy rep'],['progress','Tiến bộ %'],['consistency','Kiên trì (số ngày)'],['commit','Cam kết (ảnh trước/sau)']].map(([k,l])=>`<option value="${k}" ${k===d.type?'selected':''}>${l}</option>`).join('');
   const exOpts=Object.entries(EX).map(([k,v])=>`<option value="${k}" ${k===d.ex?'selected':''}>${esc(v.n)}</option>`).join('');
   const lessonOpts=S.lessons.map(l=>`<option value="${l.id}" ${l.id===d.lesson?'selected':''}>${esc(l.name)}</option>`).join('');
   return`<div class="card" role="region" aria-label="Sửa challenge"><h3>Sửa challenge</h3>
@@ -1466,10 +1471,13 @@ function chalEditForm(c){
     <div class="grid2">
       <div><label class="field"><span>Loại</span><select id="ef-type" ${locked?'disabled':''}>${typeOpts}</select></label>${locked?'<p class="small muted">Đã có người tham gia nên không đổi được loại challenge.</p>':''}</div>
       <label class="field"><span>Bài tập</span><select id="ef-ex">${exOpts}</select></label>
+    </div>
+    <div class="row date-row">
       <label class="field"><span>Bắt đầu</span><input type="date" id="ef-start" value="${d.start}" min="${TODAY}"></label>
       <label class="field"><span>Kết thúc</span><input type="date" id="ef-end" value="${d.end}"></label>
     </div>
     <label class="field"><span>Mục tiêu mỗi người</span><input type="number" id="ef-target" min="0" value="${d.target}"></label>
+    <p class="err" id="ef-target-note" hidden></p>
     <details class="fold"><summary>Thêm tùy chọn</summary><div class="sec">
       <p class="small muted">Cho loại Cam kết:</p>
       <label class="field"><span>Tỉ lệ tham gia tối thiểu (%)</span><input type="number" id="ef-min" min="10" max="100" value="${d.minRate}"></label>
@@ -1507,6 +1515,21 @@ function cancelChalDialog(c){
   return`<div class="modal-bg"><div class="card modal" role="dialog" aria-modal="true" aria-label="Hủy challenge này?"><h3>Hủy challenge này?</h3>
     <p>Dữ liệu được giữ lại và không ai bị phạt. Không hoàn tác được.</p>
     <div class="confirm-btns"><button class="btn" data-act="cask-no">Thôi</button><button class="btn danger" data-act="ccanok" data-id="${c.id}">Xác nhận hủy</button></div></div></div>`}
+function leaveChalDialog(c){
+  return`<div class="modal-bg"><div class="card modal" role="dialog" aria-modal="true" aria-label="Rời challenge này?"><h3>Rời challenge này?</h3>
+    <p>Bạn sẽ không còn trong bảng xếp hạng. Kết quả đã ghi vẫn được giữ và được tính lại nếu bạn tham gia lại.</p>
+    <div class="confirm-btns"><button class="btn" data-act="cask-no">Thôi</button><button class="btn danger" data-act="leaveok" data-id="${c.id}">Xác nhận rời</button></div></div></div>`}
+function syncTargetNote(){
+  ['cf','ef'].forEach(p=>{
+    const t=document.getElementById(p+'-target');if(!t)return;
+    const note=document.getElementById(p+'-target-note'),save=document.getElementById(p==='cf'?'cf-save':'ef-save');
+    const s=val(p+'-start'),e=val(p+'-end'),n=s&&e&&e>=s?Math.round((Date.parse(e)-Date.parse(s))/86400000)+1:0;
+    const bad=document.getElementById(p+'-type').value==='consistency'&&n>0&&+t.value>n;
+    note.hidden=!bad;note.textContent=bad?`Mục tiêu không được lớn hơn số ngày của challenge (${n} ngày).`:'';
+    save.disabled=bad||(p==='ef'&&!val('ef-name'));
+  });
+}
+document.addEventListener('input',syncTargetNote);document.addEventListener('change',syncTargetNote);
 function vChallenge(c){
   if(c.type==='commit')return vCommit(c);
   const m=me(),st=cStatus(c),mode=ui.lb||defMode(c),u=unitOf(c);
@@ -1532,6 +1555,7 @@ function vChallenge(c){
     ${logUI}
     ${st!=='done'?`<button class="btn ${joined?'':'pri'}" data-act="joinc" data-id="${c.id}">${joined?'Rời challenge':'Tham gia challenge'}</button>`:''}
   </div>
+  ${ui.chalAsk&&ui.chalAsk.id===c.id&&ui.chalAsk.kind==='leave'?leaveChalDialog(c):''}
   <div class="card lb">
     <div class="sec-h"><h3>Bảng xếp hạng · ${c.participants.length}</h3></div>
     <div class="seg" role="group" aria-label="Cách xếp hạng"><button data-act="lb" data-v="abs" aria-pressed="${mode==='abs'}">${c.type==='consistency'?'Số ngày':'Số tuyệt đối'}</button><button data-act="lb" data-v="pct" aria-pressed="${mode==='pct'}">${c.type==='progress'?'% tiến bộ':c.type==='total'?'% mục tiêu cá nhân':'% số ngày'}</button></div>
@@ -2045,7 +2069,8 @@ document.addEventListener('click',e=>{
   case 'newc':ui.newChal=!ui.newChal;ui.err='';break;
   case 'lb':ui.lb=t.dataset.v;break;
   case 'joinc':{const c=S.challenges.find(x=>x.id===id);const i=c.participants.indexOf(m.id);
-    if(i<0){c.participants.push(m.id);c.progress[m.id]=c.progress[m.id]||{b:0,v:0,last:null};toast('Đã tham gia '+c.name)}else{c.participants.splice(i,1);toast('Đã rời challenge')}break}
+    if(i<0){c.participants.push(m.id);c.progress[m.id]=c.progress[m.id]||{b:0,v:0,last:null};toast('Đã tham gia '+c.name)}else ui.chalAsk={id,kind:'leave'};break}
+  case 'leaveok':{const c=S.challenges.find(x=>x.id===id);c.participants.splice(c.participants.indexOf(m.id),1);ui.chalAsk=null;toast('Đã rời challenge');break}
   case 'logc':{const c=S.challenges.find(x=>x.id===id);const before=rankOf(c,m.id);const p=c.progress[m.id];p.v++;p.last=TODAY;if(c.type==='consistency'){p.days=p.days||[];if(!p.days.includes(TODAY))p.days.push(TODAY)}afterLog(c,before);break}
   case 'rsvp':{const s=S.sessions.find(x=>x.id===id);if(t.dataset.v!=='yes'&&s.checkins.includes(m.id)){toast(LOCKED_MSG);break}s.rsvp[m.id]=t.dataset.v;{const dd=dayOf(m.id,s.date);if(t.dataset.v==='yes')dd.mode='park';else if(dd.mode==='park')dd.mode=null}toast(t.dataset.v==='yes'?'Đã báo sẽ đến':'Đã báo không đến');break}
   case 'checkin':{const s=S.sessions.find(x=>x.id===id);if(!s.checkins.includes(m.id)){s.checkins.push(m.id);s.rsvp[m.id]='yes';m.attended=Math.min(8,m.attended+1);
