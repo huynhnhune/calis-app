@@ -51,6 +51,8 @@ Why the app is the way it is. Requirements live in `openspec/specs/`; this bundl
 | [/decisions/android-shell.md](decisions/android-shell.md) | stable |
 | [/decisions/vice-lead.md](decisions/vice-lead.md) | stable |
 | [/decisions/vice-lead-permissions.md](decisions/vice-lead-permissions.md) | stable |
+| [/decisions/edit-challenge.md](decisions/edit-challenge.md) | stable |
+| [/decisions/challenge-edit-architecture.md](decisions/challenge-edit-architecture.md) | stable |
 
 ## References
 - [/references/prototype.md](references/prototype.md) — the reviewed prototype and demo releases

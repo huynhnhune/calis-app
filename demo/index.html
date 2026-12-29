@@ -366,6 +366,10 @@ a.pill:hover{color:var(--accent)}
 .ls-it{display:flex;justify-content:space-between;gap:var(--sp-3);font-size:var(--fs-body);line-height:var(--lh-body);padding:3px 0;border-bottom:1px dashed var(--line)}
 .ls-it:last-child{border-bottom:0}
 .ls-it b{font-size:var(--fs-title);line-height:var(--lh-title);white-space:nowrap}
+.challenge-ex{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2)}
+.challenge-ex-name{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.challenge-ex-section{font-size:var(--fs-small)}
+.challenge-ex-dose{white-space:nowrap;flex-shrink:0}
 .lrow{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:var(--sp-2);padding:8px 0;border-top:1px dashed var(--line)}
 .lrow-n{grid-column:1/-1;display:flex;gap:var(--sp-2);align-items:center}
 .lrow-n input{width:76px}
@@ -763,6 +767,7 @@ function defaultLessons(){const L=(id,name,note,items)=>({id,name,note,items:ite
   ]}
 function lessonSections(items){return SEC_ORDER.map(k=>{const its=items.filter(it=>(it.sec||'main')===k);
   return its.length?`<div class="ls-sec"><span class="lab">${SECS[k]}</span>${its.map(it=>`<div class="ls-it"><span>${esc(exI(it.ex).n)}${exI(it.ex).combo?` <small class="muted">(${esc(exI(it.ex).combo.parts.map(partTxt).join(' + '))})</small>`:''}</span><b class="num">${dose(it)}</b></div>`).join('')}</div>`:''}).join('')}
+function challengeRows(items){return items.map(it=>`<div class="challenge-ex"><span class="challenge-ex-name"><span>${esc(exI(it.ex).n)}${exI(it.ex).combo?` <small class="muted">(${esc(exI(it.ex).combo.parts.map(partTxt).join(' + '))})</small>`:''}</span><small class="challenge-ex-section muted">${SECS[it.sec||'main']}</small></span><b class="challenge-ex-dose">${dose(it)}</b></div>`).join('')}
 // Weekly training/rest plan: days = weekdays with training (0 = Sunday … 6 = Saturday).
 const ORDER=[1,2,3,4,5,6,0];
 /* ---------- seed ---------- */
@@ -902,7 +907,7 @@ let warned=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=true;setTimeout(()=>toast('Bộ nhớ trình duyệt đã đầy, ảnh mới có thể không được lưu'),0)}}};
 const ui={streakOpen:false,calOff:0,openCm:{},sub:'feed',metricForm:false,pending:null,view:null,tab:'today',chal:null,lb:null,newChal:false,newSess:false,confirmCancel:null,confirmReset:false,err:'',
   draft:{open:false,editing:null,from:null,more:false,msg:'',target:'level:mid',date:TODAY,dates:[TODAY],items:[{ex:'pullup',sets:4,reps:6},{ex:'dips',sets:4,reps:8}],note:''},
-  draftSnap:'',pendingDraft:null,lessonName:null,confirmDel:null};
+  draftSnap:'',pendingDraft:null,lessonName:null,confirmDel:null,chalEdit:null,chalAsk:null};
 
 const M=id=>S.members.find(m=>m.id===id);
 const me=()=>M(S.me);
@@ -959,7 +964,8 @@ function post(who,kind,text){S.feed.unshift({id:'f'+Date.now()+Math.random().toS
 let toastT;function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
 
 /* ---------- challenge math ---------- */
-const cStatus=c=>c.start>TODAY?'soon':c.end<TODAY?'done':'live';
+const isCancelled=c=>!!c.cancelled;
+const cStatus=c=>isCancelled(c)?'done':c.start>TODAY?'soon':c.end<TODAY?'done':'live';
 // Commitment challenge: count trained days in the period against the minimum (e.g. 75% of days).
 function commitInfo(c,id){const p=c.progress[id]||{},days=(p.days||[]).filter(d=>d>=c.start&&d<=c.end),total=between(c.start,c.end)+1;
   let elapsed=TODAY<c.start?0:between(c.start,TODAY<c.end?TODAY:c.end)+1;if(TODAY>=c.start&&TODAY<=c.end&&!days.includes(TODAY))elapsed--;
@@ -1326,7 +1332,7 @@ function chalCard(c){
   if(st!=='soon'&&lead)info.push((st==='done'?'vô địch ':'dẫn đầu ')+M(lead.id).name);
   if(st!=='soon'&&myR)info.push('bạn hạng '+myR);
   return`<button class="card ch" data-act="openc" data-id="${c.id}">
-    <div class="sec-h"><b class="ch-n">${esc(c.name)}</b><span class="pill ${st==='live'?'good':st==='soon'?'acc':''}">${when}</span></div>
+    <div class="sec-h"><b class="ch-n">${esc(c.name)}</b>${isCancelled(c)?'<span class="pill">Đã hủy</span>':`<span class="pill ${st==='live'?'good':st==='soon'?'acc':''}">${when}</span>`}</div>
     <p class="small muted">${esc(info.join(' · '))}</p>
     ${c.team&&st==='live'?`<div class="bar"><i style="width:${Math.min(100,sum/c.team*100)}%"></i></div><p class="small muted">Cả nhóm ${fmtN(sum)} / ${fmtN(c.team)} ${unitOf(c)}</p>`:''}
   </button>`;
@@ -1381,14 +1387,17 @@ function vCommit(c){
   const cp=(S.media.cp||{})[c.id]||{};
   const ph=(id,k)=>{const u=cp[id]&&cp[id][k];return u?`<img src="${u}" alt="Ảnh ${k==='before'?'trước':'sau'} của ${esc(M(id).name)}">`:(c.progress[id]||{})[k]==='sample'?'<span class="ph-sample">Ảnh mẫu</span>':''};
   const afterFrom=iso(parse(c.end).getTime()-2*DAY),afterOpen=TODAY>=afterFrom;
+  const cx=isCancelled(c);
   const head=`<button class="btn ghost" data-act="backc" style="align-self:flex-start">← Tất cả challenge</button>
-  <div class="sec"><span class="pill ${st==='live'?'good':''}" style="align-self:flex-start">${CTYPE[c.type]}</span><h2>${esc(c.name)}</h2>
-  <p class="muted small">${fmtD(c.start)} – ${fmtD(c.end)}</p></div>`;
+  ${cancelledLine(c)}
+  <div class="sec"><span class="pill ${st==='live'?'good':''}" style="align-self:flex-start">${CTYPE[c.type]}</span>${joined?'':cancelledPill(c)}<h2>${esc(c.name)}</h2>
+  <p class="muted small">${fmtD(c.start)} – ${fmtD(c.end)}</p></div>
+  ${leadControls(c)}`;
   const rules=`<div class="card">
     ${c.desc?`<p>${esc(c.desc)}</p>`:''}
     <div class="rules">
       <div><span class="lab">Yêu cầu</span><p>Tập ít nhất <b>${pct}% số ngày</b> (${info.need}/${info.total} ngày)</p></div>
-      <div><span class="lab">Dưới ${pct}%</span><p>${esc(c.penalty||'Chưa đặt hình phạt')}</p></div>
+      ${cx?'':`<div><span class="lab">Dưới ${pct}%</span><p>${esc(c.penalty||'Chưa đặt hình phạt')}</p></div>`}
       <div><span class="lab">Ảnh</span><p>Nộp ảnh bụng lúc tham gia và lúc kết thúc</p></div>
       ${c.reward?`<div><span class="lab">Phần thưởng</span><p>${esc(c.reward)}</p></div>`:''}
     </div>
@@ -1397,28 +1406,107 @@ function vCommit(c){
   const mine=!joined?(st==='done'?'':`<div class="card join-card"><h3>Tham gia challenge</h3>
       <p class="small">Để tham gia, nộp <b>ảnh bụng trước khi bắt đầu</b>. Ảnh chỉ bạn, trưởng nhóm và vice lead xem được, không đăng lên bảng tin.</p>
       <label class="btn pri" for="up-cb-${c.id}">Chụp hoặc chọn ảnh để tham gia</label><input type="file" accept="image/*" id="up-cb-${c.id}" hidden></div>`)
-   :`<div class="card"><div class="sec-h"><h3>Tiến độ của bạn</h3><span class="pill ${info.pass?'good':info.possible?'acc':'warn'}">${info.pass?'Đã đạt yêu cầu':info.possible?'Đang thực hiện':'Không thể đạt '+pct+'%'}</span></div>
+   :`<div class="card"><div class="sec-h"><h3>Tiến độ của bạn</h3><span class="pill ${cx?'':info.pass?'good':info.possible?'acc':'warn'}">${cx?'Đã hủy':info.pass?'Đã đạt yêu cầu':info.possible?'Đang thực hiện':'Không thể đạt '+pct+'%'}</span></div>
       ${checkinGrid(c,m.id)}
-      <p class="small"><b>${info.done}/${info.need} ngày</b> cần đạt · còn ${info.left} ngày</p>
-      ${!info.possible&&!info.pass?`<div class="note rest-warn">Số ngày còn lại không đủ để đạt ${pct}%. Hình phạt: ${esc(c.penalty)}.</div>`:''}
+      <p class="small"><b>${info.done}/${info.need} ngày</b> cần đạt · còn ${cx?0:info.left} ngày</p>
+      ${!cx&&!info.possible&&!info.pass?`<div class="note rest-warn">Số ngày còn lại không đủ để đạt ${pct}%. Hình phạt: ${esc(c.penalty)}.</div>`:''}
       ${st==='live'?`<button class="btn pri block" data-act="cday" data-id="${c.id}" ${doneToday?'disabled':''}>${doneToday?'Đã điểm danh hôm nay':'Tập xong bài core hôm nay · Điểm danh'}</button>`:''}
       <div class="ba">
         <div class="ba-i"><span class="lab">Ảnh trước</span><div class="ba-ph">${ph(m.id,'before')||'<span class="ph-sample">Chưa có</span>'}</div></div>
-        <div class="ba-i"><span class="lab">Ảnh sau</span><div class="ba-ph">${ph(m.id,'after')||(afterOpen?`<label class="btn sm" for="up-ca-${c.id}">Nộp ảnh sau</label><input type="file" accept="image/*" id="up-ca-${c.id}" hidden>`:`<span class="ph-sample">Mở từ ${fmtD(afterFrom)}</span>`)}</div></div>
+        <div class="ba-i"><span class="lab">Ảnh sau</span><div class="ba-ph">${ph(m.id,'after')||(cx?'':afterOpen?`<label class="btn sm" for="up-ca-${c.id}">Nộp ảnh sau</label><input type="file" accept="image/*" id="up-ca-${c.id}" hidden>`:`<span class="ph-sample">Mở từ ${fmtD(afterFrom)}</span>`)}</div></div>
       </div>
       <p class="small muted">Ảnh chỉ bạn, trưởng nhóm và vice lead xem được.</p></div>`;
   const prog=`<div class="card"><div class="sec-h"><h3>Bài tập của challenge</h3>${L&&L.name!==c.name?`<span class="small muted">${esc(L.name)}</span>`:''}</div>
-    ${L?lessonSections(L.items)+(L.note?`<div class="note">${esc(L.note)}</div>`:''):'<p class="muted small">Chưa chọn bài tập.</p>'}
+    ${L?challengeRows(L.items)+(L.note?`<div class="note">${esc(L.note)}</div>`:''):'<p class="muted small">Chưa chọn bài tập.</p>'}
     ${isLeader()?'<a class="btn ghost sm" href="#lessons" style="align-self:flex-start">Sửa bài trong Thư viện</a>':''}</div>`;
   const rows=c.participants.map(id=>[id,commitInfo(c,id)]).sort((x,y)=>y[1].rate-x[1].rate||y[1].done-x[1].done).map(([id,ci])=>{const x=M(id),pp=c.progress[id]||{};
     const ok=st==='done'?ci.pass:ci.rate>=c.minRate;
     return`<div class="item">${av(x,'sm')}<div class="grow"><b>${esc(x.name)}</b>${id===m.id?' <span class="small muted">(bạn)</span>':''}<p class="small muted">${ci.done} ngày · ${Math.round(ci.rate*100)}%${pp.before?'':' · chưa nộp ảnh trước'}${st==='done'&&!pp.after?' · chưa nộp ảnh sau':''}</p></div>
       ${isLeader()&&id!==m.id?`<div class="ba-mini">${ph(id,'before')||'<span class="ph-sample">–</span>'}${ph(id,'after')||'<span class="ph-sample">–</span>'}</div>`:''}
-      <span class="pill ${ok?'good':'warn'}">${st==='done'?(ci.pass?'Đạt':'Bị phạt'):ok?'Đúng tiến độ':'Dưới '+pct+'%'}</span></div>`}).join('');
+      ${cx?'':`<span class="pill ${ok?'good':'warn'}">${st==='done'?(ci.pass?'Đạt':'Bị phạt'):ok?'Đúng tiến độ':'Dưới '+pct+'%'}</span>`}</div>`}).join('');
   const members=`<div class="card"><h3>Thành viên · ${c.participants.length}</h3><div class="list">${rows||'<p class="muted small">Chưa có ai tham gia.</p>'}</div>
-    <p class="small muted">Tỉ lệ = số ngày đã điểm danh / số ngày đã qua. Kết thúc challenge, ai dưới ${pct}% số ngày sẽ chịu hình phạt.${isLeader()?' Anh Phi Le thấy ảnh trước và sau của từng người.':''}</p></div>`;
+    ${cx?'':`<p class="small muted">Tỉ lệ = số ngày đã điểm danh / số ngày đã qua. Kết thúc challenge, ai dưới ${pct}% số ngày sẽ chịu hình phạt.${isLeader()?' Anh Phi Le thấy ảnh trước và sau của từng người.':''}</p>`}</div>`;
   return head+(joined?mine+prog:prog+mine)+rules+members;
 }
+function cancelledLine(c){return isCancelled(c)?'<p class="small muted">Dữ liệu được giữ lại, không ai bị phạt.</p>':''}
+function cancelledPill(c){return isCancelled(c)?'<span class="pill">Đã hủy</span>':''}
+function chalMode(c){return cStatus(c)==='soon'?'upcoming':'running'}
+function leadActions(c){const st=cStatus(c);return{edit:st==='soon'||st==='live',canDelete:st==='soon',canCancel:st==='live'}}
+function draftOf(c){return{name:c.name,desc:c.desc||'',reward:c.reward||'',type:c.type,ex:c.ex||Object.keys(EX)[0],start:c.start,end:c.end,target:c.target||0,team:c.team||0,minRate:Math.round((c.minRate||.75)*100),penalty:c.penalty||'',lesson:c.lesson||(S.lessons[0]||{}).id}}
+function readChalDraft(mode){
+  const base={name:val('ef-name'),desc:val('ef-desc'),reward:val('ef-reward')};
+  if(mode==='running')return base;
+  return{...base,type:val('ef-type'),ex:val('ef-ex'),start:val('ef-start'),end:val('ef-end'),target:val('ef-target'),team:val('ef-team'),minRate:val('ef-min'),penalty:val('ef-penalty'),lesson:val('ef-lesson')};
+}
+function leadControls(c){
+  if(!isLeader())return'';
+  const a=leadActions(c),editing=!!ui.chalEdit&&ui.chalEdit.id===c.id,ask=ui.chalAsk&&ui.chalAsk.id===c.id?ui.chalAsk.kind:null;
+  if(!a.edit&&!a.canDelete&&!a.canCancel)return'';
+  const row=editing?'':`<div class="row">${a.edit?`<button class="btn" data-act="cedit" data-id="${c.id}">Sửa challenge</button>`:''}${a.canDelete?`<button class="btn danger" data-act="cdel" data-id="${c.id}">Xóa challenge</button>`:''}${a.canCancel?`<button class="btn danger" data-act="ccan" data-id="${c.id}">Hủy challenge</button>`:''}</div>`;
+  return row+(editing?chalEditForm(c):'')+(ask==='delete'?deleteChalDialog(c):ask==='cancel'?cancelChalDialog(c):'');
+}
+function chalEditForm(c){
+  const mode=ui.chalEdit.mode,d=ui.chalEdit.d||draftOf(c);
+  const err=ui.err?`<p class="err" role="alert">${esc(ui.err)}</p>`:'';
+  const buttons=`<div class="row"><button class="btn pri" ${d.name?'':'disabled'}>Lưu thay đổi</button><button type="button" class="btn" data-act="cedclose" data-id="${c.id}">Hủy</button></div>`;
+  if(mode==='running')return`<div class="card" role="region" aria-label="Sửa challenge"><h3>Sửa challenge</h3>
+    <p class="small muted">Challenge đang chạy: chỉ sửa được tên, mô tả và phần thưởng.</p>
+    <form data-form="chaledit" data-id="${c.id}">
+    <label class="field"><span>Tên challenge</span><input type="text" id="ef-name" value="${esc(d.name)}" required></label>
+    <label class="field"><span>Mô tả</span><textarea id="ef-desc">${esc(d.desc)}</textarea></label>
+    <label class="field"><span>Phần thưởng</span><input type="text" id="ef-reward" value="${esc(d.reward)}"></label>
+    ${err}${buttons}</form></div>`;
+  const locked=c.participants.length>0;
+  const typeOpts=[['total','Tích lũy rep'],['progress','Tiến bộ %'],['consistency','Kiên trì (số ngày)'],['commit','Cam kết (tỉ lệ tham gia, ảnh trước/sau)']].map(([k,l])=>`<option value="${k}" ${k===d.type?'selected':''}>${l}</option>`).join('');
+  const exOpts=Object.entries(EX).map(([k,v])=>`<option value="${k}" ${k===d.ex?'selected':''}>${esc(v.n)}</option>`).join('');
+  const lessonOpts=S.lessons.map(l=>`<option value="${l.id}" ${l.id===d.lesson?'selected':''}>${esc(l.name)}</option>`).join('');
+  return`<div class="card" role="region" aria-label="Sửa challenge"><h3>Sửa challenge</h3>
+  <form data-form="chaledit" data-id="${c.id}">
+    <label class="field"><span>Tên challenge</span><input type="text" id="ef-name" value="${esc(d.name)}" required></label>
+    <div class="grid2">
+      <div><label class="field"><span>Loại</span><select id="ef-type" ${locked?'disabled':''}>${typeOpts}</select></label>${locked?'<p class="small muted">Đã có người tham gia nên không đổi được loại challenge.</p>':''}</div>
+      <label class="field"><span>Bài tập</span><select id="ef-ex">${exOpts}</select></label>
+      <label class="field"><span>Bắt đầu</span><input type="date" id="ef-start" value="${d.start}" min="${TODAY}"></label>
+      <label class="field"><span>Kết thúc</span><input type="date" id="ef-end" value="${d.end}"></label>
+    </div>
+    <label class="field"><span>Mục tiêu mỗi người</span><input type="number" id="ef-target" min="0" value="${d.target}"></label>
+    <details class="fold"><summary>Thêm tùy chọn</summary><div class="sec">
+      <p class="small muted">Cho loại Cam kết:</p>
+      <label class="field"><span>Tỉ lệ tham gia tối thiểu (%)</span><input type="number" id="ef-min" min="10" max="100" value="${d.minRate}"></label>
+      <label class="field"><span>Hình phạt nếu dưới mức</span><input type="text" id="ef-penalty" value="${esc(d.penalty)}"></label>
+      <label class="field"><span>Bài tập của challenge</span><select id="ef-lesson">${lessonOpts}</select></label>
+      <label class="field"><span>Mục tiêu cả nhóm</span><input type="number" id="ef-team" min="0" value="${d.team}"></label>
+      <label class="field"><span>Luật và mô tả</span><textarea id="ef-desc">${esc(d.desc)}</textarea></label>
+      <label class="field"><span>Phần thưởng</span><input type="text" id="ef-reward" value="${esc(d.reward)}"></label>
+    </div></details>
+    ${err}${buttons}
+  </form></div>`;
+}
+function saveChalEdit(f){
+  const c=S.challenges.find(x=>x.id===f.dataset.id);if(!c||!ui.chalEdit)return;
+  const mode=ui.chalEdit.mode,d=readChalDraft(mode);
+  ui.chalEdit.d=d;
+  if(!d.name){ui.err='Đặt tên cho challenge để mọi người nhận ra.';return}
+  let patch={name:d.name,desc:d.desc,reward:d.reward};
+  if(mode==='upcoming'){
+    const type=c.participants.length?c.type:d.type,isC=type==='commit';
+    if(!d.start||!d.end||d.end<d.start){ui.err='Ngày kết thúc phải sau ngày bắt đầu.';return}
+    if(type==='consistency'&&!(Number.isInteger(+d.target)&&+d.target>0)){ui.err='Challenge chăm chỉ cần mục tiêu là số ngày nguyên lớn hơn 0.';return}
+    patch={...patch,type,ex:type==='consistency'||isC?null:d.ex,start:d.start,end:d.end,target:+d.target||0,team:type==='total'?(+d.team||0):0};
+    if(isC)patch={...patch,minRate:Math.min(100,Math.max(10,+d.minRate||75))/100,penalty:d.penalty,lesson:d.lesson};
+  }
+  const changed=Object.keys(patch).some(k=>JSON.stringify(patch[k])!==JSON.stringify(c[k]));
+  if(changed)Object.assign(c,patch);
+  ui.chalEdit=null;ui.err='';
+}
+function deleteChalDialog(c){const n=c.participants.length;
+  return`<div class="modal-bg"><div class="card modal" role="dialog" aria-modal="true" aria-label="Xóa challenge này?"><h3>Xóa challenge này?</h3>
+    <p>${n?n+' người đã tham gia sẽ mất đăng ký.':'Chưa ai tham gia.'}</p>
+    <div class="confirm-btns"><button class="btn" data-act="cask-no">Thôi</button><button class="btn danger" data-act="cdelok" data-id="${c.id}">Xác nhận xóa</button></div></div></div>`}
+function cancelChalDialog(c){
+  return`<div class="modal-bg"><div class="card modal" role="dialog" aria-modal="true" aria-label="Hủy challenge này?"><h3>Hủy challenge này?</h3>
+    <p>Dữ liệu được giữ lại và không ai bị phạt. Không hoàn tác được.</p>
+    <div class="confirm-btns"><button class="btn" data-act="cask-no">Thôi</button><button class="btn danger" data-act="ccanok" data-id="${c.id}">Xác nhận hủy</button></div></div></div>`}
 function vChallenge(c){
   if(c.type==='commit')return vCommit(c);
   const m=me(),st=cStatus(c),mode=ui.lb||defMode(c),u=unitOf(c);
@@ -1432,8 +1520,10 @@ function vChallenge(c){
     :`<form class="inline-form" data-form="logc" data-id="${c.id}"><input type="number" min="1" id="lg-${c.id}" placeholder="${c.type==='total'?'Số rep vừa làm':'Kết quả mới ('+u+')'}" aria-label="Ghi kết quả"><button class="btn pri">${c.type==='total'?'Cộng thêm':'Ghi kết quả'}</button></form>
       ${c.type==='progress'&&mp?`<p class="small muted">Mốc đầu kỳ của bạn: ${mp.b?mp.b+' '+u:'chưa có, lần ghi đầu tiên sẽ là mốc'} · Hiện tại: ${mp.v} ${u}</p>`:''}`;
   return`<button class="btn ghost" data-act="backc" style="align-self:flex-start">← Tất cả challenge</button>
-  <div class="sec"><span class="pill ${st==='live'?'good':''}" style="align-self:flex-start">${CTYPE[c.type]}${c.ex?' · '+EX[c.ex].n:''}</span><h2>${esc(c.name)}</h2>
+  ${cancelledLine(c)}
+  <div class="sec"><span class="pill ${st==='live'?'good':''}" style="align-self:flex-start">${CTYPE[c.type]}${c.ex?' · '+EX[c.ex].n:''}</span>${cancelledPill(c)}<h2>${esc(c.name)}</h2>
   <p class="muted small">${fmtD(c.start)} – ${fmtD(c.end)}</p></div>
+  ${leadControls(c)}
   <div class="card">
     ${c.desc?`<p>${esc(c.desc)}</p>`:''}
     ${c.reward?`<div class="note"><b>Phần thưởng:</b> ${esc(c.reward)}</div>`:''}
@@ -1944,7 +2034,14 @@ document.addEventListener('click',e=>{
   case 'poke':{S.pokes[TODAY]=S.pokes[TODAY]||{};S.pokes[TODAY][m.id+'>'+id]=1;toast('Đã nhắc '+M(id).name+' tập bài hôm nay');break}
   case 'react':{const p=S.feed.find(x=>x.id===id),r=t.dataset.r;p.re[r]=p.re[r]||[];const i=p.re[r].indexOf(m.id);i<0?p.re[r].push(m.id):p.re[r].splice(i,1);break}
   case 'openc':ui.chal=id;ui.lb=null;window.scrollTo(0,0);break;
-  case 'backc':ui.chal=null;break;
+  case 'backc':ui.chal=null;ui.chalEdit=null;ui.chalAsk=null;break;
+  case 'cedit':{const c=S.challenges.find(x=>x.id===id);ui.chalEdit={id,mode:chalMode(c),d:null};ui.err='';break}
+  case 'cedclose':ui.chalEdit=null;ui.err='';break;
+  case 'cdel':ui.chalAsk={id,kind:'delete'};break;
+  case 'ccan':ui.chalAsk={id,kind:'cancel'};break;
+  case 'cask-no':ui.chalAsk=null;break;
+  case 'cdelok':{S.challenges=S.challenges.filter(x=>x.id!==id);ui.chalAsk=null;ui.chalEdit=null;ui.chal=null;break}
+  case 'ccanok':{const c=S.challenges.find(x=>x.id===id);c.cancelled=true;ui.chalAsk=null;ui.chalEdit=null;break}
   case 'newc':ui.newChal=!ui.newChal;ui.err='';break;
   case 'lb':ui.lb=t.dataset.v;break;
   case 'joinc':{const c=S.challenges.find(x=>x.id===id);const i=c.participants.indexOf(m.id);
@@ -2167,6 +2264,7 @@ document.addEventListener('submit',e=>{
         ...(isC?{minRate:Math.min(100,Math.max(10,+val('cf-min')||75))/100,penalty:val('cf-penalty'),lesson:val('cf-lesson'),invited:parts}:{})});
       post(m.id,'challenge','tạo challenge mới <b>'+esc(name)+'</b> ('+fmtS(start)+' → '+fmtS(end)+')');
       ui.newChal=false;toast('Đã tạo challenge và mời '+parts.length+' người')}}
+  else if(kind==='chaledit')saveChalEdit(f);
   else if(kind==='logc'){const c=S.challenges.find(x=>x.id===f.dataset.id);const n=+val('lg-'+c.id);if(!(n>0))return;
     const before=rankOf(c,m.id);const p=c.progress[m.id];
     if(c.type==='total')p.v+=n;else{if(!p.b)p.b=n;p.v=n}

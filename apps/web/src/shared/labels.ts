@@ -44,6 +44,18 @@ export function ago(iso: string, now = Date.now()): string {
 /** Maps database error messages to Vietnamese. */
 export function errorText(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e);
+  if (m.includes('challenge not found')) return 'Challenge này không còn nữa.';
+  if (m.includes('was cancelled')) return 'Challenge đã hủy nên không thay đổi được nữa.';
+  if (m.includes('changed by someone else')) return 'Challenge vừa được người khác sửa. Mở lại để xem bản mới.';
+  if (m.includes('only a running challenge can be cancelled')) return 'Chỉ hủy được challenge đang chạy.';
+  if (m.includes('only an upcoming challenge can be deleted')) return 'Chỉ xóa được challenge chưa bắt đầu.';
+  if (m.includes('an ended challenge cannot be edited')) return 'Challenge đã kết thúc nên không sửa được nữa.';
+  if (m.includes('a started challenge only takes')) return 'Challenge đã bắt đầu: chỉ sửa được tên, mô tả và phần thưởng.';
+  if (m.includes('the type cannot change')) return 'Đã có người tham gia nên không đổi được loại challenge.';
+  if (m.includes('start day cannot be before today')) return 'Ngày bắt đầu không được trước hôm nay.';
+  if (m.includes('needs a name')) return 'Challenge cần có tên.';
+  if (m.includes('end day cannot be before the start day')) return 'Ngày kết thúc không được trước ngày bắt đầu.';
+  if (m.includes('minimum rate must be')) return 'Tỉ lệ tối thiểu phải từ 1 đến 100%.';
   if (m.includes("cannot change the leader's level or days")) return 'Chỉ trưởng nhóm đổi được level và lịch của trưởng nhóm.';
   if (m.includes('only the group leader')) return 'Chỉ trưởng nhóm làm được việc này.';
   if (m.includes('expired')) return 'Mã mời đã hết hạn. Nhờ anh Phi Le tạo mã mới.';

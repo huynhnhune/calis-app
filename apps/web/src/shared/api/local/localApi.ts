@@ -163,9 +163,9 @@ export const localApi: Api = {
 
   async challenges(): Promise<Challenge[]> {
     const today = vnToday();
-    const rows = await q<{ id: string; name: string; type: Challenge['type']; start_day: string; end_day: string; penalty: string | null; target: number | null; team_target: number | null; min_rate: number | null; lesson_id: string | null; description: string | null; reward: string | null;
+    const rows = await q<{ id: string; name: string; type: Challenge['type']; start_day: string; end_day: string; penalty: string | null; target: number | null; team_target: number | null; min_rate: number | null; lesson_id: string | null; exercise_id: string | null; cancelled_on: string | null; version: number; description: string | null; reward: string | null;
       participants: number; joined: boolean; before: string | null; after: string | null; checked: boolean }>(`
-      select c.id, c.name, c.type, c.start_day, c.end_day, c.penalty, c.target, c.team_target, c.min_rate, c.lesson_id, c.description, c.reward,
+      select c.id, c.name, c.type, c.start_day, c.end_day, c.penalty, c.target, c.team_target, c.min_rate, c.lesson_id, c.exercise_id, c.cancelled_on, c.version, c.description, c.reward,
              (select count(*)::int from challenge_members m where m.challenge_id = c.id and m.left_at is null) as participants,
              me.user_id is not null as joined,
              (select path from photos where id = me.before_photo) as before, (select path from photos where id = me.after_photo) as after,
@@ -175,14 +175,14 @@ export const localApi: Api = {
     return Promise.all(rows.map(async (c) => {
       let progress: Challenge['progress'] = null;
       if (c.joined && c.type === 'commit') {
-        const [p] = await rpc<Array<{ total: number; need: number; done: number; days_left: number; possible: boolean; passed: boolean; penalised: boolean }>>('commit_progress', { p_id: c.id, p_user: current });
+        const [p] = await rpc<Array<{ total: number; need: number; done: number; days_left: number; possible: boolean; passed: boolean; penalised: boolean }>>('challenge_commit_progress', { p_id: c.id, p_user: current });
         if (p) progress = { total: p.total, need: p.need, done: p.done, daysLeft: p.days_left, possible: p.possible, passed: p.passed, penalised: p.penalised };
       }
       const ranking = c.joined || c.team_target ? await rpc<Array<{ user_id: string; rank: number; value: number | null }>>('challenge_ranking', { p_id: c.id }) : [];
       return { id: c.id, name: c.name, type: c.type, startDay: c.start_day, endDay: c.end_day, joined: c.joined, teamTarget: c.team_target, teamTotal: ranking.reduce((sum, row) => sum + Number(row.value ?? 0), 0), penalty: c.penalty, progress,
         myRank: ranking.find((r) => r.user_id === current)?.rank ?? null, participants: c.participants, target: c.target,
         minRate: c.min_rate === null ? null : Number(c.min_rate),
-        lessonId: c.lesson_id, description: c.description, reward: c.reward, checkedToday: c.checked, myBeforePhoto: c.before, myAfterPhoto: c.after,
+        lessonId: c.lesson_id, exerciseId: c.exercise_id, cancelledOn: c.cancelled_on, version: c.version, description: c.description, reward: c.reward, checkedToday: c.checked, myBeforePhoto: c.before, myAfterPhoto: c.after,
         myCheckins: c.joined && c.type === 'consistency' ? Number(ranking.find((r) => r.user_id === current)?.value ?? 0) : null };
     }));
   },
@@ -196,6 +196,13 @@ export const localApi: Api = {
     return rpc<string>('create_challenge', { p: { name: c.name, type: c.type, start_day: c.startDay, end_day: c.endDay, min_rate: c.minRate,
       penalty: c.penalty || null, target: c.target, team_target: c.teamTarget ?? null, exercise_id: c.exerciseId, lesson_id: c.lessonId, description: c.description || null, reward: c.reward || null } });
   },
+  updateChallenge(id, version, patch) {
+    const keys: Record<string, string> = { startDay: 'start_day', endDay: 'end_day', minRate: 'min_rate', teamTarget: 'team_target', exerciseId: 'exercise_id', lessonId: 'lesson_id' };
+    const p = Object.fromEntries(Object.entries(patch).map(([k, v]) => [keys[k] ?? k, v]));
+    return rpc<number>('update_challenge', { p_id: id, p_version: version, p });
+  },
+  async deleteChallenge(id) { await rpc('delete_challenge', { p_id: id }); },
+  async cancelChallenge(id) { await rpc('cancel_challenge', { p_id: id }); },
   async joinChallenge(id, beforePhoto) { await rpc('join_challenge', { p_id: id, p_before_photo: beforePhoto }); },
   async logChallenge(id, value) { await rpc('log_challenge', { p_id: id, p_value: value }); },
   async setAfterPhoto(id, photo) { await rpc('set_after_photo', { p_id: id, p_photo: photo }); },

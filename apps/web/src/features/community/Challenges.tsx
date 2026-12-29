@@ -15,6 +15,8 @@ import { PhotoImg, PhotoPicker } from '../../shared/PhotoParts';
 import { useMe } from '../../shared/useMe';
 import { leads } from '../../shared/roles';
 import { CheckinGrid } from './CheckinGrid';
+import { ChallengeLeadControls } from './ChallengeLeadControls';
+import { challengeStatus, isCancelled, type ChallengeStatus } from './challengeState';
 
 const TYPE_NAME: Record<ChallengeType, string> = {
   commit: 'Cam kết (tỉ lệ tối thiểu, ảnh trước/sau)', total: 'Tổng số rep', progress: 'Tiến bộ (%)', consistency: 'Chăm chỉ (số ngày)',
@@ -22,8 +24,6 @@ const TYPE_NAME: Record<ChallengeType, string> = {
 /** The kind pill on a challenge page; the commitment's minimum is spelled out once, under "Yêu cầu". */
 const TYPE_SHORT: Record<ChallengeType, string> = { commit: 'Cam kết', total: 'Tổng số rep', progress: 'Tiến bộ (%)', consistency: 'Chăm chỉ (số ngày)' };
 
-type Status = 'live' | 'soon' | 'done';
-const statusOf = (c: Challenge, today: string): Status => (today < c.startDay ? 'soon' : today > c.endDay ? 'done' : 'live');
 /** Whole days from a to b (ISO dates). */
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 const ddmm = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
@@ -42,12 +42,12 @@ export function Challenges({ open, onOpen }: { open: string | null; onOpen: (id:
     return (
       <>
         <ActionButton type="button" className="btn ghost back" onClick={() => onOpen(null)}>← Tất cả challenge</ActionButton>
-        <ChallengeCard c={current} />
+        <ChallengeCard c={current} onDeleted={() => onOpen(null)} />
       </>
     );
   }
   const groupSize = roster.data?.length ?? 0;
-  const by = (s: Status) => all.filter((c) => statusOf(c, today) === s);
+  const by = (s: ChallengeStatus) => all.filter((c) => challengeStatus(c, today) === s);
   const row = (c: Challenge) => <ChallengeRow key={c.id} c={c} today={today} groupSize={groupSize} onOpen={() => onOpen(c.id)} />;
   const soon = by('soon');
   const done = by('done');
@@ -66,8 +66,8 @@ export function Challenges({ open, onOpen }: { open: string | null; onOpen: (id:
 }
 
 function ChallengeRow({ c, today, groupSize, onOpen }: { c: Challenge; today: string; groupSize: number; onOpen: () => void }) {
-  const st = statusOf(c, today);
-  const when = st === 'live' ? `Còn ${daysBetween(today, c.endDay)} ngày` : st === 'soon' ? `Bắt đầu ${ddmm(c.startDay)}` : 'Đã kết thúc';
+  const st = challengeStatus(c, today);
+  const when = isCancelled(c) ? 'Đã hủy' : st === 'live' ? `Còn ${daysBetween(today, c.endDay)} ngày` : st === 'soon' ? `Bắt đầu ${ddmm(c.startDay)}` : 'Đã kết thúc';
   const info = [`${c.participants}${groupSize ? `/${groupSize}` : ''} tham gia`];
   if (c.type === 'commit' && c.minRate) info.push(`cần ≥ ${Math.round(c.minRate * 100)}% số ngày`);
   if (st !== 'soon' && c.myRank) info.push(`bạn hạng ${c.myRank}`);
@@ -81,7 +81,7 @@ function ChallengeRow({ c, today, groupSize, onOpen }: { c: Challenge; today: st
   );
 }
 
-function ChallengeCard({ c }: { c: Challenge }) {
+function ChallengeCard({ c, onDeleted }: { c: Challenge; onDeleted: () => void }) {
   const me = useMe();
   const today = api.today();
   const qc = useQueryClient();
@@ -97,10 +97,11 @@ function ChallengeCard({ c }: { c: Challenge }) {
   const log = useMutation({ mutationFn: (v: number) => api.logChallenge(c.id, v), ...opts, onSuccess: () => { setValue(''); return opts.onSuccess(); } });
   const after = useMutation({ mutationFn: async (f: File) => api.setAfterPhoto(c.id, await api.uploadPhoto('challenge_after', f, '', null)), ...opts });
 
-  const running = today >= c.startDay && today <= c.endDay;
-  const ended = today > c.endDay;
+  const cancelled = isCancelled(c);
+  const running = !cancelled && today >= c.startDay && today <= c.endDay;
+  const ended = !cancelled && today > c.endDay;
   const commit = c.type === 'commit';
-  const afterOpen = commit && c.joined && today >= addDays(c.endDay, -2) && !c.myAfterPhoto;
+  const afterOpen = commit && c.joined && !cancelled && today >= addDays(c.endDay, -2) && !c.myAfterPhoto;
   const p = c.progress;
   const totalDays = daysBetween(c.startDay, c.endDay) + 1;
   const minimum = Math.round((c.minRate ?? 0) * 100);
@@ -114,28 +115,33 @@ function ChallengeCard({ c }: { c: Challenge }) {
   return (
     <>
       <header className="screen-head">
-      <span className={`pill challenge-kind ${running ? 'good' : ''}`}>{TYPE_SHORT[c.type]}</span>
+      <div className="row">
+        <span className={`pill challenge-kind ${running ? 'good' : ''}`}>{TYPE_SHORT[c.type]}</span>
+        {cancelled && !(c.joined && commit && p) && <span className="pill">Đã hủy</span>}
+      </div>
       <h2>{c.name}</h2>
       <p className="small muted">{dayLabel(c.startDay)} – {dayLabel(c.endDay)}</p>
       </header>
+      <ChallengeLeadControls key={c.id} c={c} onDeleted={onDeleted} />
       {commit && lesson && <Panel as="section" className="card">
         <div className="sec-h"><h3>Bài tập của challenge</h3>{lesson.name !== c.name && <span className="small muted">{lesson.name}</span>}</div>
-        {lesson.items.map((item) => <div key={item.position} className="sec-h">
-          <span>{item.name} <small className="muted">{SECTION_NAME[item.section]}</small></span><b>{dose(item)}</b>
+        {lesson.items.map((item) => <div key={item.position} className="challenge-ex">
+          <span className="challenge-ex-name"><span>{item.name}</span><small className="challenge-ex-section muted">{SECTION_NAME[item.section]}</small></span><b className="challenge-ex-dose">{dose(item)}</b>
         </div>)}
         {lesson.note && <p className="small lesson-note">{lesson.note}</p>}
       </Panel>}
       <Panel as="article" className="card" aria-label={c.name}>
+      {cancelled && <p className="small muted">Dữ liệu được giữ lại, không ai bị phạt.</p>}
       {c.description && <p>{c.description}</p>}
       {commit && <div className="challenge-rules">
         <div><span className="lab">Yêu cầu</span><p>Tập ít nhất <b>{minimum}% số ngày</b> ({Math.ceil(totalDays * minimum / 100)}/{totalDays} ngày)</p></div>
-        {c.penalty && <div><span className="lab">Dưới {minimum}%</span><p>{c.penalty}</p></div>}
+        {c.penalty && !cancelled && <div><span className="lab">Dưới {minimum}%</span><p>{c.penalty}</p></div>}
       </div>}
       {c.reward && <p className="small lesson-note"><b>Phần thưởng:</b> {c.reward}</p>}
 
       {c.joined && (commit ? p : c.type === 'consistency') && (
         <>
-          <div className="sec-h"><h3>Tiến độ của bạn</h3>{commit && p && <span className={`pill ${p.passed ? 'good' : p.possible ? 'acc' : 'warn'}`}>{p.passed ? 'Đã đạt yêu cầu' : p.possible ? 'Đang thực hiện' : `Không thể đạt ${minimum}%`}</span>}</div>
+          <div className="sec-h"><h3>Tiến độ của bạn</h3>{commit && p && <span className={`pill ${cancelled ? '' : p.passed ? 'good' : p.possible ? 'acc' : 'warn'}`}>{cancelled ? 'Đã hủy' : p.passed ? 'Đã đạt yêu cầu' : p.possible ? 'Đang thực hiện' : `Không thể đạt ${minimum}%`}</span>}</div>
           {gridOn && grid.isPending && <p className="small muted">Đang tải ngày check-in…</p>}
           {gridOn && grid.error && <p className="err" role="alert">{errorText(grid.error)}</p>}
           {gridOn && grid.data && <CheckinGrid days={grid.data} />}
@@ -143,7 +149,7 @@ function ChallengeCard({ c }: { c: Challenge }) {
           {!commit && (c.target
             ? <p className="small"><b>{`${c.myCheckins ?? 0}/${c.target} ngày`}</b></p>
             : <p className="small"><b>{`${c.myCheckins ?? 0} ngày`}</b> đã check-in</p>)}
-          {commit && p && (ended ? <p className={`small ${p.passed ? 'good' : 'warn'}`}>{p.passed ? 'Bạn đã đạt mức tối thiểu.' : `Chưa đạt. Hình phạt: ${c.penalty}`}</p>
+          {commit && p && !cancelled && (ended ? <p className={`small ${p.passed ? 'good' : 'warn'}`}>{p.passed ? 'Bạn đã đạt mức tối thiểu.' : `Chưa đạt. Hình phạt: ${c.penalty}`}</p>
             : !p.possible && <p className="small warn">Không còn đủ ngày để đạt mức tối thiểu. Hình phạt: {c.penalty}</p>)}
           {c.joined && running && (c.type === 'commit' || c.type === 'consistency') && (
             c.checkedToday ? <p className="small good">Hôm nay đã check-in</p>
@@ -157,10 +163,10 @@ function ChallengeCard({ c }: { c: Challenge }) {
         <Progress.Label>Cả nhóm: {c.teamTotal ?? 0}/{c.teamTarget}</Progress.Label>
         <Progress.Track><Progress.Range /></Progress.Track>
       </Progress.Root>}
-      {c.joined && !ended && !commit && <ActionButton className="btn" loading={leave.isPending}
+      {c.joined && !ended && !cancelled && !commit && <ActionButton className="btn" loading={leave.isPending}
         onClick={() => leave.mutate()}>Rời challenge</ActionButton>}
 
-      {!c.joined && !ended && (
+      {!c.joined && !ended && !cancelled && (
         <div className="editor">
           {commit && <><h3>Tham gia challenge</h3><p className="small">Nộp ảnh trước khi bắt đầu. Ảnh chỉ bạn, trưởng nhóm và vice lead xem được.</p></>}
           {commit && <PhotoPicker label={before ? `Ảnh trước: ${before.name}` : 'Ảnh trước · chỉ bạn, trưởng nhóm và vice lead xem'} onPick={setBefore} className="btn ghost" />}
