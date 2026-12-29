@@ -96,16 +96,17 @@ Compare the app against the Chakra build or `demo/index.html`, never the raw pro
 
 ## Known failing tests
 
-None. Measured 2026-12-24 on `change/vice-lead` with the machine quiet (qe-1 final re-run, `npm run check` exit 0):
-- Knowledge: 0 problems. OpenSpec: 0 problems. Type check: green.
-- Web: 249/249. Domain: 22/22. Database: 190/190.
-- Playwright: 48/48 with `--workers=1`. `visual:compare`: 2 passed, the members screenshots in the 1–12% band. On 2026-12-21 both timed out on this Mac, so a timeout there is environmental, not a failure of a change.
+None. Measured 2026-12-29 on `change/edit-challenge` at d835860 with the machine reserved (qe-1 integration, `npm run check` exit 0):
+- Knowledge: 43 files, 0 problems. OpenSpec: 16/16. Type check: green.
+- Web: 348/348. Domain: 22/22. Database: 268/268.
+- Playwright: 64/64 with 3 workers in 3.2 min. `visual:compare`: 2 passed, challenges 10.7% light and 10.5% dark, in the 1–12% band. On 2026-12-21 both timed out on this Mac, so a timeout there is environmental, not a failure of a change.
 
 Earlier (2026-12-21) under heavy load, database tests timed out (see Environment quirks); that is not a failure. A failure listed here is not blamed on a new FB; any other failure is.
 
 ## Environment quirks
 
 - Node is in `/usr/local/bin`, which the agent shell does not have on its PATH.
+- A dev agent's worktree stays locked while its agent runs: `git worktree remove` refuses (it asks for `-f -f`). End the agent, `git worktree unlock <path>`, then remove it (2026-12-29). Do not remove a worktree from inside its own directory.
 - **Database tests time out under load.** Every test builds a fresh PGlite and runs all migrations (`beforeEach` → `setupGroup` → `TestDb.create`); the hook limit is 60 s, the test limit 30 s. With load around 70 on 10 cores (2026-12-13), the full `npm run check` showed 9 timeouts (`HookTimeoutError`/`TestTimeoutError`), all on the first test of a file; run alone, 88/89 passed.
   - A timeout is not a verdict: rerun that file alone (`npm test -w @calis/db -- tests/<file>.test.ts`).
   - Only an assertion error, or a timeout that repeats when the machine is quiet, is a FAIL.
