@@ -34,6 +34,7 @@ Rejected:
 ### D2. One version number, bumped only by edits
 The new column `version int not null default 0` is bumped by `update_challenge` and nothing else. The form sends the version it opened with. Under the row lock, a different stored version refuses the save with `this challenge was changed by someone else` (Q3 (b)). Joins, leaves, check-ins, cancel and delete do not touch it, so member activity never blocks a save. Delete and cancel ignore it.
 - **Lost response on retry.** If a stale save would change nothing (every field it sends already holds that value), it succeeds as a no-op. So a retry after a lost response does not trip the check ("Retry after a failed request saves").
+- **The form freezes what it opened with** (FB-4 fix). `ChallengeEditForm` keeps the challenge, the mode, the saved baseline, the validity and the version from the moment it opened; a refetch while it is open changes none of them, only `c.participants` (the type lock) stays live. Without this a refetch would hand the form the other editor's version and defeat "refuse the second save". The caller must not remount the form or give it a `key` that changes with the data. Known edge, accepted: if someone joins after the leader picked another type, the select locks on the new type, the database refuses with `members have joined…`, and the leader presses `Hủy`.
 - **Rejected: `updated_at` timestamps.** Clock precision and the PGlite/Postgres differences make equality fragile; an integer is exact.
 
 ### D3. The client sends only changed fields

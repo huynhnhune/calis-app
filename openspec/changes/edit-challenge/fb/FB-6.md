@@ -81,6 +81,8 @@ export function leadActions(c: Pick<Challenge, 'startDay' | 'endDay' | 'cancelle
 - cancelled or ended: `{ edit: null, canDelete: false, canCancel: false }`;
 - `today < startDay`: `{ edit: 'upcoming', canDelete: true, canCancel: false }`;
 - otherwise: `{ edit: 'running', canDelete: false, canCancel: true }`.
+Added by the TL after the first review (decision from the approved spec, built in commits `421893d` test and `b476825` feat): on a cancelled commit challenge the `Dưới N%` penalty rule block is hidden (`Yêu cầu` stays), so no penalty text shows. Merged with it.
+Known leftover: `Challenges.tsx` shows `còn {cancelled ? 0 : p.daysLeft} ngày`; the database already returns 0, so the override hides the database value. FB-11 removes it (see FB-11).
 ## Files
 Edit: `apps/web/src/features/community/Challenges.tsx` · Create: `apps/web/src/features/community/challenge-cancelled.test.tsx` · Touch nothing else. Do NOT mount `ChallengeLeadControls` (FB-11 does) and do not touch the create form `ChallengeForm`.
 Use `challengeStatus` and `isCancelled` from `./challengeState` (FB-2); delete the local `statusOf`.
