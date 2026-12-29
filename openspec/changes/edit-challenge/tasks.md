@@ -49,8 +49,8 @@
 ## 9. FB-9 · dev-3 · [db] Database tests: a cancelled challenge is frozen and keeps its data
 - [ ] 9.1 Tests written (the code exists from FB-1, so they may pass at once)
 - [ ] 9.2 Tests green; a failing test that shows a migration bug reported to the TL
-- [ ] 9.3 QE passed (qe-1)
-- [ ] 9.4 Merged by TL
+- [x] 9.3 QE passed (qe-1)
+- [x] 9.4 Merged by TL
 
 ## 10. FB-10 · dev-2 · [ui] Leader controls: edit, delete and cancel buttons and dialogs
 - [ ] 10.1 Tests written and seen failing
