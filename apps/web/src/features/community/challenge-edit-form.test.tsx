@@ -183,4 +183,16 @@ describe('ChallengeEditForm', () => {
       expect(vi.mocked(h.api.updateChallenge).mock.calls[0]?.[2]).toEqual(expect.objectContaining({ startDay: '2026-12-10' }));
     });
   });
+
+  it('A double click on Lưu thay đổi saves once', async () => {
+    const user = userEvent.setup();
+    renderForm(base());
+    await user.clear(screen.getByLabelText('Tên challenge'));
+    await user.type(screen.getByLabelText('Tên challenge'), 'Một lần');
+    const save = screen.getByRole('button', { name: 'Lưu thay đổi' });
+    fireEvent.click(save);
+    fireEvent.click(save);
+    await waitFor(() => expect(h.api.updateChallenge).toHaveBeenCalled());
+    expect(h.api.updateChallenge).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1,7 +1,7 @@
 // spec: challenges (Who edits and deletes challenges, Editing a running challenge, Ended challenge is locked, Cancelling a running challenge, Deleting an upcoming challenge) — change edit-challenge
 import { ChakraProvider } from '@chakra-ui/react';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { dong, fakeApi, phi } from '../../test/fakeApi';
@@ -181,5 +181,51 @@ describe('ChallengeLeadControls', () => {
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
     await waitFor(() => expect(h.api.updateChallenge).toHaveBeenCalled());
     expect(h.api.updateChallenge).toHaveBeenCalledWith('kbb', 3, { name: 'Mới' });
+  });
+
+  it('A double click on Xác nhận xóa deletes once', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<ChallengeLeadControls c={upcoming({ participants: 0 })} onDeleted={vi.fn()} />);
+    await user.click(await screen.findByRole('button', { name: 'Xóa challenge' }));
+    const confirm = screen.getByRole('button', { name: 'Xác nhận xóa' });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await waitFor(() => expect(h.api.deleteChallenge).toHaveBeenCalled());
+    expect(h.api.deleteChallenge).toHaveBeenCalledTimes(1);
+  });
+
+  it('After a refused delete the user can confirm again', async () => {
+    const user = userEvent.setup();
+    const onDeleted = vi.fn();
+    vi.mocked(h.api.deleteChallenge).mockRejectedValueOnce(new Error('challenge not found'));
+    renderWithQuery(<ChallengeLeadControls c={upcoming({ participants: 0 })} onDeleted={onDeleted} />);
+    await user.click(await screen.findByRole('button', { name: 'Xóa challenge' }));
+    await user.click(screen.getByRole('button', { name: 'Xác nhận xóa' }));
+    await screen.findByRole('alert');
+    await user.click(screen.getByRole('button', { name: 'Xác nhận xóa' }));
+    await waitFor(() => expect(onDeleted).toHaveBeenCalledTimes(1));
+    expect(h.api.deleteChallenge).toHaveBeenCalledTimes(2);
+  });
+
+  it('A double click on Xác nhận hủy cancels once', async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<ChallengeLeadControls c={running()} onDeleted={vi.fn()} />);
+    await user.click(await screen.findByRole('button', { name: 'Hủy challenge' }));
+    const confirm = screen.getByRole('button', { name: 'Xác nhận hủy' });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await waitFor(() => expect(h.api.cancelChallenge).toHaveBeenCalled());
+    expect(h.api.cancelChallenge).toHaveBeenCalledTimes(1);
+  });
+
+  it('After a refused cancel the user can confirm again', async () => {
+    const user = userEvent.setup();
+    vi.mocked(h.api.cancelChallenge).mockRejectedValueOnce(new Error('this challenge was cancelled and is not running'));
+    renderWithQuery(<ChallengeLeadControls c={running()} onDeleted={vi.fn()} />);
+    await user.click(await screen.findByRole('button', { name: 'Hủy challenge' }));
+    await user.click(screen.getByRole('button', { name: 'Xác nhận hủy' }));
+    await screen.findByRole('alert');
+    await user.click(screen.getByRole('button', { name: 'Xác nhận hủy' }));
+    await waitFor(() => expect(h.api.cancelChallenge).toHaveBeenCalledTimes(2));
   });
 });
