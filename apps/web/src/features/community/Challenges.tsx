@@ -15,6 +15,7 @@ import { PhotoImg, PhotoPicker } from '../../shared/PhotoParts';
 import { useMe } from '../../shared/useMe';
 import { leads } from '../../shared/roles';
 import { CheckinGrid } from './CheckinGrid';
+import { ChallengeLeadControls } from './ChallengeLeadControls';
 import { challengeStatus, isCancelled, type ChallengeStatus } from './challengeState';
 
 const TYPE_NAME: Record<ChallengeType, string> = {
@@ -41,7 +42,7 @@ export function Challenges({ open, onOpen }: { open: string | null; onOpen: (id:
     return (
       <>
         <ActionButton type="button" className="btn ghost back" onClick={() => onOpen(null)}>← Tất cả challenge</ActionButton>
-        <ChallengeCard c={current} />
+        <ChallengeCard c={current} onDeleted={() => onOpen(null)} />
       </>
     );
   }
@@ -80,7 +81,7 @@ function ChallengeRow({ c, today, groupSize, onOpen }: { c: Challenge; today: st
   );
 }
 
-function ChallengeCard({ c }: { c: Challenge }) {
+function ChallengeCard({ c, onDeleted }: { c: Challenge; onDeleted: () => void }) {
   const me = useMe();
   const today = api.today();
   const qc = useQueryClient();
@@ -119,6 +120,7 @@ function ChallengeCard({ c }: { c: Challenge }) {
       <h2>{c.name}</h2>
       <p className="small muted">{dayLabel(c.startDay)} – {dayLabel(c.endDay)}</p>
       </header>
+      <ChallengeLeadControls key={c.id} c={c} onDeleted={onDeleted} />
       {commit && lesson && <Panel as="section" className="card">
         <div className="sec-h"><h3>Bài tập của challenge</h3>{lesson.name !== c.name && <span className="small muted">{lesson.name}</span>}</div>
         {lesson.items.map((item) => <div key={item.position} className="sec-h">
@@ -141,7 +143,7 @@ function ChallengeCard({ c }: { c: Challenge }) {
           {gridOn && grid.isPending && <p className="small muted">Đang tải ngày check-in…</p>}
           {gridOn && grid.error && <p className="err" role="alert">{errorText(grid.error)}</p>}
           {gridOn && grid.data && <CheckinGrid days={grid.data} />}
-          {commit && p && <p className="small"><b>{`${p.done}/${p.need} ngày`}</b> cần đạt · còn {cancelled ? 0 : p.daysLeft} ngày</p>}
+          {commit && p && <p className="small"><b>{`${p.done}/${p.need} ngày`}</b> cần đạt · còn {p.daysLeft} ngày</p>}
           {!commit && (c.target
             ? <p className="small"><b>{`${c.myCheckins ?? 0}/${c.target} ngày`}</b></p>
             : <p className="small"><b>{`${c.myCheckins ?? 0} ngày`}</b> đã check-in</p>)}
