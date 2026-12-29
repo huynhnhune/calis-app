@@ -212,3 +212,17 @@ describe("Consistency target within the challenge's days (edit form)", () => {
     expect(screen.queryByRole('option', { name: 'Cam kết (tỉ lệ tối thiểu, ảnh trước/sau)' })).not.toBeInTheDocument();
   });
 });
+
+describe("Consistency target within the challenge's days (older challenge)", () => {
+  it('Older challenge with a larger target keeps it (upcoming)', async () => {
+    const user = userEvent.setup();
+    renderForm(base({ endDay: '2027-01-01', target: 35 }));
+    await user.clear(screen.getByLabelText('Tên challenge'));
+    await user.type(screen.getByLabelText('Tên challenge'), 'Tên mới');
+    expect(screen.queryByText('Mục tiêu không được lớn hơn số ngày của challenge (30 ngày).')).not.toBeInTheDocument();
+    const save = screen.getByRole('button', { name: 'Lưu thay đổi' });
+    expect(save).toBeEnabled();
+    await user.click(save);
+    await waitFor(() => expect(h.api.updateChallenge).toHaveBeenCalledWith('c1', 3, { name: 'Tên mới' }));
+  });
+});

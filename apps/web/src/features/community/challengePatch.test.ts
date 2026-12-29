@@ -61,3 +61,26 @@ describe("Consistency target within the challenge's days", () => {
     expect(draftValid(d, 'upcoming', today)).toBe(true);
   });
 });
+
+describe("Consistency target within the challenge's days (older challenge)", () => {
+  const older = { ...draftOf(saved), endDay: '2027-01-01', target: '35' };
+  it('draftValid keeps an older target above the days when only the name changes', () => {
+    expect(draftValid({ ...older, name: 'Tên mới' }, 'upcoming', today, older)).toBe(true);
+  });
+  it('draftValid refuses when the type changes alone and the target stays above the days', () => {
+    const opened = { ...older, type: 'progress' as const };
+    expect(draftValid({ ...opened, type: 'consistency' }, 'upcoming', today, opened)).toBe(false);
+  });
+  it('draftValid refuses when the target changes alone and stays above the days', () => {
+    expect(draftValid({ ...older, target: '36' }, 'upcoming', today, older)).toBe(false);
+  });
+  it('draftValid refuses when the start changes alone and the target stays above the days', () => {
+    expect(draftValid({ ...older, startDay: '2026-12-02' }, 'upcoming', today, older)).toBe(false);
+  });
+  it('draftValid refuses when the end changes alone and the target stays above the days', () => {
+    expect(draftValid({ ...older, endDay: '2027-01-03' }, 'upcoming', today, older)).toBe(false);
+  });
+  it('draftValid allows a changed target that fits the days', () => {
+    expect(draftValid({ ...older, target: '30' }, 'upcoming', today, older)).toBe(true);
+  });
+});
