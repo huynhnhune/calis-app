@@ -243,15 +243,15 @@ test('Layout: exercise rows on Core 30 ngày keep the dose on one line and the s
     await page.setViewportSize({ width, height: 800 });
     await openAs(page, 'Phi Le', 'group');
     await openChallenge(page, CORE);
-    await expect(page.locator('.lesson-row').first()).toBeVisible();
-    const rows = await page.evaluate(() => [...document.querySelectorAll('.lesson-row')].map((row) => {
-      const name = row.querySelector('.lesson-name > span:first-child')!.getBoundingClientRect();
-      const section = row.querySelector('.lesson-section')!.getBoundingClientRect();
-      const dose = row.querySelector('.lesson-dose')!;
+    await expect(page.locator('.challenge-ex').first()).toBeVisible();
+    const rows = await page.evaluate(() => [...document.querySelectorAll('.challenge-ex')].map((row) => {
+      const name = row.querySelector('.challenge-ex-name > span:first-child')!.getBoundingClientRect();
+      const section = row.querySelector('.challenge-ex-section')!.getBoundingClientRect();
+      const dose = row.querySelector('.challenge-ex-dose')!;
       const range = document.createRange();
       range.selectNodeContents(dose);
       const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
-      const sectionStyle = getComputedStyle(row.querySelector('.lesson-section')!);
+      const sectionStyle = getComputedStyle(row.querySelector('.challenge-ex-section')!);
       return { lines, sectionBelowName: section.top >= name.bottom - 1, doseOnNameLine: Math.abs(dose.getBoundingClientRect().top - name.top) <= 4,
         borderTop: parseFloat(sectionStyle.borderTopWidth), gap: section.top - name.bottom };
     }));
