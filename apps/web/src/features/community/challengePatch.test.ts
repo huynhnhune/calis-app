@@ -1,4 +1,5 @@
 // spec: challenges (Only changed fields count, Editing an upcoming challenge, New start day not in the past) — change edit-challenge
+// spec: challenges (Consistency target within the challenge's days) — change challenge-polish
 import { describe, expect, it } from 'vitest';
 import type { Challenge } from '../../shared/api/types';
 import { challengePatch, draftOf, draftValid } from './challengePatch';
@@ -47,5 +48,16 @@ describe('challengePatch', () => {
     const patch = challengePatch(saved, d, 'upcoming');
     expect(patch).toEqual({ name: 'Không bỏ buổi B' });
     expect(patch).not.toHaveProperty('type');
+  });
+});
+
+describe("Consistency target within the challenge's days", () => {
+  it('draftValid refuses a consistency target above the days', () => {
+    const d = { ...draftOf(saved), endDay: '2026-12-22', target: '26' };
+    expect(draftValid(d, 'upcoming', today)).toBe(false);
+  });
+  it('draftValid allows a target equal to the days', () => {
+    const d = { ...draftOf(saved), endDay: '2026-12-22', target: '20' };
+    expect(draftValid(d, 'upcoming', today)).toBe(true);
   });
 });
