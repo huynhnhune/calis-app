@@ -1,3 +1,5 @@
+-- Capability: challenges (openspec/specs/challenges/spec.md). Change rep-entry-limit: one entry in a total or progress challenge takes at most 10000.
+
 create or replace function public.log_challenge(p_id uuid, p_value numeric) returns void
 language plpgsql security definer set search_path = public as $$
 declare c challenges := lock_challenge(p_id, false); t date := app_today(); before int; after int;
