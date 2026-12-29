@@ -16,4 +16,6 @@ tags: [challenges]
 
 **Also approved in the same card:** the commit type reads `Cam kết (ảnh trước/sau)`; `Rời challenge` asks first (`Rời challenge này?`, `Thôi`, `Xác nhận rời`); date fields and long names fit from 320 px.
 
+**Later (change `rep-entry-limit`, 2026-12-29):** one entry (`Ghi`) in a total or progress challenge takes at most 10.000 ("có, thêm giới hạn 10.000 rep mỗi lần ghi"), per entry, not per day; text `Mỗi lần ghi tối đa 10.000 rep.`
+
 Related: [/decisions/challenge-checkin-grid.md](challenge-checkin-grid.md), [/decisions/edit-challenge.md](edit-challenge.md).
