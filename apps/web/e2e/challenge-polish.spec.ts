@@ -36,8 +36,8 @@ test('Layout: create form date inputs show the whole year at 320 and 390px', asy
     const end = await page.getByLabel('Kết thúc').boundingBox();
     expect(start && end, `date inputs at ${width}px`).toBeTruthy();
     expect(start!.width, `start date width at ${width}px`).toBeGreaterThanOrEqual(width === 320 ? 200 : 158);
-    if (width === 320) expect(Math.abs(start!.top - end!.top), 'stacked at 320px').toBeGreaterThan(10);
-    else expect(Math.abs(start!.top - end!.top), 'side by side at 390px').toBeLessThanOrEqual(2);
+    if (width === 320) expect(Math.abs(start!.y - end!.y), 'stacked at 320px').toBeGreaterThan(10);
+    else expect(Math.abs(start!.y - end!.y), 'side by side at 390px').toBeLessThanOrEqual(2);
     expect(await overflow(page), `create form at ${width}px`).toBeLessThanOrEqual(0);
     await attach(page, testInfo, `create-form-${width}.png`);
     await page.getByRole('button', { name: 'Đóng' }).click();

@@ -95,7 +95,7 @@ describe('Leaving asks first', () => {
     vi.mocked(h.api.challenges).mockImplementation(async () => [cons({ joined })]);
     vi.mocked(h.api.leaveChallenge).mockImplementation(async () => { joined = false; });
     const user = userEvent.setup();
-    renderCard(cons());
+    renderWithQuery(<Challenges open="cons" onOpen={vi.fn()} />);
     await user.click(await screen.findByRole('button', { name: 'Rời challenge' }));
     const confirm = screen.getByRole('button', { name: 'Xác nhận rời' });
     fireEvent.click(confirm);
@@ -112,7 +112,7 @@ describe('Leaving asks first', () => {
     await user.click(screen.getByRole('button', { name: 'Xác nhận rời' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Challenge đã hủy nên không thay đổi được nữa.');
     expect(screen.getByText('Rời challenge này?')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rời challenge' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rời challenge', hidden: true })).toBeInTheDocument();
     expect(screen.getAllByRole('alert')).toHaveLength(1);
   });
 });
