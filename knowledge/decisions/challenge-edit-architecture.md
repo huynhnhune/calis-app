@@ -8,7 +8,7 @@ tags: [challenges, architecture]
 
 # Challenge edit, delete and cancel: architecture
 
-**Context:** change `edit-challenge` (2026-12-29). The product rules are in [/decisions/edit-challenge.md](edit-challenge.md); this records how the database enforces them. The detail is in `openspec/changes/edit-challenge/design.md` (archived with the change).
+**Context:** change `edit-challenge` (2026-12-29). The product rules are in [/decisions/edit-challenge.md](edit-challenge.md); this records how the database enforces them. The detail is in `openspec/changes/archive/2026-12-29-edit-challenge/design.md` (archived with the change).
 
 **Decision:**
 - **Edits send only changed fields.** `update_challenge(id, version, patch)` compares each field with the stored row after the create normalisation, so an unchanged locked field never trips the "started" rule.
