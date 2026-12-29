@@ -165,7 +165,7 @@ describe('challenges', () => {
   });
 
   describe('Requirement: Cancelled is checked first', () => {
-    it('Cancelled challenge after its end day gives the cancelled text', async () => {
+    it('Cancelled challenge past its end day gives the cancelled text', async () => {
       const c = await core();
       await cancelOn(c, 0);
       const v = await version(c);
