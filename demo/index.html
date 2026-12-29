@@ -366,6 +366,10 @@ a.pill:hover{color:var(--accent)}
 .ls-it{display:flex;justify-content:space-between;gap:var(--sp-3);font-size:var(--fs-body);line-height:var(--lh-body);padding:3px 0;border-bottom:1px dashed var(--line)}
 .ls-it:last-child{border-bottom:0}
 .ls-it b{font-size:var(--fs-title);line-height:var(--lh-title);white-space:nowrap}
+.lesson-row{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2)}
+.lesson-name{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.lesson-section{font-size:var(--fs-small)}
+.lesson-dose{white-space:nowrap;flex-shrink:0}
 .lrow{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:var(--sp-2);padding:8px 0;border-top:1px dashed var(--line)}
 .lrow-n{grid-column:1/-1;display:flex;gap:var(--sp-2);align-items:center}
 .lrow-n input{width:76px}
@@ -763,6 +767,7 @@ function defaultLessons(){const L=(id,name,note,items)=>({id,name,note,items:ite
   ]}
 function lessonSections(items){return SEC_ORDER.map(k=>{const its=items.filter(it=>(it.sec||'main')===k);
   return its.length?`<div class="ls-sec"><span class="lab">${SECS[k]}</span>${its.map(it=>`<div class="ls-it"><span>${esc(exI(it.ex).n)}${exI(it.ex).combo?` <small class="muted">(${esc(exI(it.ex).combo.parts.map(partTxt).join(' + '))})</small>`:''}</span><b class="num">${dose(it)}</b></div>`).join('')}</div>`:''}).join('')}
+function challengeRows(items){return items.map(it=>`<div class="lesson-row"><span class="lesson-name"><span>${esc(exI(it.ex).n)}${exI(it.ex).combo?` <small class="muted">(${esc(exI(it.ex).combo.parts.map(partTxt).join(' + '))})</small>`:''}</span><small class="lesson-section muted">${SECS[it.sec||'main']}</small></span><b class="lesson-dose">${dose(it)}</b></div>`).join('')}
 // Weekly training/rest plan: days = weekdays with training (0 = Sunday … 6 = Saturday).
 const ORDER=[1,2,3,4,5,6,0];
 /* ---------- seed ---------- */
@@ -1408,7 +1413,7 @@ function vCommit(c){
       </div>
       <p class="small muted">Ảnh chỉ bạn, trưởng nhóm và vice lead xem được.</p></div>`;
   const prog=`<div class="card"><div class="sec-h"><h3>Bài tập của challenge</h3>${L&&L.name!==c.name?`<span class="small muted">${esc(L.name)}</span>`:''}</div>
-    ${L?lessonSections(L.items)+(L.note?`<div class="note">${esc(L.note)}</div>`:''):'<p class="muted small">Chưa chọn bài tập.</p>'}
+    ${L?challengeRows(L.items)+(L.note?`<div class="note">${esc(L.note)}</div>`:''):'<p class="muted small">Chưa chọn bài tập.</p>'}
     ${isLeader()?'<a class="btn ghost sm" href="#lessons" style="align-self:flex-start">Sửa bài trong Thư viện</a>':''}</div>`;
   const rows=c.participants.map(id=>[id,commitInfo(c,id)]).sort((x,y)=>y[1].rate-x[1].rate||y[1].done-x[1].done).map(([id,ci])=>{const x=M(id),pp=c.progress[id]||{};
     const ok=st==='done'?ci.pass:ci.rate>=c.minRate;
