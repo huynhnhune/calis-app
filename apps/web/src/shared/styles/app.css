@@ -17,9 +17,11 @@ input, select, textarea { font-size: 16px !important; }
 .screen { display: flex; flex-direction: column; gap: var(--sp-4); }
 .screen.narrow { max-width: 360px; margin: 48px auto; }
 .screen-head { display: flex; flex-direction: column; gap: var(--sp-1); }
+.screen-head h2 { overflow-wrap: anywhere; }
 .card, .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
 .tile { padding: var(--sp-3); gap: var(--sp-1); }
 .row { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+.date-row > .field { flex: 1 1 158px; }
 .grow { flex: 1; min-width: 0; }
 .muted { color: var(--muted); } .small { font-size: var(--fs-small); line-height: var(--lh-small); }
 .good { color: var(--good); } .warn { color: var(--warn); } .err { color: var(--danger); font-size: var(--fs-small); }
@@ -131,7 +133,8 @@ input, select, textarea { min-height: 44px; padding: var(--sp-2) 10px; border: 1
 
 .group-cover { padding: 0; gap: 0; overflow: hidden; }
 .group-cover-art, .group-cover-img { display: block; width: 100%; height: 88px; object-fit: cover; color: var(--accent); }
-.group-cover-bar { min-width: 0; display: flex; align-items: center; gap: var(--sp-3); padding: 10px 12px; }
+.group-cover-bar { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding: 10px 12px; }
+.group-cover-count { flex: 1 0 auto; white-space: nowrap; }
 /* Avatars: initials on a per-member hue (prototype .av) */
 .av { --h: 150; width: 34px; height: 34px; flex: none; display: inline-grid; place-items: center; border-radius: 50%; background: hsl(var(--h) 42% 32%); color: #fff; font-size: var(--fs-label); line-height: var(--lh-label); font-weight: 700; letter-spacing: .02em; }
 .av.sm { width: 26px; height: 26px; font-size: var(--fs-caption); line-height: var(--lh-caption); }
@@ -142,7 +145,7 @@ input, select, textarea { min-height: 44px; padding: var(--sp-2) 10px; border: 1
 /* Challenge list rows (prototype .ch) */
 .ch { width: 100%; text-align: left; font: inherit; color: var(--fg); cursor: pointer; gap: var(--sp-2); }
 .ch:hover { border-color: var(--accent); }
-.ch-n { font-family: var(--font-display); font-size: var(--fs-title); line-height: var(--lh-title); font-weight: 800; }
+.ch-n { font-family: var(--font-display); font-size: var(--fs-title); line-height: var(--lh-title); font-weight: 800; overflow-wrap: anywhere; min-width: 0; }
 .btn.back { align-self: flex-start; padding-inline: 6px; }
 /* Level and "Giao bài riêng" on one line: the button sits on the select's baseline at the select's height. */
 .level-row { align-items: flex-end; }

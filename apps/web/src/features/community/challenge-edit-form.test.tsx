@@ -1,4 +1,5 @@
 // spec: challenges (Who edits and deletes challenges, Editing an upcoming challenge, Only changed fields count, New start day not in the past, Editing a running challenge, Edited by someone else since the form opened, Cancelling while others act, Unsaved challenge edits) — change edit-challenge
+// spec: challenges (Consistency target within the challenge's days, Commit type name) — change challenge-polish
 import { ChakraProvider } from '@chakra-ui/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -194,5 +195,34 @@ describe('ChallengeEditForm', () => {
     fireEvent.click(save);
     await waitFor(() => expect(h.api.updateChallenge).toHaveBeenCalled());
     expect(h.api.updateChallenge).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Consistency target within the challenge's days (edit form)", () => {
+  it('Edit form refuses a shorter end below the target', () => {
+    renderForm(base({ endDay: '2027-01-02' }));
+    fireEvent.change(screen.getByLabelText('Kết thúc'), { target: { value: '2026-12-22' } });
+    expect(screen.getByRole('button', { name: 'Lưu thay đổi' })).toBeDisabled();
+    expect(screen.getByText('Mục tiêu không được lớn hơn số ngày của challenge (20 ngày).')).toBeInTheDocument();
+  });
+
+  it('Commit type reads Cam kết (ảnh trước/sau)', () => {
+    renderForm(base({ type: 'commit', participants: 0, target: null, minRate: 0.75 }));
+    expect(screen.getByRole('option', { name: 'Cam kết (ảnh trước/sau)' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Cam kết (tỉ lệ tối thiểu, ảnh trước/sau)' })).not.toBeInTheDocument();
+  });
+});
+
+describe("Consistency target within the challenge's days (older challenge)", () => {
+  it('Older challenge with a larger target keeps it (upcoming)', async () => {
+    const user = userEvent.setup();
+    renderForm(base({ endDay: '2027-01-01', target: 35 }));
+    await user.clear(screen.getByLabelText('Tên challenge'));
+    await user.type(screen.getByLabelText('Tên challenge'), 'Tên mới');
+    expect(screen.queryByText('Mục tiêu không được lớn hơn số ngày của challenge (30 ngày).')).not.toBeInTheDocument();
+    const save = screen.getByRole('button', { name: 'Lưu thay đổi' });
+    expect(save).toBeEnabled();
+    await user.click(save);
+    await waitFor(() => expect(h.api.updateChallenge).toHaveBeenCalledWith('c1', 3, { name: 'Tên mới' }));
   });
 });

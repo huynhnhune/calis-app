@@ -1,6 +1,6 @@
 // spec: challenges (Only changed fields count, Editing an upcoming challenge, New start day not in the past) — change edit-challenge
 import type { Challenge, ChallengePatch, ChallengeType } from '../../shared/api/types';
-import type { EditMode } from './challengeState';
+import { type EditMode, targetAboveDays } from './challengeState';
 
 export interface ChallengeDraft { name: string; type: ChallengeType; startDay: string; endDay: string; minPct: number; penalty: string;
   target: string; teamTarget: string; exerciseId: string; lessonId: string; description: string; reward: string }
@@ -55,10 +55,17 @@ export function challengePatch(saved: Challenge, d: ChallengeDraft, mode: EditMo
   return patch as ChallengePatch;
 }
 
-export function draftValid(d: ChallengeDraft, mode: EditMode, today: string): boolean {
+/** The consistency target line on edit: none while type, target and both days equal the opened challenge's. */
+export function draftTargetError(opened: ChallengeDraft, d: ChallengeDraft): string | null {
+  const unchanged = d.type === opened.type && d.target === opened.target && d.startDay === opened.startDay && d.endDay === opened.endDay;
+  return unchanged ? null : targetAboveDays(d.type, d.target, d.startDay, d.endDay);
+}
+
+export function draftValid(d: ChallengeDraft, mode: EditMode, today: string, opened: ChallengeDraft): boolean {
   if (mode === 'running') return d.name.trim() !== '';
   const validTarget = !d.teamTarget || d.type !== 'total' || (Number.isInteger(Number(d.teamTarget)) && Number(d.teamTarget) > 0);
   const validConsistency = d.type !== 'consistency' || (Number.isInteger(Number(d.target)) && Number(d.target) > 0);
+  const targetError = draftTargetError(opened, d);
   return Boolean(validTarget && validConsistency && d.name.trim() && d.startDay && d.endDay >= d.startDay && d.startDay >= today
-    && (d.type !== 'commit' || (d.minPct > 0 && d.minPct <= 100)));
+    && (d.type !== 'commit' || (d.minPct > 0 && d.minPct <= 100)) && !targetError);
 }

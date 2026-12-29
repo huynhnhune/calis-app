@@ -67,6 +67,12 @@ Each cost one round of debugging. Record such quirks in the README the first tim
 - A script that re-runs a seed for a fixed user id must be run twice in PGlite while designing; per-person rows keyed by that id collide.
 - Under jsdom `import.meta.url` is not a file URL; tests that read repo files use `resolve(process.cwd(), …)` (cwd is `apps/web`).
 
+## Challenge polish change (2026-12-29)
+
+- A layout check that counts text lines measures the text with a `Range`, never the box of a flex item (the box stays one line high while the text wraps inside it).
+- A layout check counts only after it has been seen red: remove the CSS, run it, restore the CSS.
+- A rule that exists in the form and in the database needs the same trigger condition in both: the edit form and `update_challenge` apply the target rule only when the type, target, start or end changes; a form that checked every save refused to rename an older challenge.
+
 ## Prototype stage (2026-11-25 → 2026-11-28)
 
 Summarised from [app-building-playbook.html](app-building-playbook.html), which has the examples.

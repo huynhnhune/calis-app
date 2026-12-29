@@ -75,7 +75,7 @@ function GroupCover() {
           {members.slice(0, 5).map((m) => <Avatar key={m.userId} id={m.userId} name={m.name} size="sm" />)}
           {members.length > 5 && <span className="av sm more" aria-hidden="true">+{members.length - 5}</span>}
         </div>
-        <span className="grow small muted">{roster.isSuccess ? `${members.length} thành viên` : 'Đang tải thành viên…'}</span>
+        <span className="group-cover-count small muted">{roster.isSuccess ? `${members.length} thành viên` : 'Đang tải thành viên…'}</span>
         {leads(me.data?.role) && (
           <PhotoPicker label={upload.isPending ? 'Đang tải…' : cover.data ? 'Đổi ảnh' : 'Thêm ảnh'}
             onPick={(file) => upload.mutate(file)} disabled={upload.isPending} className="btn sm" />

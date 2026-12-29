@@ -52,6 +52,7 @@ Why the app is the way it is. Requirements live in `openspec/specs/`; this bundl
 | [/decisions/vice-lead.md](decisions/vice-lead.md) | stable |
 | [/decisions/vice-lead-permissions.md](decisions/vice-lead-permissions.md) | stable |
 | [/decisions/edit-challenge.md](decisions/edit-challenge.md) | stable |
+| [/decisions/challenge-polish.md](decisions/challenge-polish.md) | stable |
 | [/decisions/challenge-edit-architecture.md](decisions/challenge-edit-architecture.md) | stable |
 
 ## References
