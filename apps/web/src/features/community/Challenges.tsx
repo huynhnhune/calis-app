@@ -17,7 +17,7 @@ import { useMe } from '../../shared/useMe';
 import { leads } from '../../shared/roles';
 import { CheckinGrid } from './CheckinGrid';
 import { ChallengeLeadControls } from './ChallengeLeadControls';
-import { CHALLENGE_TYPE_NAME, challengeStatus, isCancelled, targetAboveDays, type ChallengeStatus } from './challengeState';
+import { CHALLENGE_TYPE_NAME, challengeStatus, entryLimitError, isCancelled, targetAboveDays, type ChallengeStatus } from './challengeState';
 
 /** The kind pill on a challenge page; the commitment's minimum is spelled out once, under "Yêu cầu". */
 const TYPE_SHORT: Record<ChallengeType, string> = { commit: 'Cam kết', total: 'Tổng số rep', progress: 'Tiến bộ (%)', consistency: 'Chăm chỉ (số ngày)' };
@@ -85,6 +85,7 @@ function ChallengeCard({ c, onDeleted }: { c: Challenge; onDeleted: () => void }
   const qc = useQueryClient();
   const [before, setBefore] = useState<File | null>(null);
   const [value, setValue] = useState('');
+  const limitError = entryLimitError(value);
   const [error, setError] = useState('');
   const opts = { onSuccess: () => { setError(''); return qc.invalidateQueries({ queryKey: ['challenges'] }); }, onError: (e: unknown) => setError(errorText(e)) };
   const join = useMutation({
@@ -189,9 +190,10 @@ function ChallengeCard({ c, onDeleted }: { c: Challenge; onDeleted: () => void }
         <div className="row">
           <label className="field grow"><span>{c.type === 'total' ? 'Số hôm nay' : 'Kết quả mới'}</span>
             <Input type="number" inputMode="numeric" min={0} value={value} onChange={(e) => setValue(e.target.value)} /></label>
-          <ActionButton type="button" className="btn pri" disabled={!(Number(value) > 0) || log.isPending} onClick={() => log.mutate(Number(value))}>Ghi</ActionButton>
+          <ActionButton type="button" className="btn pri" disabled={!(Number(value) > 0) || Boolean(limitError) || log.isPending} onClick={() => log.mutate(Number(value))}>Ghi</ActionButton>
         </div>
       )}
+      {c.joined && running && (c.type === 'total' || c.type === 'progress') && limitError && <p className="err">{limitError}</p>}
 
       {commit && c.joined && (c.myBeforePhoto || c.myAfterPhoto) && (
         <div className="challenge-photos">

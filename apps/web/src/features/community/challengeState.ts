@@ -39,3 +39,10 @@ export function targetAboveDays(type: ChallengeType, target: string, startDay: s
   if (type !== 'consistency' || n === null || !(Number(target) > n)) return null;
   return `Mục tiêu không được lớn hơn số ngày của challenge (${n} ngày).`;
 }
+
+export const MAX_ENTRY = 10000;
+
+/** The line under `Ghi` when one entry is above 10.000; null for an empty or non-numeric text. */
+export function entryLimitError(value: string): string | null {
+  return Number(value) > MAX_ENTRY ? 'Mỗi lần ghi tối đa 10.000 rep.' : null;
+}

@@ -1510,7 +1510,9 @@ function syncTargetNote(){
     save.disabled=bad||(p==='ef'&&!val('ef-name'));
   });
 }
-document.addEventListener('input',syncTargetNote);document.addEventListener('change',syncTargetNote);
+document.addEventListener('input',syncTargetNote);
+function syncLogLimit(){document.querySelectorAll('input[id^="lg-"]').forEach(i=>{const bad=+i.value>10000,err=document.getElementById('lg-err-'+i.id.slice(3)),b=i.closest('form')?.querySelector('button');if(err)err.hidden=!bad;if(b)b.disabled=bad})}
+document.addEventListener('input',syncLogLimit);document.addEventListener('change',syncTargetNote);
 function vChallenge(c){
   if(c.type==='commit')return vCommit(c);
   const m=me(),st=cStatus(c),mode=ui.lb||defMode(c),u=unitOf(c);
@@ -1521,7 +1523,7 @@ function vChallenge(c){
   const mp=c.progress[m.id];
   const logUI=!joined?'':st!=='live'?'':c.type==='consistency'
     ?`<button class="btn pri block" data-act="logc" data-id="${c.id}" ${mp&&mp.last===TODAY?'disabled':''}>${mp&&mp.last===TODAY?'Hôm nay đã check-in':'Check-in hôm nay'}</button>`
-    :`<form class="inline-form" data-form="logc" data-id="${c.id}"><input type="number" min="1" id="lg-${c.id}" placeholder="${c.type==='total'?'Số rep vừa làm':'Kết quả mới ('+u+')'}" aria-label="Ghi kết quả"><button class="btn pri">${c.type==='total'?'Cộng thêm':'Ghi kết quả'}</button></form>
+    :`<form class="inline-form" data-form="logc" data-id="${c.id}"><input type="number" min="1" id="lg-${c.id}" placeholder="${c.type==='total'?'Số rep vừa làm':'Kết quả mới ('+u+')'}" aria-label="Ghi kết quả"><button class="btn pri">${c.type==='total'?'Cộng thêm':'Ghi kết quả'}</button></form><p class="err" id="lg-err-${c.id}" hidden>Mỗi lần ghi tối đa 10.000 rep.</p>
       ${c.type==='progress'&&mp?`<p class="small muted">Mốc đầu kỳ của bạn: ${mp.b?mp.b+' '+u:'chưa có, lần ghi đầu tiên sẽ là mốc'} · Hiện tại: ${mp.v} ${u}</p>`:''}`;
   return`<button class="btn ghost" data-act="backc" style="align-self:flex-start">← Tất cả challenge</button>
   ${cancelledLine(c)}
@@ -2271,7 +2273,7 @@ document.addEventListener('submit',e=>{
       post(m.id,'challenge','tạo challenge mới <b>'+esc(name)+'</b> ('+fmtS(start)+' → '+fmtS(end)+')');
       ui.newChal=false;toast('Đã tạo challenge và mời '+parts.length+' người')}}
   else if(kind==='chaledit')saveChalEdit(f);
-  else if(kind==='logc'){const c=S.challenges.find(x=>x.id===f.dataset.id);const n=+val('lg-'+c.id);if(!(n>0))return;
+  else if(kind==='logc'){const c=S.challenges.find(x=>x.id===f.dataset.id);const n=+val('lg-'+c.id);if(!(n>0)||n>10000)return;
     const before=rankOf(c,m.id);const p=c.progress[m.id];
     if(c.type==='total')p.v+=n;else{if(!p.b)p.b=n;p.v=n}
     p.last=TODAY;afterLog(c,before)}
