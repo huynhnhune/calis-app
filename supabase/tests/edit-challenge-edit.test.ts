@@ -210,3 +210,35 @@ describe('challenges: editing rules (database)', () => {
     expect(entries[0]!.n).toBe(1);
   });
 });
+
+describe('challenges: editing rules (checks)', () => {
+  it('Database refuses an end day before the start day (database)', async () => {
+    const c = await challenge('consistency', day(5), day(30), { target: 5 });
+    const version = await versionOf(c);
+    await rejects(updateAs(g.leader, c, version, { end_day: day(4) }), 'the end day cannot be before the start day');
+    await rejects(updateAs(g.leader, c, version, { start_day: day(31) }), 'the end day cannot be before the start day');
+    const r = await rowOf(c);
+    expect(r.start_day).toBe(day(5));
+    expect(r.end_day).toBe(day(30));
+    expect(await versionOf(c)).toBe(version);
+  });
+
+  it('Database refuses a minimum rate outside 0 to 1 (database)', async () => {
+    const c = await challenge('commit', day(5), day(30), { min_rate: 0.75 });
+    const version = await versionOf(c);
+    await rejects(updateAs(g.leader, c, version, { min_rate: 0 }), 'the minimum rate must be above 0 and at most 1');
+    await rejects(updateAs(g.leader, c, version, { min_rate: 1.1 }), 'the minimum rate must be above 0 and at most 1');
+    expect(Number((await rowOf(c)).min_rate)).toBe(0.75);
+    expect(await versionOf(c)).toBe(version);
+    await updateAs(g.leader, c, version, { min_rate: 1 });
+    expect(Number((await rowOf(c)).min_rate)).toBe(1);
+  });
+
+  it('Database refuses an unknown field (database)', async () => {
+    const c = await challenge('commit', day(5), day(30), { min_rate: 0.75, name: 'Tên gốc' });
+    const version = await versionOf(c);
+    await rejects(updateAs(g.leader, c, version, { name: 'Tên mới', created_by: g.leader }), 'unknown challenge field');
+    expect((await rowOf(c)).name).toBe('Tên gốc');
+    expect(await versionOf(c)).toBe(version);
+  });
+});
