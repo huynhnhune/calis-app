@@ -69,8 +69,12 @@ test('Layout: 10 thành viên stays on one line at 320px', async ({ page }, test
   await openAs(page, 'Phi Le', 'group');
   const count = page.locator('.group-cover-count');
   await expect(count).toHaveText('10 thành viên');
-  const tops = await count.evaluate((el) => [...el.getClientRects()].map((r) => Math.round(r.top)));
-  expect(new Set(tops).size, 'one line').toBe(1);
+  const tops = await count.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return [...range.getClientRects()].map((r) => Math.round(r.top));
+  });
+  expect(new Set(tops).size, 'text lines at 320px').toBe(1);
   expect(await overflow(page), 'group tab at 320px').toBeLessThanOrEqual(0);
   await attach(page, testInfo, 'group-count-320.png');
 });
@@ -82,4 +86,5 @@ test('A participant leaves Chăm chỉ 30 ngày after confirming', async ({ page
   await expect(page.getByText('Rời challenge này?')).toBeVisible();
   await page.getByRole('button', { name: 'Xác nhận rời' }).click();
   await expect(page.getByRole('button', { name: 'Tham gia challenge' })).toBeVisible();
+  await expect(page.getByText('Rời challenge này?')).toHaveCount(0);
 });
