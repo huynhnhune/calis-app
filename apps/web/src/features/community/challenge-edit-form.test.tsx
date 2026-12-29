@@ -170,7 +170,7 @@ describe('ChallengeEditForm', () => {
       await user.type(screen.getByLabelText('Tên challenge'), 'Mới');
       await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
       await waitFor(() => expect(h.api.updateChallenge).toHaveBeenCalled());
-      expect(vi.mocked(h.api.updateChallenge).mock.calls[0][2]).toEqual({ name: 'Mới' });
+      expect(vi.mocked(h.api.updateChallenge).mock.calls[0]?.[2]).toEqual({ name: 'Mới' });
     });
     it('The mode stays as it opened when the challenge starts', async () => {
       const user = userEvent.setup();
@@ -180,7 +180,7 @@ describe('ChallengeEditForm', () => {
       expect(screen.getByLabelText('Bắt đầu')).toHaveValue('2026-12-10');
       await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
       await waitFor(() => expect(h.api.updateChallenge).toHaveBeenCalled());
-      expect(vi.mocked(h.api.updateChallenge).mock.calls[0][2]).toEqual(expect.objectContaining({ startDay: '2026-12-10' }));
+      expect(vi.mocked(h.api.updateChallenge).mock.calls[0]?.[2]).toEqual(expect.objectContaining({ startDay: '2026-12-10' }));
     });
   });
 });
