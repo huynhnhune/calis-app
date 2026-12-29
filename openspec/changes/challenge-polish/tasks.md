@@ -13,8 +13,8 @@
 ## 3. FB-3 · dev-2 · [ui][e2e] Create form, leave dialog and the end-to-end checks
 - [ ] 3.1 Tests written and seen failing
 - [ ] 3.2 Implementation green
-- [ ] 3.3 QE passed (qe-2)
-- [ ] 3.4 Merged by TL
+- [x] 3.3 QE passed (qe-2)
+- [x] 3.4 Merged by TL
 
 ## 4. FB-4 · dev-3 · [proto] Prototype: target limit, shorter type name, leave dialog, layout
 - [ ] 4.1 Prototype changed, demo and Chakra build rebuilt
