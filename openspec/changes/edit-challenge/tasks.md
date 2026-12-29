@@ -55,8 +55,8 @@
 ## 10. FB-10 · dev-2 · [ui] Leader controls: edit, delete and cancel buttons and dialogs
 - [ ] 10.1 Tests written and seen failing
 - [ ] 10.2 Implementation green
-- [ ] 10.3 QE passed (qe-2)
-- [ ] 10.4 Merged by TL
+- [x] 10.3 QE passed (qe-2)
+- [x] 10.4 Merged by TL
 
 ## 11. FB-11 · dev-1 · [ui][e2e] Mount the leader controls and the end-to-end journeys
 - [ ] 11.1 Tests written and seen failing
