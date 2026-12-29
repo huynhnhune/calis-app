@@ -1,5 +1,5 @@
 // spec: challenges (Cancelled challenge in the list and on its page, Cancelled challenge after its end day) — change edit-challenge
-import type { Challenge } from '../../shared/api/types';
+import type { Challenge, ChallengeType } from '../../shared/api/types';
 
 export type ChallengeStatus = 'soon' | 'live' | 'done';
 
@@ -21,4 +21,21 @@ export function leadActions(c: Pick<Challenge, 'startDay' | 'endDay' | 'cancelle
   if (isCancelled(c) || today > c.endDay) return { edit: null, canDelete: false, canCancel: false };
   if (today < c.startDay) return { edit: 'upcoming', canDelete: true, canCancel: false };
   return { edit: 'running', canDelete: false, canCancel: true };
+}
+
+export const CHALLENGE_TYPE_NAME: Record<ChallengeType, string> = {
+  commit: 'Cam kết (ảnh trước/sau)', total: 'Tổng số rep', progress: 'Tiến bộ (%)', consistency: 'Chăm chỉ (số ngày)',
+};
+
+/** Days from start to end, both included; null when a day is missing or the end is before the start. */
+export function daysInclusive(startDay: string, endDay: string): number | null {
+  const n = (Date.parse(endDay) - Date.parse(startDay)) / 86_400_000 + 1;
+  return Number.isFinite(n) && n >= 1 ? n : null;
+}
+
+/** The line under `Mục tiêu (số ngày)` when a consistency target is above the days; null otherwise. */
+export function targetAboveDays(type: ChallengeType, target: string, startDay: string, endDay: string): string | null {
+  const n = daysInclusive(startDay, endDay);
+  if (type !== 'consistency' || n === null || !(Number(target) > n)) return null;
+  return `Mục tiêu không được lớn hơn số ngày của challenge (${n} ngày).`;
 }

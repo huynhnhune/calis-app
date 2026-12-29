@@ -8,12 +8,8 @@ import { errorText } from '../../shared/labels';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
 import { Select } from '../../shared/ui/Select';
-import type { EditMode } from './challengeState';
-import { challengePatch, type ChallengeDraft, draftOf, draftValid } from './challengePatch';
-
-const TYPE_NAME: Record<ChallengeType, string> = {
-  commit: 'Cam kết (tỉ lệ tối thiểu, ảnh trước/sau)', total: 'Tổng số rep', progress: 'Tiến bộ (%)', consistency: 'Chăm chỉ (số ngày)',
-};
+import { CHALLENGE_TYPE_NAME, type EditMode } from './challengeState';
+import { challengePatch, type ChallengeDraft, draftOf, draftTargetError, draftValid } from './challengePatch';
 
 export function ChallengeEditForm({ c, mode, onClose }: { c: Challenge; mode: EditMode; onClose: () => void }) {
   const today = api.today();
@@ -33,7 +29,9 @@ export function ChallengeEditForm({ c, mode, onClose }: { c: Challenge; mode: Ed
     },
     onError: (e) => setError(errorText(e)),
   });
-  const valid = draftValid(d, opened.mode, today);
+  const openedDraft = draftOf(opened.c);
+  const valid = draftValid(d, opened.mode, today, openedDraft);
+  const targetError = draftTargetError(openedDraft, d);
   const submit = () => {
     const patch = challengePatch(opened.c, d, opened.mode);
     if (Object.keys(patch).length === 0) { onClose(); return; }
@@ -56,10 +54,10 @@ export function ChallengeEditForm({ c, mode, onClose }: { c: Challenge; mode: Ed
           <label className="field"><span>Tên challenge</span><Input value={d.name} onChange={(e) => set({ name: e.target.value })} /></label>
           <label className="field"><span>Loại</span>
             <Select disabled={c.participants > 0} value={d.type} onChange={(e) => set({ type: e.target.value as ChallengeType })}>
-              {(Object.keys(TYPE_NAME) as ChallengeType[]).map((t) => <option key={t} value={t}>{TYPE_NAME[t]}</option>)}
+              {(Object.keys(CHALLENGE_TYPE_NAME) as ChallengeType[]).map((t) => <option key={t} value={t}>{CHALLENGE_TYPE_NAME[t]}</option>)}
             </Select></label>
           {c.participants > 0 && <p className="small muted">Đã có người tham gia nên không đổi được loại challenge.</p>}
-          <div className="row">
+          <div className="row date-row">
             <label className="field grow"><span>Bắt đầu</span><Input type="date" min={today} value={d.startDay} onChange={(e) => set({ startDay: e.target.value })} /></label>
             <label className="field grow"><span>Kết thúc</span><Input type="date" value={d.endDay} min={d.startDay} onChange={(e) => set({ endDay: e.target.value })} /></label>
           </div>
@@ -88,6 +86,7 @@ export function ChallengeEditForm({ c, mode, onClose }: { c: Challenge; mode: Ed
           )}
           {d.type === 'consistency' && <label className="field"><span>Mục tiêu (số ngày)</span>
             <Input type="number" inputMode="numeric" min={1} step={1} value={d.target} onChange={(e) => set({ target: e.target.value })} /></label>}
+          {d.type === 'consistency' && targetError && <p className="err">{targetError}</p>}
           <label className="field"><span>Mô tả</span><Textarea value={d.description} onChange={(e) => set({ description: e.target.value })} /></label>
           <label className="field"><span>Phần thưởng</span><Input value={d.reward} onChange={(e) => set({ reward: e.target.value })} /></label>
         </>

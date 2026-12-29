@@ -1,4 +1,5 @@
 // spec: challenges (Cancelled challenge in the list and on its page, Older app and a cancelled challenge) — change edit-challenge
+// spec: challenges (Consistency target within the challenge's days) — change challenge-polish
 import { describe, expect, it } from 'vitest';
 import { errorText } from './labels';
 
@@ -50,5 +51,17 @@ describe('errorText', () => {
     expect(msg('only the leader can do this')).toBe('Chỉ trưởng nhóm hoặc vice lead làm được việc này.');
     expect(msg('not running')).toBe('Challenge chưa bắt đầu hoặc đã kết thúc.');
     expect(msg('target in whole days')).toBe('Challenge chăm chỉ cần mục tiêu là số ngày nguyên lớn hơn 0.');
+  });
+});
+
+describe("Consistency target within the challenge's days", () => {
+  it('errorText: cannot be more than the days gives Mục tiêu không được lớn hơn số ngày của challenge.', () => {
+    expect(msg('consistency target cannot be more than the days')).toBe('Mục tiêu không được lớn hơn số ngày của challenge.');
+  });
+  it('errorText: the new message contains none of the old mapper keys', () => {
+    const text = msg('consistency target cannot be more than the days');
+    for (const key of ['target in whole days', 'not running', 'has ended', 'reason', 'before photo', 'only the leader', 'expired']) {
+      expect(text.includes(key)).toBe(false);
+    }
   });
 });
