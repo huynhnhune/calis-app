@@ -72,6 +72,10 @@ Database halves of scenarios owned by other cards (extra tests, titled with the 
 - **Vice lead edits a challenge (database)** (owner FB-10): Đông, appointed vice lead, saves a new name for an upcoming challenge; the stored name is the new one.
 - **Type unlocks when the only participant left (database)** (owner FB-4): a consistency challenge starts in 5 days, Leo joins then leaves (`leave_challenge`); `update_challenge` with a new type `total` now succeeds and the stored type is `total`.
 - **Moving the start to today starts the challenge (database)** (owner FB-11): an upcoming challenge with Leo joined; `update_challenge` with `start_day` = today succeeds; then Leo's `log_challenge(id, 1)` succeeds.
+- Three rules of `update_challenge` that no scenario names, added by the Team Lead after QE (extra tests, not owned scenarios):
+  - **Database refuses an end day before the start day (database)**: `{"end_day": <before the start>}` on an upcoming challenge is refused with `the end day cannot be before the start day`; the row is unchanged.
+  - **Database refuses a minimum rate outside 0 to 1 (database)**: `{"min_rate": 1.5}` and `{"min_rate": 0}` on an upcoming commit challenge are refused with `the minimum rate must be above 0 and at most 1`; the row is unchanged.
+  - **Database refuses an unknown field (database)**: `{"colour": "red"}` is refused with `unknown challenge field colour`; the row and its version are unchanged.
 ## Contract (copied from design.md, only what this FB needs)
 **`update_challenge(p_id uuid, p_version int, p jsonb) returns int`** (the new version). `security definer`, `search_path = public`; callable by `authenticated`.
 - Keys of `p`, all optional: `name`, `type`, `start_day`, `end_day`, `target`, `team_target`, `min_rate`, `penalty`, `lesson_id`, `exercise_id`, `description`, `reward`. JSON null clears a field.
@@ -135,12 +139,12 @@ Create: `supabase/tests/edit-challenge-edit.test.ts` · Edit: nothing · Touch n
 - Run time: each test builds a fresh PGlite (slow under load). A timeout is not a verdict: rerun the file alone.
 ## Steps
 0. Setup, once: `cd` into your worktree, `export PATH=/usr/local/bin:$PATH`, then `git checkout -B fb/edit-challenge/FB-7 change/edit-challenge` (agent worktrees start from `origin/main`; the branch MUST start from `change/edit-challenge`), then `npm ci --prefer-offline --no-audit` (about 5 s; ignore the esbuild and fsevents warning). Check `git log --oneline -3` shows the `docs(edit-challenge)` commits.
-1. Write `supabase/tests/edit-challenge-edit.test.ts`: header `// spec: challenges (Editing an upcoming challenge, Only changed fields count, New start day not in the past, Editing a running challenge, Ended challenge is locked, Saving after the challenge changed) — change edit-challenge`, the 16 owned tests and the 3 `(database)` tests. The code already exists (FB-1), so the tests should pass at once: that is expected for this card. Run the file. Commit: `test(FB-7): editing rules`
+1. Write `supabase/tests/edit-challenge-edit.test.ts`: header `// spec: challenges (Editing an upcoming challenge, Only changed fields count, New start day not in the past, Editing a running challenge, Ended challenge is locked, Saving after the challenge changed) — change edit-challenge`, the 16 owned tests and the 6 `(database)` tests. The code already exists (FB-1), so the tests should pass at once: that is expected for this card. Run the file. Commit: `test(FB-7): editing rules`
 2. There is no feat commit. If a test fails for a reason in the test, fix the test in a `test(FB-7): fix …` commit; if the migration is wrong, report it.
 ## Commands
 Test: `npm test -w @calis/db -- tests/edit-challenge-edit.test.ts` · Type check: `npm run typecheck` · Lint: none (no linter)
 ## Acceptance (QE checks each line)
-- [ ] The file has the 16 owned tests and the 3 `(database)` tests, titled exactly; all pass.
+- [ ] The file has the 16 owned tests and the 6 `(database)` tests, titled exactly; all pass.
 - [ ] Each refusal test asserts the raw message from the table and then reads the row with `g.db.admin` to show the field is unchanged (spec: "… is unchanged").
 - [ ] "Name-only save on a running progress challenge" sends `{ name: 'x' }` only and also checks the stored `exercise_id` is untouched and `version` rose by 1.
 - [ ] "Unchanged locked field sent with its saved value" sends the saved value of a locked field plus a new name after the start and succeeds.
