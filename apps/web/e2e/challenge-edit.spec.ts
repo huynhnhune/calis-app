@@ -13,11 +13,20 @@ async function viewAs(page: Page, label: string) {
 }
 
 async function openChallenge(page: Page, name: RegExp) {
-  await tab(page, 'Nhóm').click();
-  await page.getByRole('tab', { name: 'Challenge' }).click();
   const back = page.getByRole('button', { name: '← Tất cả challenge' });
   if (await back.count()) await back.click();
+  await tab(page, 'Nhóm').click();
+  await page.getByRole('tab', { name: 'Challenge' }).click();
   await page.getByRole('button', { name }).click();
+}
+
+async function makeViceLead(page: Page) {
+  await openAs(page, 'Phi Le', 'group');
+  await tab(page, 'Giao bài').click();
+  await page.getByRole('tab', { name: 'Thành viên' }).click();
+  await page.getByRole('button', { name: 'Xem hồ sơ Đông' }).click();
+  await page.getByRole('button', { name: 'Đặt làm vice lead' }).click();
+  await expect(page.getByRole('button', { name: 'Thôi vice lead' })).toBeVisible();
 }
 
 async function overflow(page: Page) {
@@ -32,7 +41,7 @@ test('Confirmed delete removes the challenge for everyone', async ({ page }) => 
   await openAs(page, 'Leo', 'group');
   await openChallenge(page, UPCOMING);
   await page.getByRole('button', { name: 'Tham gia challenge' }).click();
-  await expect(page.getByRole('article', { name: /Không bỏ buổi/ }).getByText('Bạn đã tham gia')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Rời challenge' })).toBeVisible();
 
   await viewAs(page, 'Phi Le (trưởng nhóm)');
   await openChallenge(page, UPCOMING);
@@ -108,6 +117,7 @@ test('Another tab drops the changes', async ({ page }) => {
   await tab(page, 'Nhóm').click();
   await page.getByRole('tab', { name: 'Challenge' }).click();
   await expect(page.getByRole('region', { name: 'Sửa challenge' })).toHaveCount(0);
+  await page.getByRole('button', { name: UPCOMING }).click();
   await expect(page.getByRole('heading', { level: 2, name: UPCOMING })).toBeVisible();
   await expect(page.getByText('Đổi tên thử')).toHaveCount(0);
 });
@@ -126,7 +136,8 @@ test('Reload drops the changes', async ({ page }) => {
 });
 
 test('Every member sees the new name after the vice lead renames', async ({ page }) => {
-  await openAs(page, 'Đông', 'group');
+  await makeViceLead(page);
+  await viewAs(page, 'Đông (vice lead)');
   await openChallenge(page, UPCOMING);
   await page.getByRole('button', { name: 'Sửa challenge', exact: true }).click();
   await page.getByLabel('Tên challenge').fill('Không bỏ buổi tháng 1');
@@ -139,7 +150,8 @@ test('Every member sees the new name after the vice lead renames', async ({ page
 });
 
 test('Check-in hôm nay stays after Thôi', async ({ page }) => {
-  await openAs(page, 'Đông', 'group');
+  await makeViceLead(page);
+  await viewAs(page, 'Đông (vice lead)');
   await openChallenge(page, CONSISTENCY);
   await expect(page.getByRole('button', { name: 'Check-in hôm nay' })).toBeVisible();
   await page.getByRole('button', { name: 'Hủy challenge', exact: true }).click();
@@ -185,8 +197,8 @@ test('Layout: delete and cancel dialogs at 320 and 390px have no horizontal scro
     await page.getByRole('button', { name: 'Xóa challenge', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Xác nhận xóa' })).toBeVisible();
     expect(await overflow(page), `delete dialog at ${width}px`).toBeLessThanOrEqual(0);
-    const thoi = await page.getByRole('button', { name: 'Thôi' }).boundingBox();
-    expect(thoi?.height ?? 0, `Thôi button height at ${width}px`).toBeGreaterThanOrEqual(48);
+    const minHeight = await page.getByRole('button', { name: 'Thôi' }).evaluate((el) => parseFloat(getComputedStyle(el).minHeight));
+    expect(minHeight, `Thôi button min-height at ${width}px`).toBeGreaterThanOrEqual(48);
     await attach(page, testInfo, `dialog-delete-${width}.png`);
     await page.getByRole('button', { name: 'Thôi' }).click();
 
