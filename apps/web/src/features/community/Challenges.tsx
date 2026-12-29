@@ -6,21 +6,19 @@ import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, dayLabel, dose } from '@calis/domain';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { api } from '../../shared/api';
 import type { Challenge, ChallengeType, NewChallenge } from '../../shared/api/types';
 import { Avatar } from '../../shared/Avatar';
 import { errorText, SECTION_NAME } from '../../shared/labels';
 import { PhotoImg, PhotoPicker } from '../../shared/PhotoParts';
+import { ConfirmDialog } from '../../shared/ui/ConfirmDialog';
 import { useMe } from '../../shared/useMe';
 import { leads } from '../../shared/roles';
 import { CheckinGrid } from './CheckinGrid';
 import { ChallengeLeadControls } from './ChallengeLeadControls';
-import { challengeStatus, isCancelled, type ChallengeStatus } from './challengeState';
+import { CHALLENGE_TYPE_NAME, challengeStatus, isCancelled, targetAboveDays, type ChallengeStatus } from './challengeState';
 
-const TYPE_NAME: Record<ChallengeType, string> = {
-  commit: 'Cam kết (tỉ lệ tối thiểu, ảnh trước/sau)', total: 'Tổng số rep', progress: 'Tiến bộ (%)', consistency: 'Chăm chỉ (số ngày)',
-};
 /** The kind pill on a challenge page; the commitment's minimum is spelled out once, under "Yêu cầu". */
 const TYPE_SHORT: Record<ChallengeType, string> = { commit: 'Cam kết', total: 'Tổng số rep', progress: 'Tiến bộ (%)', consistency: 'Chăm chỉ (số ngày)' };
 
@@ -93,7 +91,16 @@ function ChallengeCard({ c, onDeleted }: { c: Challenge; onDeleted: () => void }
     mutationFn: async () => api.joinChallenge(c.id, c.type === 'commit' && before ? await api.uploadPhoto('challenge_before', before, '', null) : null),
     ...opts,
   });
-  const leave = useMutation({ mutationFn: () => api.leaveChallenge(c.id), ...opts });
+  const [leaving, setLeaving] = useState(false);
+  const leaveOnce = useRef(false);
+  const leave = useMutation({ mutationFn: () => api.leaveChallenge(c.id),
+    onSuccess: () => { setLeaving(false); return qc.invalidateQueries({ queryKey: ['challenges'] }); } });
+  const confirmLeave = () => {
+    if (leaveOnce.current) return;
+    leaveOnce.current = true;
+    leave.mutate(undefined, { onSettled: () => { leaveOnce.current = false; } });
+  };
+  const closeLeave = () => { setLeaving(false); leave.reset(); };
   const log = useMutation({ mutationFn: (v: number) => api.logChallenge(c.id, v), ...opts, onSuccess: () => { setValue(''); return opts.onSuccess(); } });
   const after = useMutation({ mutationFn: async (f: File) => api.setAfterPhoto(c.id, await api.uploadPhoto('challenge_after', f, '', null)), ...opts });
 
@@ -163,8 +170,12 @@ function ChallengeCard({ c, onDeleted }: { c: Challenge; onDeleted: () => void }
         <Progress.Label>Cả nhóm: {c.teamTotal ?? 0}/{c.teamTarget}</Progress.Label>
         <Progress.Track><Progress.Range /></Progress.Track>
       </Progress.Root>}
-      {c.joined && !ended && !cancelled && !commit && <ActionButton className="btn" loading={leave.isPending}
-        onClick={() => leave.mutate()}>Rời challenge</ActionButton>}
+      {c.joined && !ended && !cancelled && !commit && <ActionButton className="btn" onClick={() => setLeaving(true)}>Rời challenge</ActionButton>}
+      {leaving && <ConfirmDialog title="Rời challenge này?" onClose={closeLeave} onConfirm={confirmLeave}
+        loading={leave.isPending} confirmLabel="Xác nhận rời" cancelLabel="Thôi">
+        <p>Bạn sẽ không còn trong bảng xếp hạng. Kết quả đã ghi vẫn được giữ và được tính lại nếu bạn tham gia lại.</p>
+        {leave.error && <p className="err" role="alert">{errorText(leave.error)}</p>}
+      </ConfirmDialog>}
 
       {!c.joined && !ended && !cancelled && (
         <div className="editor">
@@ -263,15 +274,16 @@ function ChallengeForm({ onDone }: { onDone: () => void }) {
   });
   const validTarget = !f.teamTarget || f.type !== 'total' || (Number.isInteger(Number(f.teamTarget)) && Number(f.teamTarget) > 0);
   const validConsistency = f.type !== 'consistency' || (Number.isInteger(Number(f.target)) && Number(f.target) > 0);
-  const valid = validTarget && validConsistency && f.name.trim() && f.startDay && f.endDay >= f.startDay && (f.type !== 'commit' || (f.minPct > 0 && f.minPct <= 100));
+  const targetError = targetAboveDays(f.type, f.target, f.startDay, f.endDay);
+  const valid = validTarget && validConsistency && f.name.trim() && f.startDay && f.endDay >= f.startDay && (f.type !== 'commit' || (f.minPct > 0 && f.minPct <= 100)) && !targetError;
   return (
     <Panel as="section" className="card editor" aria-label="Tạo challenge">
       <label className="field"><span>Tên challenge</span><Input value={f.name} onChange={(e) => set({ name: e.target.value })} /></label>
       <label className="field"><span>Loại</span>
         <Select value={f.type} onChange={(e) => set({ type: e.target.value as ChallengeType })}>
-          {(Object.keys(TYPE_NAME) as ChallengeType[]).map((t) => <option key={t} value={t}>{TYPE_NAME[t]}</option>)}
+          {(Object.keys(CHALLENGE_TYPE_NAME) as ChallengeType[]).map((t) => <option key={t} value={t}>{CHALLENGE_TYPE_NAME[t]}</option>)}
         </Select></label>
-      <div className="row">
+      <div className="row date-row">
         <label className="field grow"><span>Bắt đầu</span><Input type="date" value={f.startDay} onChange={(e) => set({ startDay: e.target.value })} /></label>
         <label className="field grow"><span>Kết thúc</span><Input type="date" value={f.endDay} min={f.startDay} onChange={(e) => set({ endDay: e.target.value })} /></label>
       </div>
@@ -300,6 +312,7 @@ function ChallengeForm({ onDone }: { onDone: () => void }) {
       )}
       {f.type === 'consistency' && <label className="field"><span>Mục tiêu (số ngày)</span>
         <Input type="number" inputMode="numeric" min={1} step={1} value={f.target} onChange={(e) => set({ target: e.target.value })} /></label>}
+      {f.type === 'consistency' && targetError && <p className="err">{targetError}</p>}
       <label className="field"><span>Mô tả</span><Textarea value={f.description} onChange={(e) => set({ description: e.target.value })} /></label>
       <label className="field"><span>Phần thưởng</span><Input value={f.reward} onChange={(e) => set({ reward: e.target.value })} /></label>
       {error && <p className="err" role="alert">{error}</p>}
