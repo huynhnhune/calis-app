@@ -131,7 +131,7 @@ function ChallengeCard({ c }: { c: Challenge }) {
       {c.description && <p>{c.description}</p>}
       {commit && <div className="challenge-rules">
         <div><span className="lab">Yêu cầu</span><p>Tập ít nhất <b>{minimum}% số ngày</b> ({Math.ceil(totalDays * minimum / 100)}/{totalDays} ngày)</p></div>
-        {c.penalty && <div><span className="lab">Dưới {minimum}%</span><p>{c.penalty}</p></div>}
+        {c.penalty && !cancelled && <div><span className="lab">Dưới {minimum}%</span><p>{c.penalty}</p></div>}
       </div>}
       {c.reward && <p className="small lesson-note"><b>Phần thưởng:</b> {c.reward}</p>}
 
