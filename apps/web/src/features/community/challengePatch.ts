@@ -55,10 +55,17 @@ export function challengePatch(saved: Challenge, d: ChallengeDraft, mode: EditMo
   return patch as ChallengePatch;
 }
 
-export function draftValid(d: ChallengeDraft, mode: EditMode, today: string): boolean {
+/** The consistency target line on edit: none while type, target and both days equal the opened challenge's. */
+export function draftTargetError(opened: ChallengeDraft, d: ChallengeDraft): string | null {
+  const unchanged = d.type === opened.type && d.target === opened.target && d.startDay === opened.startDay && d.endDay === opened.endDay;
+  return unchanged ? null : targetAboveDays(d.type, d.target, d.startDay, d.endDay);
+}
+
+export function draftValid(d: ChallengeDraft, mode: EditMode, today: string, opened?: ChallengeDraft): boolean {
   if (mode === 'running') return d.name.trim() !== '';
   const validTarget = !d.teamTarget || d.type !== 'total' || (Number.isInteger(Number(d.teamTarget)) && Number(d.teamTarget) > 0);
   const validConsistency = d.type !== 'consistency' || (Number.isInteger(Number(d.target)) && Number(d.target) > 0);
+  const targetError = opened ? draftTargetError(opened, d) : targetAboveDays(d.type, d.target, d.startDay, d.endDay);
   return Boolean(validTarget && validConsistency && d.name.trim() && d.startDay && d.endDay >= d.startDay && d.startDay >= today
-    && (d.type !== 'commit' || (d.minPct > 0 && d.minPct <= 100)) && !targetAboveDays(d.type, d.target, d.startDay, d.endDay));
+    && (d.type !== 'commit' || (d.minPct > 0 && d.minPct <= 100)) && !targetError);
 }

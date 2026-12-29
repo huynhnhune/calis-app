@@ -8,8 +8,8 @@ import { errorText } from '../../shared/labels';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
 import { Select } from '../../shared/ui/Select';
-import { CHALLENGE_TYPE_NAME, type EditMode, targetAboveDays } from './challengeState';
-import { challengePatch, type ChallengeDraft, draftOf, draftValid } from './challengePatch';
+import { CHALLENGE_TYPE_NAME, type EditMode } from './challengeState';
+import { challengePatch, type ChallengeDraft, draftOf, draftTargetError, draftValid } from './challengePatch';
 
 export function ChallengeEditForm({ c, mode, onClose }: { c: Challenge; mode: EditMode; onClose: () => void }) {
   const today = api.today();
@@ -29,8 +29,9 @@ export function ChallengeEditForm({ c, mode, onClose }: { c: Challenge; mode: Ed
     },
     onError: (e) => setError(errorText(e)),
   });
-  const valid = draftValid(d, opened.mode, today);
-  const targetError = targetAboveDays(d.type, d.target, d.startDay, d.endDay);
+  const openedDraft = draftOf(opened.c);
+  const valid = draftValid(d, opened.mode, today, openedDraft);
+  const targetError = draftTargetError(openedDraft, d);
   const submit = () => {
     const patch = challengePatch(opened.c, d, opened.mode);
     if (Object.keys(patch).length === 0) { onClose(); return; }
