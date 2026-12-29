@@ -237,3 +237,26 @@ test('Cancelled header: the type pill and Đã hủy sit side by side at 320 and
     expect(pills.cancelled.width, `narrower than half the header at ${width}px`).toBeLessThan(pills.headerWidth / 2);
   }
 });
+
+test('Layout: exercise rows on Core 30 ngày keep the dose on one line and the section under the name at 320, 360 and 390px', async ({ page }) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await openAs(page, 'Phi Le', 'group');
+    await openChallenge(page, CORE);
+    await expect(page.locator('.lesson-row').first()).toBeVisible();
+    const rows = await page.evaluate(() => [...document.querySelectorAll('.lesson-row')].map((row) => {
+      const name = row.querySelector('.lesson-name > span:first-child')!.getBoundingClientRect();
+      const section = row.querySelector('.lesson-section')!.getBoundingClientRect();
+      const dose = row.querySelector('.lesson-dose')!;
+      const range = document.createRange();
+      range.selectNodeContents(dose);
+      const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+      return { lines, sectionBelowName: section.top >= name.bottom - 1, doseOnNameLine: Math.abs(dose.getBoundingClientRect().top - name.top) <= 4 };
+    }));
+    expect(rows.length, `rows at ${width}px`).toBeGreaterThan(0);
+    expect(rows.filter((r) => r.lines !== 1), `dose on one line at ${width}px`).toEqual([]);
+    expect(rows.filter((r) => !r.sectionBelowName), `section under name at ${width}px`).toEqual([]);
+    expect(rows.filter((r) => !r.doseOnNameLine), `dose on the name line at ${width}px`).toEqual([]);
+    expect(await overflow(page), `no sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
+  }
+});
