@@ -56,6 +56,7 @@ export function errorText(e: unknown): string {
   if (m.includes('needs a name')) return 'Challenge cần có tên.';
   if (m.includes('end day cannot be before the start day')) return 'Ngày kết thúc không được trước ngày bắt đầu.';
   if (m.includes('minimum rate must be')) return 'Tỉ lệ tối thiểu phải từ 1 đến 100%.';
+  if (m.includes('cannot be more than the days')) return 'Mục tiêu không được lớn hơn số ngày của challenge.';
   if (m.includes("cannot change the leader's level or days")) return 'Chỉ trưởng nhóm đổi được level và lịch của trưởng nhóm.';
   if (m.includes('only the group leader')) return 'Chỉ trưởng nhóm làm được việc này.';
   if (m.includes('expired')) return 'Mã mời đã hết hạn. Nhờ anh Phi Le tạo mã mới.';

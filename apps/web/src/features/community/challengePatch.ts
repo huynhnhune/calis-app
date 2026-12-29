@@ -1,6 +1,6 @@
 // spec: challenges (Only changed fields count, Editing an upcoming challenge, New start day not in the past) — change edit-challenge
 import type { Challenge, ChallengePatch, ChallengeType } from '../../shared/api/types';
-import type { EditMode } from './challengeState';
+import { type EditMode, targetAboveDays } from './challengeState';
 
 export interface ChallengeDraft { name: string; type: ChallengeType; startDay: string; endDay: string; minPct: number; penalty: string;
   target: string; teamTarget: string; exerciseId: string; lessonId: string; description: string; reward: string }
@@ -60,5 +60,5 @@ export function draftValid(d: ChallengeDraft, mode: EditMode, today: string): bo
   const validTarget = !d.teamTarget || d.type !== 'total' || (Number.isInteger(Number(d.teamTarget)) && Number(d.teamTarget) > 0);
   const validConsistency = d.type !== 'consistency' || (Number.isInteger(Number(d.target)) && Number(d.target) > 0);
   return Boolean(validTarget && validConsistency && d.name.trim() && d.startDay && d.endDay >= d.startDay && d.startDay >= today
-    && (d.type !== 'commit' || (d.minPct > 0 && d.minPct <= 100)));
+    && (d.type !== 'commit' || (d.minPct > 0 && d.minPct <= 100)) && !targetAboveDays(d.type, d.target, d.startDay, d.endDay));
 }
