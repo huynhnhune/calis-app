@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-29
+- BR of change `edit-challenge` approved by the stakeholder ("Duyệt"): Q2 keep the before photo, shown on no screen; Q3 refuse the later save (`Challenge vừa được người khác sửa. Mở lại để xem bản mới.`), not the recommended option; Q-C1 cells after the cancel day read `không check-in`; every proposed default accepted. [/decisions/edit-challenge.md](decisions/edit-challenge.md) is now stable.
+- Change `edit-challenge` proposed: the stakeholder noticed a challenge cannot be edited ("ủa, tạo challenge mà không có edit challenge hả") and chose "Sửa + xoá trước" and, for the end day of a running challenge, "Không cho đổi". Leader and vice lead edit and delete before the start, edit only the name, description and reward while it runs, nothing after it ends. Seven open questions in [/decisions/edit-challenge.md](decisions/edit-challenge.md). Scope widened the same day: ""Huỷ challenge", giữ lại dữ liệu và không tính phạt": a running challenge can be cancelled, keeping its data, with no penalty; Q8 (after photo) added.
+
 ## 2026-12-25
 - Change `library-form-fixes` built on `change/library-form-fixes` (merged into `main` on 2026-12-28; the iPhone check is still open): combo rows keep the exercise readable on a phone, the lesson and combo editors name an incomplete row instead of dropping it or sending a wrong number (blank lesson reps were stored as 1), their drafts survive another tab, an e2e check keeps every field at 16px, and a screen that fails no longer blanks the app.
 

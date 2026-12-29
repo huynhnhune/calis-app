@@ -30,6 +30,8 @@ tags: [domain, language]
 | Challenge tích lũy / tiến bộ / kiên trì / cam kết | challenge type `total` / `progress` / `consistency` / `commit` | See [/decisions/commit-challenge.md](../decisions/commit-challenge.md) |
 | Lưới check-in | check-in grid | One cell per day of a commit or consistency challenge, each in one state: `đã check-in`, `không check-in`, `hôm nay, chưa check-in`, `hôm nay, đã check-in`, `chưa tới` (change `challenge-checkin-grid`) |
 | Mục tiêu (số ngày) | consistency target | The number of check-in days a consistency challenge aims for; required when creating one (change `challenge-checkin-grid`) |
+| Sắp tới / đang chạy / đã kết thúc / đã hủy | challenge state upcoming / running / ended / cancelled | By the Vietnam day: before the start day / from the start to the end day / after the end day; cancelled by the leader or vice lead while running, data kept, nobody penalised; decides what may be edited (change `edit-challenge`) |
+| Sửa challenge / Xóa challenge / Hủy challenge | edit / delete / cancel a challenge | The leader's and vice lead's controls on a challenge page; delete only before the start, cancel only while running (change `edit-challenge`) |
 | Mã mời | invite code | Seven-day code for joining the group |
 | Đăng nhập bằng Google | Google sign-in | The only way to sign in (change `google-sign-in`) |
 | Vào nhóm | code entry / join | The screen where a signed-in non-member enters `Mã mời` and `Tên hiển thị` |
