@@ -1362,10 +1362,8 @@ function formChallenge(){
   const exOpts=Object.entries(EX).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');
   return`<form class="card" data-form="challenge">
     <label class="field"><span>Tên challenge</span><input type="text" id="cf-name" placeholder="VD: Tháng 12 – 10.000 Push-up" required></label>
-    <div class="grid2">
-      <label class="field"><span>Loại</span><select id="cf-type"><option value="total">Tích lũy rep</option><option value="progress">Tiến bộ %</option><option value="consistency">Kiên trì (số ngày)</option><option value="commit">Cam kết (ảnh trước/sau)</option></select></label>
-      <label class="field"><span>Bài tập</span><select id="cf-ex">${exOpts}</select></label>
-    </div>
+    <label class="field"><span>Loại</span><select id="cf-type"><option value="total">Tích lũy rep</option><option value="progress">Tiến bộ %</option><option value="consistency">Kiên trì (số ngày)</option><option value="commit">Cam kết (ảnh trước/sau)</option></select></label>
+    <label class="field"><span>Bài tập</span><select id="cf-ex">${exOpts}</select></label>
     <div class="row date-row">
       <label class="field"><span>Bắt đầu</span><input type="date" id="cf-start" value="${off(1)}"></label>
       <label class="field"><span>Kết thúc</span><input type="date" id="cf-end" value="${off(30)}"></label>
@@ -1469,10 +1467,8 @@ function chalEditForm(c){
   return`<div class="card" role="region" aria-label="Sửa challenge"><h3>Sửa challenge</h3>
   <form data-form="chaledit" data-id="${c.id}">
     <label class="field"><span>Tên challenge</span><input type="text" id="ef-name" value="${esc(d.name)}" required></label>
-    <div class="grid2">
-      <div><label class="field"><span>Loại</span><select id="ef-type" ${locked?'disabled':''}>${typeOpts}</select></label>${locked?'<p class="small muted">Đã có người tham gia nên không đổi được loại challenge.</p>':''}</div>
-      <label class="field"><span>Bài tập</span><select id="ef-ex">${exOpts}</select></label>
-    </div>
+    <div><label class="field"><span>Loại</span><select id="ef-type" ${locked?'disabled':''}>${typeOpts}</select></label>${locked?'<p class="small muted">Đã có người tham gia nên không đổi được loại challenge.</p>':''}</div>
+    <label class="field"><span>Bài tập</span><select id="ef-ex">${exOpts}</select></label>
     <div class="row date-row">
       <label class="field"><span>Bắt đầu</span><input type="date" id="ef-start" value="${d.start}" min="${TODAY}"></label>
       <label class="field"><span>Kết thúc</span><input type="date" id="ef-end" value="${d.end}"></label>
