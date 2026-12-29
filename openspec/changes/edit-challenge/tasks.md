@@ -64,7 +64,13 @@
 - [ ] 11.3 QE passed (qe-2)
 - [ ] 11.4 Merged by TL
 
-## 12. Close
-- [ ] 12.1 Integration test passed (qe-1 functional, qe-2 experience, qe-3 breaker; includes the prototype parity run and manual checks M1-M3)
-- [ ] 12.2 Overview, log and UI spec updated
-- [ ] 12.3 Report written and change archived
+## 12. FB-12 · dev-1 · [db] Fix: a rejoin stores the before photo
+- [ ] 12.1 Regression test written and seen failing
+- [ ] 12.2 Fix migration green
+- [ ] 12.3 QE passed (qe-1)
+- [ ] 12.4 Merged by TL
+
+## 13. Close
+- [ ] 13.1 Integration test passed (qe-1 functional, qe-2 experience, qe-3 breaker; includes the prototype parity run and manual checks M1-M3)
+- [ ] 13.2 Overview, log and UI spec updated
+- [ ] 13.3 Report written and change archived
