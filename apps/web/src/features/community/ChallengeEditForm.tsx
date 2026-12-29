@@ -18,23 +18,24 @@ const TYPE_NAME: Record<ChallengeType, string> = {
 export function ChallengeEditForm({ c, mode, onClose }: { c: Challenge; mode: EditMode; onClose: () => void }) {
   const today = api.today();
   const qc = useQueryClient();
-  const lessons = useQuery({ queryKey: ['lessons'], queryFn: () => api.lessons(), enabled: mode === 'upcoming' });
-  const exercises = useQuery({ queryKey: ['exercises'], queryFn: () => api.exercises(), enabled: mode === 'upcoming' });
-  const [d, setD] = useState<ChallengeDraft>(() => draftOf(c));
+  const [opened] = useState(() => ({ c, mode }));
+  const lessons = useQuery({ queryKey: ['lessons'], queryFn: () => api.lessons(), enabled: opened.mode === 'upcoming' });
+  const exercises = useQuery({ queryKey: ['exercises'], queryFn: () => api.exercises(), enabled: opened.mode === 'upcoming' });
+  const [d, setD] = useState<ChallengeDraft>(() => draftOf(opened.c));
   const [error, setError] = useState('');
   const set = (patch: Partial<ChallengeDraft>) => setD((v) => ({ ...v, ...patch }));
   const save = useMutation({
-    mutationFn: (patch: ChallengePatch) => api.updateChallenge(c.id, c.version ?? 0, patch).then((version) => ({ version, patch })),
+    mutationFn: (patch: ChallengePatch) => api.updateChallenge(opened.c.id, opened.c.version ?? 0, patch).then((version) => ({ version, patch })),
     onSuccess: ({ version, patch }) => {
-      qc.setQueryData<Challenge[]>(['challenges'], (old) => old?.map((x) => (x.id === c.id ? { ...x, ...patch, version } : x)));
+      qc.setQueryData<Challenge[]>(['challenges'], (old) => old?.map((x) => (x.id === opened.c.id ? { ...x, ...patch, version } : x)));
       void qc.invalidateQueries({ queryKey: ['challenges'] });
       onClose();
     },
     onError: (e) => setError(errorText(e)),
   });
-  const valid = draftValid(d, mode, today);
+  const valid = draftValid(d, opened.mode, today);
   const submit = () => {
-    const patch = challengePatch(c, d, mode);
+    const patch = challengePatch(opened.c, d, opened.mode);
     if (Object.keys(patch).length === 0) { onClose(); return; }
     setError('');
     save.mutate(patch);
@@ -43,7 +44,7 @@ export function ChallengeEditForm({ c, mode, onClose }: { c: Challenge; mode: Ed
   return (
     <Panel as="section" className="card editor" aria-label="Sửa challenge">
       <h3>Sửa challenge</h3>
-      {mode === 'running' ? (
+      {opened.mode === 'running' ? (
         <>
           <p className="small muted">Challenge đang chạy: chỉ sửa được tên, mô tả và phần thưởng.</p>
           <label className="field"><span>Tên challenge</span><Input value={d.name} onChange={(e) => set({ name: e.target.value })} /></label>
