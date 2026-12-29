@@ -116,11 +116,13 @@ describe('Cancelled challenge page', () => {
   it('New app shows no penalty for a cancelled challenge', async () => {
     h.api = fakeApi(dong);
     vi.mocked(h.api.challenges).mockResolvedValue([thu23({
-      endDay: '2026-11-25', cancelledOn: '2026-11-20', joined: true, progress: cancelledProgress,
+      endDay: '2026-11-25', cancelledOn: '2026-11-20', joined: true, progress: cancelledProgress, penalty: 'Chạy 5 km',
     })]);
     vi.mocked(h.api.challengeDays).mockResolvedValue(days('2026-11-13', 23, [], null));
     openPage('thu23');
     expect(await screen.findByRole('article', { name: 'Thử thách 23 ngày' })).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent('Chạy 5 km');
+    expect(document.body).not.toHaveTextContent('Dưới 96%');
     expect(document.body).not.toHaveTextContent('Hình phạt');
     expect(document.body).not.toHaveTextContent('Chưa đạt');
     expect(document.body).not.toHaveTextContent('Không thể đạt');
