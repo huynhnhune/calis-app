@@ -37,8 +37,8 @@
 ## 7. FB-7 · dev-3 · [db] Database tests: editing rules
 - [ ] 7.1 Tests written (the code exists from FB-1, so they may pass at once)
 - [ ] 7.2 Tests green; a failing test that shows a migration bug reported to the TL
-- [ ] 7.3 QE passed (qe-1)
-- [ ] 7.4 Merged by TL
+- [x] 7.3 QE passed (qe-1)
+- [x] 7.4 Merged by TL
 
 ## 8. FB-8 · dev-1 · [db] Database tests: versions, delete and notifications
 - [ ] 8.1 Tests written (the code exists from FB-1, so they may pass at once)
