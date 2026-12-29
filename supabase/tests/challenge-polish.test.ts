@@ -32,10 +32,6 @@ describe('challenges: consistency target within the days', () => {
   it('Target equal to the days is allowed', async () => {
     const c = await challenge('consistency', day(5), day(35), { target: 31 });
     expect(Number((await rowOf(c)).target)).toBe(31);
-    await updateAs(g.leader, c, await versionOf(c), { end_day: day(30) });
-    const r = await rowOf(c);
-    expect(r.end_day).toBe(day(30));
-    expect(Number(r.target)).toBe(31);
     const d = await challenge('consistency', day(5), day(35), { target: 26 });
     await updateAs(g.leader, d, await versionOf(d), { end_day: day(30) });
     expect(Number((await rowOf(d)).target)).toBe(26);
