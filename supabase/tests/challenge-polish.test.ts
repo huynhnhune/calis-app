@@ -87,4 +87,38 @@ describe('challenges: consistency target within the days', () => {
     await updateAs(g.leader, c, await versionOf(c), { target: 600 });
     expect(Number((await rowOf(c)).target)).toBe(600);
   });
+  it('Older challenge with a larger target keeps it (upcoming, database)', async () => {
+    const [{ id }] = await g.db.admin<{ id: string }>(
+      `insert into public.challenges (group_id, name, type, start_day, end_day, target, created_by)
+       values ($1, 'Cũ', 'consistency', $2, $3, 40, $4) returning id`,
+      [g.id, day(5), day(35), g.leader]);
+    await updateAs(g.leader, id, await versionOf(id), { name: 'Mới' });
+    const r = await rowOf(id);
+    expect(r.name).toBe('Mới');
+    expect(Number(r.target)).toBe(40);
+    const v = await versionOf(id);
+    await rejects(updateAs(g.leader, id, v, { end_day: day(36) }), RULE);
+    expect((await rowOf(id)).end_day).toBe(day(35));
+    expect(Number((await rowOf(id)).target)).toBe(40);
+    expect(await versionOf(id)).toBe(v);
+  });
+
+  it('Database refuses a target above the days for the vice lead', async () => {
+    const dong = await g.member('Đông');
+    await g.db.as(g.leader, `select public.set_vice_lead($1, true)`, [dong]);
+    const c = await challenge('consistency', day(5), day(35), { target: 26 });
+    const v = await versionOf(c);
+    await rejects(updateAs(dong, c, v, { target: 40 }), RULE);
+    expect(Number((await rowOf(c)).target)).toBe(26);
+    expect(await versionOf(c)).toBe(v);
+  });
+
+  it('A member gets the permission error before the target rule', async () => {
+    const m = await g.member('Thành viên');
+    const c = await challenge('consistency', day(5), day(35), { target: 26 });
+    const v = await versionOf(c);
+    await rejects(updateAs(m, c, v, { target: 40 }), 'only the leader can do this');
+    expect(Number((await rowOf(c)).target)).toBe(26);
+    expect(await versionOf(c)).toBe(v);
+  });
 });
