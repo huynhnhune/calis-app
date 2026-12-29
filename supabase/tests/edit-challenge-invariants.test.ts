@@ -1,5 +1,6 @@
 // spec: challenges (Editing an upcoming challenge, Editing a running challenge, Edited by someone else since the form opened, Cancelled challenge is frozen, Cancelled challenge after its end day, Deleting an upcoming challenge) — change edit-challenge
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { rejects } from './harness';
 import { Group, setupGroup } from './fixtures';
 
 const TODAY = '2026-11-26';
@@ -36,7 +37,7 @@ interface Run {
   snaps: Map<string, string>;
   versions: Map<string, number>;
   deleted: { id: string; photos: string[] }[];
-  left: boolean;
+  bodies: Map<string, string>;
   commitAfterLeft: boolean;
 }
 
@@ -134,15 +135,7 @@ async function nextAction(r: Run, n: number): Promise<Action> {
     const photo = r.rnd() < 0.6 ? await newPhoto(r, who) : null;
     return { kind: 'join', run: () => r.g.db.as(who, `select public.join_challenge($1, $2)`, [id, photo]) };
   }
-  if (x < 0.32) {
-    return {
-      kind: 'leave',
-      run: async () => {
-        await r.g.db.as(who, `select public.leave_challenge($1)`, [id]);
-        r.left = true;
-      },
-    };
-  }
+  if (x < 0.32) return { kind: 'leave', run: () => r.g.db.as(who, `select public.leave_challenge($1)`, [id]) };
   if (x < 0.44) {
     const value = 1 + Math.floor(r.rnd() * 10);
     return { kind: 'checkin', run: () => r.g.db.as(who, `select public.log_challenge($1, $2)`, [id, value]) };
@@ -188,12 +181,11 @@ async function runSequences(g: Group, check: Check): Promise<Stats> {
   const becky = await g.member('Becky');
   const r: Run = {
     g, leader: g.leader, dong, leo, becky, rnd: mulberry32(SEED), dayIndex: 0, seq: 0, id: '',
-    photoN: 0, snaps: new Map(), versions: new Map(), deleted: [], left: false, commitAfterLeft: false,
+    photoN: 0, snaps: new Map(), versions: new Map(), deleted: [], bodies: new Map(), commitAfterLeft: false,
   };
   const stats = emptyStats();
   for (let seq = 0; seq < SEQUENCES; seq++) {
     r.seq = seq;
-    r.left = false;
     r.commitAfterLeft = false;
     const start = r.dayIndex + Math.floor(r.rnd() * 4);
     const len = 3 + Math.floor(r.rnd() * 6);
@@ -299,8 +291,11 @@ async function i5(r: Run) {
 
 async function i6(r: Run, ev: Ev) {
   if (ev.staleName && !ev.refused) throw new Error('an older version that changes the name was stored');
-  const rows = await r.g.db.admin<{ id: string; version: number }>(`select id, version from public.challenges`);
-  for (const { id, version: now } of rows) {
+  const rows = await r.g.db.admin<{ id: string; version: number; body: string }>(
+    `select id, version, (to_jsonb(challenges) - 'version' - 'cancelled_on' - 'cancelled_by')::text as body from public.challenges`);
+  for (const { id, version: now, body } of rows) {
+    const prevBody = r.bodies.get(id);
+    r.bodies.set(id, body);
     const prev = r.versions.get(id);
     if (prev === undefined) {
       r.versions.set(id, now);
@@ -310,6 +305,9 @@ async function i6(r: Run, ev: Ev) {
     const editSaved = (ev.kind === 'edit' || ev.kind === 'double') && !ev.refused;
     if (delta !== 0 && !(delta === 1 && editSaved)) {
       throw new Error(`version of ${id} moved from ${prev} to ${now} on ${ev.kind}`);
+    }
+    if (editSaved && prevBody !== undefined && prevBody !== body && delta !== 1) {
+      throw new Error(`an accepted edit changed ${id} but its version moved by ${delta}, not 1`);
     }
     r.versions.set(id, now);
   }
@@ -353,6 +351,33 @@ describe('Invariants: edit-challenge', () => {
       `select public.add_photo('challenge_before', $1, null, null) as photo`, [`${g.id}/${leo}/scripted.jpg`]);
     await g.db.as(leo, `select public.join_challenge($1, $2)`, [id, photo]);
     await i1({ g } as unknown as Run);
+  }, TIMEOUT);
+
+  it('I1: A participant of a commit challenge always has a before photo. (join, type to commit with an active member)', async () => {
+    const leo = await g.member('Leo');
+    const [{ id }] = await g.db.as<{ id: string }>(g.leader, `select public.create_challenge($1::jsonb) as id`,
+      [JSON.stringify({ name: 'Seq lock', type: 'consistency', target: 2, start_day: day(5), end_day: day(20) })]);
+    await g.db.as(leo, `select public.join_challenge($1, null)`, [id]);
+    const [{ version }] = await g.db.admin<{ version: number }>(`select version from public.challenges where id = $1`, [id]);
+    await g.db.as(g.leader, `select public.update_challenge($1, $2, $3::jsonb)`, [id, version, JSON.stringify({ type: 'commit' })])
+      .catch(() => undefined);
+    await i1({ g } as unknown as Run);
+  }, TIMEOUT);
+
+  it('I3: A cancelled challenge never changes again: a second cancel is refused, also on the same day (database)', async () => {
+    const [{ id }] = await g.db.as<{ id: string }>(g.leader, `select public.create_challenge($1::jsonb) as id`,
+      [JSON.stringify({ name: 'Cancel twice', type: 'total', target: 5, start_day: day(-2), end_day: day(10) })]);
+    await g.db.as(g.leader, `select public.cancel_challenge($1)`, [id]);
+    await rejects(g.db.as(g.leader, `select public.cancel_challenge($1)`, [id]), /this challenge was cancelled/);
+  }, TIMEOUT);
+
+  it('I3: A cancelled challenge never changes again: a check-in after the cancel is refused (database)', async () => {
+    const leo = await g.member('Leo');
+    const [{ id }] = await g.db.as<{ id: string }>(g.leader, `select public.create_challenge($1::jsonb) as id`,
+      [JSON.stringify({ name: 'Check in after cancel', type: 'total', target: 5, start_day: day(-2), end_day: day(10) })]);
+    await g.db.as(leo, `select public.join_challenge($1, null)`, [id]);
+    await g.db.as(g.leader, `select public.cancel_challenge($1)`, [id]);
+    await rejects(g.db.as(leo, `select public.log_challenge($1, 1)`, [id]), /this challenge was cancelled/);
   }, TIMEOUT);
 
   it('generator reaches the interesting events', async () => {
