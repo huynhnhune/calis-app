@@ -1,9 +1,12 @@
 // spec: challenges (Who edits and deletes challenges, Editing an upcoming challenge, Only changed fields count, New start day not in the past, Editing a running challenge, Edited by someone else since the form opened, Cancelling while others act, Unsaved challenge edits) — change edit-challenge
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { ChakraProvider } from '@chakra-ui/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, phi } from '../../test/fakeApi';
 import { renderWithQuery } from '../../test/render';
+import { system } from '../../shared/ui/theme';
 import type { Api, Challenge } from '../../shared/api/types';
 import { ChallengeEditForm } from './ChallengeEditForm';
 
@@ -21,6 +24,16 @@ const base = (patch: Partial<Challenge> = {}): Challenge => ({
 const core = (patch: Partial<Challenge> = {}): Challenge => base({
   id: 'core', name: 'Core 30 ngày', type: 'commit', startDay: '2026-11-20', endDay: '2026-12-19', target: null, minRate: 0.75, participants: 3, ...patch,
 });
+
+function renderLive(c: Challenge, mode: 'upcoming' | 'running' = 'upcoming') {
+  const onClose = vi.fn();
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const tree = (next: Challenge, m: 'upcoming' | 'running') => (
+    <ChakraProvider value={system}><QueryClientProvider client={client}><ChallengeEditForm c={next} mode={m} onClose={onClose} /></QueryClientProvider></ChakraProvider>
+  );
+  const view = render(tree(c, mode));
+  return { onClose, rerender: (next: Challenge, m: 'upcoming' | 'running' = mode) => view.rerender(tree(next, m)) };
+}
 
 function renderForm(c: Challenge, mode: 'upcoming' | 'running' = 'upcoming') {
   const onClose = vi.fn();
@@ -136,5 +149,38 @@ describe('ChallengeEditForm', () => {
     await user.click(screen.getByRole('button', { name: 'Hủy' }));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(h.api.updateChallenge).not.toHaveBeenCalled();
+  });
+
+  describe('the form keeps what it opened with', () => {
+    it('Save sends the version the form opened with', async () => {
+      const user = userEvent.setup();
+      const { rerender } = renderLive(base());
+      rerender(base({ version: 4, name: 'Đổi bởi người khác' }));
+      await user.clear(screen.getByLabelText('Tên challenge'));
+      await user.type(screen.getByLabelText('Tên challenge'), 'Mới');
+      await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+      await waitFor(() => expect(h.api.updateChallenge).toHaveBeenCalled());
+      expect(h.api.updateChallenge).toHaveBeenCalledWith('c1', 3, { name: 'Mới' });
+    });
+    it('An unrelated change by the other editor is not sent back', async () => {
+      const user = userEvent.setup();
+      const { rerender } = renderLive(base());
+      rerender(base({ description: 'Mô tả của người khác' }));
+      await user.clear(screen.getByLabelText('Tên challenge'));
+      await user.type(screen.getByLabelText('Tên challenge'), 'Mới');
+      await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+      await waitFor(() => expect(h.api.updateChallenge).toHaveBeenCalled());
+      expect(vi.mocked(h.api.updateChallenge).mock.calls[0][2]).toEqual({ name: 'Mới' });
+    });
+    it('The mode stays as it opened when the challenge starts', async () => {
+      const user = userEvent.setup();
+      const { rerender } = renderLive(base());
+      fireEvent.change(screen.getByLabelText('Bắt đầu'), { target: { value: '2026-12-10' } });
+      rerender(base(), 'running');
+      expect(screen.getByLabelText('Bắt đầu')).toHaveValue('2026-12-10');
+      await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+      await waitFor(() => expect(h.api.updateChallenge).toHaveBeenCalled());
+      expect(vi.mocked(h.api.updateChallenge).mock.calls[0][2]).toEqual(expect.objectContaining({ startDay: '2026-12-10' }));
+    });
   });
 });
