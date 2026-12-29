@@ -1427,11 +1427,11 @@ function cancelledLine(c){return isCancelled(c)?'<p class="small muted">Dữ li�
 function cancelledPill(c){return isCancelled(c)?'<span class="pill">Đã hủy</span>':''}
 function chalMode(c){return cStatus(c)==='soon'?'upcoming':'running'}
 function leadActions(c){const st=cStatus(c);return{edit:st==='soon'||st==='live',canDelete:st==='soon',canCancel:st==='live'}}
-function draftOf(c){return{name:c.name,desc:c.desc||'',reward:c.reward||'',type:c.type,ex:c.ex||Object.keys(EX)[0],start:c.start,end:c.end,target:c.target||0,team:c.team||0,minRate:Math.round((c.minRate||.75)*100),penalty:c.penalty||'',lesson:c.lesson||(S.lessons[0]||{}).id,participants:[...c.participants]}}
+function draftOf(c){return{name:c.name,desc:c.desc||'',reward:c.reward||'',type:c.type,ex:c.ex||Object.keys(EX)[0],start:c.start,end:c.end,target:c.target||0,team:c.team||0,minRate:Math.round((c.minRate||.75)*100),penalty:c.penalty||'',lesson:c.lesson||(S.lessons[0]||{}).id}}
 function readChalDraft(mode){
   const base={name:val('ef-name'),desc:val('ef-desc'),reward:val('ef-reward')};
   if(mode==='running')return base;
-  return{...base,type:val('ef-type'),ex:val('ef-ex'),start:val('ef-start'),end:val('ef-end'),target:val('ef-target'),team:val('ef-team'),minRate:val('ef-min'),penalty:val('ef-penalty'),lesson:val('ef-lesson'),participants:S.members.filter(x=>document.getElementById('ef-p-'+x.id).checked).map(x=>x.id)};
+  return{...base,type:val('ef-type'),ex:val('ef-ex'),start:val('ef-start'),end:val('ef-end'),target:val('ef-target'),team:val('ef-team'),minRate:val('ef-min'),penalty:val('ef-penalty'),lesson:val('ef-lesson')};
 }
 function leadControls(c){
   if(!isLeader())return'';
@@ -1473,7 +1473,6 @@ function chalEditForm(c){
       <label class="field"><span>Mục tiêu cả nhóm</span><input type="number" id="ef-team" min="0" value="${d.team}"></label>
       <label class="field"><span>Luật và mô tả</span><textarea id="ef-desc">${esc(d.desc)}</textarea></label>
       <label class="field"><span>Phần thưởng</span><input type="text" id="ef-reward" value="${esc(d.reward)}"></label>
-      <div class="field"><span>Người tham gia (mặc định cả nhóm)</span><div class="checks">${S.members.map(m=>`<label><input type="checkbox" id="ef-p-${m.id}" ${d.participants.includes(m.id)?'checked':''}>${esc(m.name)}</label>`).join('')}</div></div>
     </div></details>
     ${err}${buttons}
   </form></div>`;
@@ -1488,8 +1487,7 @@ function saveChalEdit(f){
     const type=c.participants.length?c.type:d.type,isC=type==='commit';
     if(!d.start||!d.end||d.end<d.start){ui.err='Ngày kết thúc phải sau ngày bắt đầu.';return}
     if(type==='consistency'&&!(Number.isInteger(+d.target)&&+d.target>0)){ui.err='Challenge chăm chỉ cần mục tiêu là số ngày nguyên lớn hơn 0.';return}
-    const progress={};d.participants.forEach(id=>progress[id]=c.progress[id]||(isC?{v:0,days:[],last:null}:{b:0,v:0,last:null}));
-    patch={...patch,type,ex:type==='consistency'||isC?null:d.ex,start:d.start,end:d.end,target:+d.target||0,team:type==='total'?(+d.team||0):0,participants:d.participants,progress};
+    patch={...patch,type,ex:type==='consistency'||isC?null:d.ex,start:d.start,end:d.end,target:+d.target||0,team:type==='total'?(+d.team||0):0};
     if(isC)patch={...patch,minRate:Math.min(100,Math.max(10,+d.minRate||75))/100,penalty:d.penalty,lesson:d.lesson};
   }
   const changed=Object.keys(patch).some(k=>JSON.stringify(patch[k])!==JSON.stringify(c[k]));
