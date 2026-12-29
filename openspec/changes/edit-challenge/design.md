@@ -335,6 +335,9 @@ Buttons row (`div.row`):
 - **Hidden when cancelled:** the join section, `Check-in hôm nay`, `Ghi`, `Rời challenge` and the after-photo picker.
 - **Still shown:** the grid, the ranking, `Ảnh cam kết của thành viên` and the team progress.
 
+### Exercise rows and header pills (added at FB-11, stakeholder's request)
+On the challenge page each exercise row puts the section under the name and the dose (`2x30s`) never wraps (`.challenge-ex*` classes in `app.css`; mirrored in the prototype and the demo). The type pill and the `Đã hủy` pill sit side by side in one `div.row` of the header. UI rule, recorded in `docs/ui-spec.md` at the close: a value with its unit never wraps.
+
 ### Seed and trial data
 
 None. The trial seed already has every state the e2e needs, reached through the real functions:

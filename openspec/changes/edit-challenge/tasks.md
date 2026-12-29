@@ -61,8 +61,8 @@
 ## 11. FB-11 · dev-1 · [ui][e2e] Mount the leader controls and the end-to-end journeys
 - [ ] 11.1 Tests written and seen failing
 - [ ] 11.2 Implementation green
-- [ ] 11.3 QE passed (qe-2)
-- [ ] 11.4 Merged by TL
+- [x] 11.3 QE passed (qe-2)
+- [x] 11.4 Merged by TL
 
 ## 12. FB-12 · dev-1 · [db] Fix: a rejoin stores the before photo
 - [ ] 12.1 Regression test written and seen failing
