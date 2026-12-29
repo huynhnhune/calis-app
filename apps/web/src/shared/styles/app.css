@@ -414,6 +414,10 @@ button.crew-person { cursor: pointer; }
 .ls-it, .log-it { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-body); line-height: var(--lh-body); padding: 3px 0; border-bottom: 1px dashed var(--line); }
 .ls-it:last-child, .log-it:last-child { border-bottom: 0; }
 .ls-it small { font-size: var(--fs-small); }
+.lesson-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); }
+.lesson-name { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.lesson-section { font-size: var(--fs-small); }
+.lesson-dose { white-space: nowrap; flex-shrink: 0; }
 .ls-it b { font-size: var(--fs-title); line-height: var(--lh-title); white-space: nowrap; }
 .log { display: flex; flex-direction: column; }
 .log-it { gap: var(--sp-2); align-items: baseline; padding-block: 5px; }

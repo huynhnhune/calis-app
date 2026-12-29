@@ -125,8 +125,8 @@ function ChallengeCard({ c, onDeleted }: { c: Challenge; onDeleted: () => void }
       <ChallengeLeadControls key={c.id} c={c} onDeleted={onDeleted} />
       {commit && lesson && <Panel as="section" className="card">
         <div className="sec-h"><h3>Bài tập của challenge</h3>{lesson.name !== c.name && <span className="small muted">{lesson.name}</span>}</div>
-        {lesson.items.map((item) => <div key={item.position} className="sec-h">
-          <span>{item.name} <small className="muted">{SECTION_NAME[item.section]}</small></span><b>{dose(item)}</b>
+        {lesson.items.map((item) => <div key={item.position} className="lesson-row">
+          <span className="lesson-name"><span>{item.name}</span><small className="lesson-section muted">{SECTION_NAME[item.section]}</small></span><b className="lesson-dose">{dose(item)}</b>
         </div>)}
         {lesson.note && <p className="small lesson-note">{lesson.note}</p>}
       </Panel>}
