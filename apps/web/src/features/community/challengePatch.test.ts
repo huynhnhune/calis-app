@@ -27,21 +27,21 @@ describe('challengePatch', () => {
   });
   it('Form refuses a blank name (draftValid)', () => {
     const d = { ...draftOf(saved), name: '   ' };
-    expect(draftValid(d, 'running', today)).toBe(false);
-    expect(draftValid(d, 'upcoming', today)).toBe(false);
+    expect(draftValid(d, 'running', today, draftOf(saved))).toBe(false);
+    expect(draftValid(d, 'upcoming', today, draftOf(saved))).toBe(false);
   });
   it('Form refuses a start day in the past (draftValid)', () => {
-    expect(draftValid({ ...draftOf(saved), startDay: '2026-11-25' }, 'upcoming', today)).toBe(false);
-    expect(draftValid({ ...draftOf(saved), startDay: today }, 'upcoming', today)).toBe(true);
+    expect(draftValid({ ...draftOf(saved), startDay: '2026-11-25' }, 'upcoming', today, draftOf(saved))).toBe(false);
+    expect(draftValid({ ...draftOf(saved), startDay: today }, 'upcoming', today, draftOf(saved))).toBe(true);
   });
   it('Edit form refuses a wrong consistency target (draftValid)', () => {
     for (const target of ['', '0', '2.5']) {
-      expect(draftValid({ ...draftOf(saved), target }, 'upcoming', today)).toBe(false);
+      expect(draftValid({ ...draftOf(saved), target }, 'upcoming', today, draftOf(saved))).toBe(false);
     }
-    expect(draftValid({ ...draftOf(saved), target: '26' }, 'upcoming', today)).toBe(true);
+    expect(draftValid({ ...draftOf(saved), target: '26' }, 'upcoming', today, draftOf(saved))).toBe(true);
   });
   it('Edit form refuses an end before the start (draftValid)', () => {
-    expect(draftValid({ ...draftOf(saved), endDay: '2026-12-01' }, 'upcoming', today)).toBe(false);
+    expect(draftValid({ ...draftOf(saved), endDay: '2026-12-01' }, 'upcoming', today, draftOf(saved))).toBe(false);
   });
   it('Unchanged locked field sent with its saved value (patch): an unchanged field is not in the patch', () => {
     const d = { ...draftOf(saved), name: 'Không bỏ buổi B' };
@@ -54,11 +54,11 @@ describe('challengePatch', () => {
 describe("Consistency target within the challenge's days", () => {
   it('draftValid refuses a consistency target above the days', () => {
     const d = { ...draftOf(saved), endDay: '2026-12-22', target: '26' };
-    expect(draftValid(d, 'upcoming', today)).toBe(false);
+    expect(draftValid(d, 'upcoming', today, draftOf(saved))).toBe(false);
   });
   it('draftValid allows a target equal to the days', () => {
     const d = { ...draftOf(saved), endDay: '2026-12-22', target: '20' };
-    expect(draftValid(d, 'upcoming', today)).toBe(true);
+    expect(draftValid(d, 'upcoming', today, draftOf(saved))).toBe(true);
   });
 });
 

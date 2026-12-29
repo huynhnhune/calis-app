@@ -61,11 +61,11 @@ export function draftTargetError(opened: ChallengeDraft, d: ChallengeDraft): str
   return unchanged ? null : targetAboveDays(d.type, d.target, d.startDay, d.endDay);
 }
 
-export function draftValid(d: ChallengeDraft, mode: EditMode, today: string, opened?: ChallengeDraft): boolean {
+export function draftValid(d: ChallengeDraft, mode: EditMode, today: string, opened: ChallengeDraft): boolean {
   if (mode === 'running') return d.name.trim() !== '';
   const validTarget = !d.teamTarget || d.type !== 'total' || (Number.isInteger(Number(d.teamTarget)) && Number(d.teamTarget) > 0);
   const validConsistency = d.type !== 'consistency' || (Number.isInteger(Number(d.target)) && Number(d.target) > 0);
-  const targetError = opened ? draftTargetError(opened, d) : targetAboveDays(d.type, d.target, d.startDay, d.endDay);
+  const targetError = draftTargetError(opened, d);
   return Boolean(validTarget && validConsistency && d.name.trim() && d.startDay && d.endDay >= d.startDay && d.startDay >= today
     && (d.type !== 'commit' || (d.minPct > 0 && d.minPct <= 100)) && !targetError);
 }
