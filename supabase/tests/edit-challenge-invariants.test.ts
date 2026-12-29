@@ -79,7 +79,7 @@ async function newPhoto(r: Run, u: string): Promise<string> {
 
 async function create(r: Run, type: string, start: number, end: number): Promise<string> {
   const extra = type === 'commit' ? { min_rate: 0.75 }
-    : type === 'consistency' ? { target: 2 + Math.floor(r.rnd() * 4) }
+    : type === 'consistency' ? { target: Math.min(2 + Math.floor(r.rnd() * 4), end - start + 1) }
     : type === 'total' ? { target: 100 } : {};
   const [{ id }] = await r.g.db.as<{ id: string }>(r.leader, `select public.create_challenge($1::jsonb) as id`,
     [JSON.stringify({ name: `Seq ${r.seq}`, type, start_day: day(start), end_day: day(end), ...extra })]);
