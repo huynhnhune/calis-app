@@ -245,3 +245,31 @@ describe('Requirement: Saving after the challenge changed', () => {
     expect(await versionOf(id)).toBe(v);
   });
 });
+
+describe('Requirement: Editing an upcoming challenge', () => {
+  it('Rejoin after leave and a type change to commit stores the before photo (database)', async () => {
+    const id = await challenge('consistency', day(5), day(20), { target: 2 });
+    const leo = await g.member('Leo');
+    await g.db.as(leo, `select public.join_challenge($1, null)`, [id]);
+    await g.db.as(leo, `select public.leave_challenge($1)`, [id]);
+    await update(g.leader, id, (await versionOf(id))!, { type: 'commit' });
+    const photo = await beforePhoto(leo);
+    await g.db.as(leo, `select public.join_challenge($1, $2)`, [id, photo]);
+    const [member] = await g.db.admin<{ before_photo: string | null; left_at: string | null }>(
+      `select before_photo, left_at from public.challenge_members where challenge_id = $1 and user_id = $2`, [id, leo]);
+    expect(member?.before_photo).toBe(photo);
+    expect(member?.left_at).toBeNull();
+  });
+
+  it('Rejoin by an active participant never replaces the before photo (database)', async () => {
+    const id = await challenge('commit', day(5), day(20), { min_rate: 0.75 });
+    const leo = await g.member('Leo');
+    const photoA = await beforePhoto(leo);
+    await g.db.as(leo, `select public.join_challenge($1, $2)`, [id, photoA]);
+    const photoB = await beforePhoto(leo);
+    await g.db.as(leo, `select public.join_challenge($1, $2)`, [id, photoB]);
+    const [member] = await g.db.admin<{ before_photo: string | null }>(
+      `select before_photo from public.challenge_members where challenge_id = $1 and user_id = $2`, [id, leo]);
+    expect(member?.before_photo).toBe(photoA);
+  });
+});
