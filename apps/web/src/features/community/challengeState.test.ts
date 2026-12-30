@@ -1,7 +1,7 @@
 // spec: challenges (Cancelled challenge in the list and on its page, Cancelled challenge after its end day) — change edit-challenge
 // spec: challenges (Consistency target within the challenge's days) — change challenge-polish
 import { describe, expect, it } from 'vitest';
-import { challengeStatus, daysInclusive, isCancelled, leadActions, targetAboveDays } from './challengeState';
+import { challengeStatus, daysInclusive, entryLimitError, isCancelled, leadActions, targetAboveDays } from './challengeState';
 
 const range = { startDay: '2026-12-10', endDay: '2026-12-20' };
 const today = '2026-12-15';
@@ -66,5 +66,16 @@ describe("Consistency target within the challenge's days", () => {
   });
   it('targetAboveDays ignores other types', () => {
     expect(targetAboveDays('total', '26', '2026-12-03', '2026-12-22')).toBeNull();
+  });
+});
+
+describe('One entry takes at most 10.000', () => {
+  it('entryLimitError is null at 10000 and names the limit above it', () => {
+    expect(entryLimitError('10000')).toBeNull();
+    expect(entryLimitError('10001')).toBe('Mỗi lần ghi tối đa 10.000 rep.');
+  });
+  it('entryLimitError is null for an empty or non-numeric text', () => {
+    expect(entryLimitError('')).toBeNull();
+    expect(entryLimitError('abc')).toBeNull();
   });
 });

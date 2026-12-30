@@ -65,3 +65,9 @@ describe("Consistency target within the challenge's days", () => {
     }
   });
 });
+
+describe('errorText: entry limit', () => {
+  it('errorText: one entry takes at most 10000 gives Mỗi lần ghi tối đa 10.000 rep.', () => {
+    expect(msg('one entry takes at most 10000')).toBe('Mỗi lần ghi tối đa 10.000 rep.');
+  });
+});
