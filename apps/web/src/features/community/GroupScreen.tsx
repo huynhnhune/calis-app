@@ -5,7 +5,7 @@ import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
 import { addDays, dayLabel } from '@calis/domain';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../../shared/api';
 import type { Emoji, Photo } from '../../shared/api/types';
 import { Avatar } from '../../shared/Avatar';
@@ -175,13 +175,14 @@ function PhotoPost({ label }: { label: string }) {
     return () => URL.revokeObjectURL(url);
   }, [file]);
   const [error, setError] = useState('');
+  const posting = useRef<File | null>(null);
   const post = useMutation({
     mutationFn: (f: File) => api.uploadPhoto(sessionId ? 'session' : 'album', f, caption.trim(), sessionId || null),
     onSuccess: () => {
       setFile(null); setCaption(''); setSessionId(''); setError('');
       return Promise.all([qc.invalidateQueries({ queryKey: ['album'] }), qc.invalidateQueries({ queryKey: ['feed'] })]);
     },
-    onError: (e) => setError(errorText(e)),
+    onError: (e) => { posting.current = null; setError(errorText(e)); },
   });
   if (!file) return <PhotoPicker label={label} onPick={setFile} className="btn block" />;
   return (
@@ -196,7 +197,7 @@ function PhotoPost({ label }: { label: string }) {
       </label>
       {error && <p className="err" role="alert">{error}</p>}
       <div className="row">
-        <ActionButton type="button" className="btn pri" disabled={post.isPending} onClick={() => post.mutate(file)}>{post.isPending ? 'Đang tải lên…' : 'Đăng ảnh'}</ActionButton>
+        <ActionButton type="button" className="btn pri" disabled={post.isPending} onClick={() => { if (posting.current === file) return; posting.current = file; post.mutate(file); }}>{post.isPending ? 'Đang tải lên…' : 'Đăng ảnh'}</ActionButton>
         <ActionButton type="button" className="btn" onClick={() => { setFile(null); setSessionId(''); }}>Hủy</ActionButton>
       </div>
     </Panel>
