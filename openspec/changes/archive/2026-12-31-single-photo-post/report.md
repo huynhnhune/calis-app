@@ -1,5 +1,5 @@
 # Report: single-photo-post
-Date: 2026-12-31 · Branch: change/single-photo-post (cut from 51bc18c, main 7d2e987 merged in) · Result: ⚠️ work left: final suite pending; not merged into `main`, not pushed
+Date: 2026-12-31 · Branch: change/single-photo-post (cut from 51bc18c, main 7d2e987 merged in) · Result: ✅ merged into `main` and pushed on 2026-12-31 (web deploy)
 Models: Team Lead Opus 5.6 · PO none (fast lane, the stakeholder's sentence is the BR) · SA none · TL Sonnet 5.5 medium · dev Haiku 5.5 low · QE Haiku 5.5 low · overrides: none known (models from the agent definitions)
 
 ## What users see change
@@ -27,7 +27,7 @@ Approval: the stakeholder's own words, "sửa luôn lỗi bấm đúp đăng ả
 ## Testing (QE)
 - FB-1: 26/26 tests in 3 files, 3/3 scenarios. Red run before the fix: the two double-tap tests failed with `uploadPhoto` called 2 times instead of 1.
 - Real browser, trial mode, 360 px: a double-click on the fixed code adds 1 photo in the Album and 1 post on Bảng tin; on the unfixed code it added 2 in each. Not checked: the `Hủy` path.
-- `npm run check` on the final code: pending (the Team Lead fills it in).
+- Final suite: `npm run check` exit 0 (web 407/407 in 42 files, domain 22/22, database 289/289 in 23 files, type check green), Playwright 69/69 with 3 workers; 2026-12-31 19:11 to 19:13 on 7d24738, whose app code is what was merged.
 
 ## Review and merge (TL)
 - The diff matches the card (4 insertions, 3 deletions in `GroupScreen.tsx`, plus the new test file).
@@ -39,5 +39,5 @@ Approval: the stakeholder's own words, "sửa luôn lỗi bấm đúp đăng ả
 - The iPhone app gets the fix in the first build after 0.5.2 (4); none is planned.
 
 ## Decisions for you
-- Merge change/single-photo-post into main and push (web deploy): approved in your words "sửa xong thì deploy lên web luôn", after a green suite; not done yet. No migration.
+- Merge change/single-photo-post into main and push (web deploy): approved in your words "sửa xong thì deploy lên web luôn", after a green suite; done on 2026-12-31. No migration.
 - Fix the other buttons in a separate change?
