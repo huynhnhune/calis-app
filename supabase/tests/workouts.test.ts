@@ -27,6 +27,21 @@ describe('workout-library', () => {
     });
   });
 
+  describe('Requirement: Chin-up, Kettlebell swing, Squat jump and Sit-up are in the exercise list', () => {
+    it('Leader finds the four new exercises in the workout editor', async () => {
+      const rows = await g.db.as<{ id: string; name: string; unit: string }>(g.leader,
+        `select id, name, unit from public.exercises where id in ('chinup','kb_swing','squat_jump','situp') order by id`);
+      expect(rows).toEqual([
+        { id: 'chinup', name: 'Chin-up', unit: 'rep' },
+        { id: 'kb_swing', name: 'Kettlebell swing', unit: 'rep' },
+        { id: 'situp', name: 'Sit-up', unit: 'rep' },
+        { id: 'squat_jump', name: 'Squat jump', unit: 'rep' },
+      ]);
+      expect(await assign({ level: 'base' }, ['2026-11-27'],
+        items([['main', 'chinup', 3, 5], ['main', 'kb_swing', 3, 10], ['main', 'squat_jump', 3, 10], ['main', 'situp', 3, 20]]))).toBe(1);
+    });
+  });
+
   describe('Requirement: Combos', () => {
     it('5md', async () => {
       const [{ id }] = await g.db.as<{ id: string }>(g.leader,
