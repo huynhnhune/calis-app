@@ -27,6 +27,8 @@ tags: [domain, language]
 | Bỏ qua | skip | Not doing one exercise, always with a reason |
 | Hoàn thành | complete | Finishing the day's workout; snapshots it |
 | Nhắc | poke | A nudge to someone who has not confirmed today |
+| Ảnh phóng to | enlarged photo view | The dialog that opens a group photo from the Album tab, Bảng tin or the group cover |
+| Tải về | download a photo | Saves a group photo to the device as the stored JPEG (change `photo-download`) |
 | Challenge tích lũy / tiến bộ / kiên trì / cam kết | challenge type `total` / `progress` / `consistency` / `commit` | See [/decisions/commit-challenge.md](../decisions/commit-challenge.md) |
 | Lưới check-in | check-in grid | One cell per day of a commit or consistency challenge, each in one state: `đã check-in`, `không check-in`, `hôm nay, chưa check-in`, `hôm nay, đã check-in`, `chưa tới` (change `challenge-checkin-grid`) |
 | Mục tiêu (số ngày) | consistency target | The number of check-in days a consistency challenge aims for; required when creating one (change `challenge-checkin-grid`) |
