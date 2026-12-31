@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { ConfirmDialog } from './ui/ConfirmDialog';
 import { ActionButton } from './ui/ActionButton';
 import { downloadErrorText, photoFileName, savePhotoFile } from './savePhoto';
@@ -8,6 +8,7 @@ import { leads } from './roles';
 import { errorText } from './labels';
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
+import { useOnceMutation } from './useOnceMutation';
 import type { Photo, PhotoKind } from './api/types';
 
 /** An image behind a one-hour signed link (cached for 50 minutes). */
@@ -35,7 +36,7 @@ export function PhotoDialog({ photo, onClose }: { photo: Photo; onClose: () => v
   const [saving, setSaving] = useState(false);
   const [downloadError, setDownloadError] = useState('');
   const savingRef = useRef(false);
-  const remove = useMutation({
+  const remove = useOnceMutation({
     mutationFn: () => api.deleteGroupPhoto(photo.id),
     onSuccess: async () => { onClose(); await qc.invalidateQueries(); },
   });

@@ -4,13 +4,14 @@ import { ViewTabs } from '../../shared/ui/ViewTabs';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
 import { addDays, dayLabel } from '@calis/domain';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { api } from '../../shared/api';
 import type { Emoji, Photo } from '../../shared/api/types';
 import { Avatar } from '../../shared/Avatar';
 import { EMOJI, ago, errorText, feedText } from '../../shared/labels';
 import { PhotoDialog, PhotoImg, PhotoPicker } from '../../shared/PhotoParts';
+import { useOnceMutation } from '../../shared/useOnceMutation';
 import { useMe } from '../../shared/useMe';
 import { leads } from '../../shared/roles';
 import { Challenges } from './Challenges';
@@ -46,7 +47,7 @@ function GroupCover() {
   const roster = useQuery({ queryKey: ['roster', today], queryFn: () => api.roster(today) });
   const cover = useQuery({ queryKey: ['group-cover'], queryFn: () => api.groupCover() });
   const [error, setError] = useState('');
-  const upload = useMutation({
+  const upload = useOnceMutation({
     mutationFn: (file: File) => api.uploadPhoto('cover', file, '', null),
     onSuccess: () => { setError(''); return qc.invalidateQueries({ queryKey: ['group-cover'] }); },
     onError: (e) => setError(errorText(e)),
@@ -95,7 +96,7 @@ function Feed() {
   const photos = useQuery({ queryKey: ['album'], queryFn: () => api.album() });
   const [viewPhoto, setViewPhoto] = useState<Photo | null>(null);
   const feed = useQuery({ queryKey: ['feed'], queryFn: () => api.feed() });
-  const react = useMutation({ mutationFn: (v: { id: string; emoji: Emoji }) => api.toggleReaction(v.id, v.emoji), onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }) });
+  const react = useOnceMutation({ key: ({ id, emoji }: { id: string; emoji: Emoji }) => `${id}:${emoji}`, mutationFn: (v: { id: string; emoji: Emoji }) => api.toggleReaction(v.id, v.emoji), onSuccess: () => qc.invalidateQueries({ queryKey: ['feed'] }) });
   const [open, setOpen] = useState<string | null>(null);
   return (
     <>
@@ -141,7 +142,8 @@ function Comments({ eventId, comments }: { eventId: string; comments: Array<{ na
   const qc = useQueryClient();
   const [text, setText] = useState('');
   const [error, setError] = useState('');
-  const add = useMutation({
+  const add = useOnceMutation({
+    key: (body: string) => body,
     mutationFn: (body: string) => api.addComment(eventId, body),
     onSuccess: () => { setText(''); setError(''); return qc.invalidateQueries({ queryKey: ['feed'] }); },
     onError: (e) => setError(errorText(e)),
@@ -175,14 +177,13 @@ function PhotoPost({ label }: { label: string }) {
     return () => URL.revokeObjectURL(url);
   }, [file]);
   const [error, setError] = useState('');
-  const posting = useRef<File | null>(null);
-  const post = useMutation({
+  const post = useOnceMutation({
     mutationFn: (f: File) => api.uploadPhoto(sessionId ? 'session' : 'album', f, caption.trim(), sessionId || null),
     onSuccess: () => {
       setFile(null); setCaption(''); setSessionId(''); setError('');
       return Promise.all([qc.invalidateQueries({ queryKey: ['album'] }), qc.invalidateQueries({ queryKey: ['feed'] })]);
     },
-    onError: (e) => { posting.current = null; setError(errorText(e)); },
+    onError: (e) => setError(errorText(e)),
   });
   if (!file) return <PhotoPicker label={label} onPick={setFile} className="btn block" />;
   return (
@@ -197,7 +198,7 @@ function PhotoPost({ label }: { label: string }) {
       </label>
       {error && <p className="err" role="alert">{error}</p>}
       <div className="row">
-        <ActionButton type="button" className="btn pri" disabled={post.isPending} onClick={() => { if (posting.current === file) return; posting.current = file; post.mutate(file); }}>{post.isPending ? 'Đang tải lên…' : 'Đăng ảnh'}</ActionButton>
+        <ActionButton type="button" className="btn pri" disabled={post.isPending} onClick={() => post.mutate(file)}>{post.isPending ? 'Đang tải lên…' : 'Đăng ảnh'}</ActionButton>
         <ActionButton type="button" className="btn" onClick={() => { setFile(null); setSessionId(''); }}>Hủy</ActionButton>
       </div>
     </Panel>
