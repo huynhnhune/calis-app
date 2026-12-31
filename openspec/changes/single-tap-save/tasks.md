@@ -23,10 +23,10 @@
 - [x] 4.4 Merged by TL
 
 ## 5. FB-5 · dev-1 · [ui] Calendar, workout card and park sessions
-- [ ] 5.1 Tests written and seen failing
-- [ ] 5.2 Implementation green
-- [ ] 5.3 QE passed (qe-2)
-- [ ] 5.4 Merged by TL
+- [x] 5.1 Tests written and seen failing
+- [x] 5.2 Implementation green
+- [x] 5.3 QE passed (qe-2)
+- [x] 5.4 Merged by TL
 
 ## 6. FB-6 · dev-2 · [ui] Profile, members, onboarding and sign-out
 - [ ] 6.1 Tests written and seen failing
