@@ -220,6 +220,11 @@ export const localApi: Api = {
     if (!url) throw new Error('photo not found');
     return url;
   },
+  async downloadPhoto(_kind, path) {
+    const url = files.get(path);
+    if (!url) throw new Error('photo not found');
+    return (await fetch(url)).blob();
+  },
   async album(): Promise<Photo[]> {
     const rows = await q<{ id: string; kind: Photo['kind']; path: string; caption: string | null; created_at: string; session_id: string | null; name: string }>(`
       select a.id, a.kind, a.path, a.caption, a.created_at, a.session_id, p.display_name as name

@@ -63,6 +63,7 @@ export function fakeApi(me: Me = leo): Api {
     setAfterPhoto: vi.fn(async () => undefined),
     uploadPhoto: vi.fn(async () => 'photo-1'),
     photoUrl: vi.fn(async (_kind: string, path: string) => `https://signed.example/${path}`),
+    downloadPhoto: vi.fn(async () => new Blob(['x'], { type: 'image/jpeg' })),
     album: vi.fn(async () => []),
     groupCover: vi.fn(async () => null),
     subscribePush: vi.fn(async () => undefined),
