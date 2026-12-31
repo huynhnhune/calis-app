@@ -50,6 +50,8 @@
 	<string>Chụp ảnh để đăng lên nhóm hoặc thử thách.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Chọn ảnh để đăng lên nhóm hoặc thử thách.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Lưu ảnh của nhóm vào thư viện Ảnh.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CalisApnsEnvironment</key>

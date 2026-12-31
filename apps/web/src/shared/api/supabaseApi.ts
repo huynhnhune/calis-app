@@ -258,6 +258,15 @@ export const supabaseApi: Api = {
     if (r.error) throw new Error(r.error.message);
     return r.data.signedUrl;
   },
+  async downloadPhoto(kind, path) {
+    const r = await db().storage.from(bucketFor(kind)).download(path, { cacheNonce: String(Date.now()) });
+    if (r.error) {
+      const e = r.error as { status?: number; statusCode?: string; message: string };
+      if (e.status === 404 || e.statusCode === '404') throw new Error('photo not found');
+      throw new Error(e.message);
+    }
+    return r.data;
+  },
   async album(): Promise<Photo[]> {
     const rows = check(await db().from('photos').select('id, kind, path, caption, created_at, session_id, profiles(display_name)')
       .in('kind', ['album', 'session']).order('created_at', { ascending: false }).limit(60));

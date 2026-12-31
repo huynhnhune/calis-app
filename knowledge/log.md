@@ -1,5 +1,13 @@
 # Log
 
+## 2026-12-31
+- Changes `photo-download` and `add-exercises` built and closed on 2026-12-31 (branch `change/add-exercises`; reports in `openspec/changes/archive/2026-12-31-photo-download/report.md` and `2026-12-31-add-exercises/report.md`). `Tải về` in the enlarged album and session photo view; four exercises added by migration `20261128003000`. iPhone 17 simulator check passed. Migration on calis-dev and calis-prod, merged into `main` and pushed the same day after a green suite; iPhone build 0.5.2 (4) uploaded to App Store Connect. Open: double tap on `Đăng ảnh` posts two photos.
+- Change `add-exercises` proposed and approved in the same answer: "có, thêm 4 bài đó vào danh sách bài tập cùng lúc nút \"tải về\" đưa build lên test flight 1 lần". `Chin-up`, `Kettlebell swing`, `Squat jump` and `Sit-up` join the exercise list, counted in reps, no weight; existing workouts and logs unchanged; shipped with `photo-download` in one iPhone build (build 4).
+- BR of change `photo-download` approved by the stakeholder ("duyệt nút \"Tải về\"") with the three recommended options: Q1 show the resized note, Q2 no button on the group cover, Q3 the iOS app gets the button in the next iPhone build (after 0.5.2 (2) and build 3), with the permission text. [/decisions/photo-download.md](decisions/photo-download.md) is now stable.
+
+## 2026-12-30
+- Change `photo-download` proposed: "Tạo thêm nút tải về cho ảnh được up lên album của nhóm". Every member may download any album or session photo, one at a time, from the enlarged view (`Tải về`, the stored 1600 px JPEG); challenge photos never; no database change. Open questions Q1–Q3 in [/decisions/photo-download.md](decisions/photo-download.md) (draft).
+
 ## 2026-12-29
 - Released, with the stakeholder's consent each time: `edit-challenge` at 14:27 (`main` cc1cc3e, migrations `20261128002600` and `20261128002700`) and `challenge-polish` at 17:12 (`main` 4e2180a, migration `20261128002800`). The lines below were written before the releases.
 - Change `rep-entry-limit` built on `change/rep-entry-limit` (one FB merged, 5 scenarios, not merged into `main`, not pushed; migration `20261128002900` on no remote database): one entry in a total or progress challenge takes at most 10.000, in `log_challenge`, the form and the prototype. Report: `openspec/changes/archive/2026-12-29-rep-entry-limit/report.md`.

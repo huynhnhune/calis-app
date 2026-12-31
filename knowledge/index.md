@@ -54,6 +54,7 @@ Why the app is the way it is. Requirements live in `openspec/specs/`; this bundl
 | [/decisions/edit-challenge.md](decisions/edit-challenge.md) | stable |
 | [/decisions/challenge-polish.md](decisions/challenge-polish.md) | stable |
 | [/decisions/challenge-edit-architecture.md](decisions/challenge-edit-architecture.md) | stable |
+| [/decisions/photo-download.md](decisions/photo-download.md) | stable |
 
 ## References
 - [/references/prototype.md](references/prototype.md) — the reviewed prototype and demo releases
