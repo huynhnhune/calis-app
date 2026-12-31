@@ -11,10 +11,10 @@
 - [ ] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-2 · [proto] Prototype photo view, demo rebuilt
-- [ ] 3.1 Prototype edited
-- [ ] 3.2 Demo and Chakra build rebuilt
-- [ ] 3.3 QE passed (qe-2)
-- [ ] 3.4 Merged by TL
+- [x] 3.1 Prototype edited
+- [x] 3.2 Demo and Chakra build rebuilt
+- [x] 3.3 QE passed (qe-2)
+- [x] 3.4 Merged by TL
 
 ## 4. Close
 - [ ] 4.1 Integration test passed (qe-1 functional, qe-2 experience)
