@@ -1,5 +1,5 @@
 # Report: single-tap-save
-Date: 2026-12-31 · Branch: change/single-tap-save (cut from main 6ae2d18) · Result: ⚠️ work left: merge into `main` and push (web deploy) approved, not done yet
+Date: 2026-12-31 · Branch: change/single-tap-save (cut from main 6ae2d18) · Result: ✅ merged into `main` and pushed on 2026-12-31 (web deploy)
 Models: Team Lead Opus 5.6 · PO none (fast lane, the stakeholder's sentence is the BR) · SA none · TL Sonnet 5.5 medium · devs Haiku 5.5 low · QEs Haiku 5.5 low · overrides: none known (models from the agent definitions)
 
 ## What users see change
@@ -46,4 +46,4 @@ Approval: the stakeholder, 2026-12-31: "có, sửa hết các nút đó rồi de
 - Manual checks by design: a real fast double tap on a phone is a nice-to-have; not done, not required.
 
 ## Decisions for you
-- Merge change/single-tap-save into main and push (web deploy): approved by your words "có, sửa hết các nút đó rồi deploy lên web" after a green suite (now green); not done yet. No migration.
+- Merge change/single-tap-save into main and push (web deploy): approved by your words "có, sửa hết các nút đó rồi deploy lên web" after a green suite; done on 2026-12-31. No migration.
