@@ -37,6 +37,7 @@ describe('workout-library', () => {
         { id: 'situp', name: 'Sit-up', unit: 'rep' },
         { id: 'squat_jump', name: 'Squat jump', unit: 'rep' },
       ]);
+      await g.member('Vy', 'base');
       expect(await assign({ level: 'base' }, ['2026-11-27'],
         items([['main', 'chinup', 3, 5], ['main', 'kb_swing', 3, 10], ['main', 'squat_jump', 3, 10], ['main', 'situp', 3, 20]]))).toBe(1);
     });
