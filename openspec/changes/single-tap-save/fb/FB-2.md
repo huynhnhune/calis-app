@@ -8,14 +8,14 @@ Replace `useMutation` with `useOnceMutation` at the sites below and prove each r
 ## Escaped
 Should have been caught by: a test that taps each write button twice in one step (none existed) · Check added here: the double-tap tests below, which fail on the code before the fix (red run required), and `scripts/check_mutation_guard.mjs` (FB-7) which stops a new `useMutation`.
 ## Contract (copied from design.md, D1, D2, D4, D5)
-`apps/web/src/shared/useOnceMutation.ts` (merged by FB-1): `useOnceMutation(options)` is `useMutation` with a lock; `options.key?: (variables) => string`; `byVariables` is exported; no `mutateAsync`.
-Replacement rule for every site below (change nothing else): remove `useMutation` from the `@tanstack/react-query` import (keep the other names; delete the import line if nothing is left) and add `import { useOnceMutation } from '<relative path>/shared/useOnceMutation';` (and `byVariables` where a `key: byVariables` is listed); rename the call `useMutation(` to `useOnceMutation(`; where the list gives a key, add `key: <it>,` as the first property of the options object. Nobody here calls `mutateAsync`.
+`apps/web/src/shared/useOnceMutation.ts` (merged by FB-1): `useOnceMutation(options)` is `useMutation` with a lock; `options.key?` is the slot, `options.value?` the choice within it (a call is dropped only if its slot is held and its choice equals the last accepted one); `byVariables` is exported; no `mutateAsync`.
+Replacement rule for every site below (change nothing else): remove `useMutation` from the `@tanstack/react-query` import (keep the other names; delete the import line if nothing is left) and add `import { useOnceMutation } from '<relative path>/shared/useOnceMutation';` (and `byVariables` where a `value: byVariables` is listed); rename the call `useMutation(` to `useOnceMutation(`; where the list gives a slot, add `key: <it>,` and where it gives a choice add `value: <it>,` as the first properties of the options object (read D2 in design.md). Nobody here calls `mutateAsync`.
 Sites (file:line, variable, lock):
-- `features/community/GroupScreen.tsx:49` `upload` → default (one at a time)
-- `features/community/GroupScreen.tsx:98` `react` → keyed `({ id, emoji }) => `${id}:${emoji}``
-- `features/community/GroupScreen.tsx:144` `add` → keyed `(text) => text`
-- `features/community/GroupScreen.tsx:179` `post` → default (one at a time)
-- `shared/PhotoParts.tsx:38` `remove` → default (one at a time)
+- `features/community/GroupScreen.tsx:49` `upload` → default (one slot, every repeat dropped)
+- `features/community/GroupScreen.tsx:98` `react` → slot `key: ({ id, emoji }) => `${id}:${emoji}``
+- `features/community/GroupScreen.tsx:144` `add` → slot `key: (text) => text`
+- `features/community/GroupScreen.tsx:179` `post` → default (one slot, every repeat dropped)
+- `shared/PhotoParts.tsx:38` `remove` → default (one slot, every repeat dropped)
 D4: in `GroupScreen.tsx` delete the `posting` ref in `PhotoPost` (the `useRef`, the `posting.current = null` in `onError`, and the `if (posting.current === file) return; posting.current = file;` in the button's `onClick`, leaving `onClick={() => post.mutate(file)}`), and the unused `useRef` import if nothing else uses it. `single-photo-post.test.tsx` must pass unchanged.
 ## Files
 Create: `apps/web/src/features/community/group-single-tap.test.tsx` · Edit: `apps/web/src/features/community/GroupScreen.tsx`, `apps/web/src/shared/PhotoParts.tsx` · Touch nothing else.
@@ -35,7 +35,7 @@ Test: `export PATH=/usr/local/bin:$PATH && npm test -w @calis/web -- src/feature
 ## Acceptance (QE checks each line)
 - [ ] Every scenario test above exists with its exact name and passes; the red commit comes first and showed the "Double tap" tests failing with two calls.
 - [ ] `grep -n "useMutation" apps/web/src/features/community/GroupScreen.tsx apps/web/src/shared/PhotoParts.tsx` finds no call and no import of `useMutation` (only `useOnceMutation`).
-- [ ] The key of each site equals the list above (read each `useOnceMutation(` call).
+- [ ] The key and value of each site equal the list above (read each `useOnceMutation(` call).
 - [ ] The existing tests of these screens still pass (the files named in the hints).
 - [ ] `git diff --stat` lists only the files in Files.
 - [ ] In trial mode (`npm run dev:local -w @calis/web -- --port <port> --strictPort`, Playwright `dblclick`) one double-click on two of the buttons above changes the data once (check the visible result: one comment, one check-in, one copy, as the screen shows it), and a single click still works.

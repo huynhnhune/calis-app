@@ -5,7 +5,7 @@ Change `single-photo-post` fixed a double tap on `Đăng ảnh` that posted two 
 ## What Changes
 
 - One shared hook, `useOnceMutation`, replaces `useMutation` at every write site. A second tap while the first request is in flight, or before the screen has shown its result, sends nothing more.
-- A different choice is still sent: ticking another exercise, reacting to another post, poking another member, answering `Tham gia` then `Không`, choosing another level or privacy value. Nothing is lost compared with today.
+- A different choice is still sent: ticking another exercise, reacting to another post, poking another member, answering `Tham gia` then `Không`, choosing another level or privacy value, and going back to an earlier choice (tick, untick, tick again). Only an immediate repeat of the last choice is dropped. Nothing is lost compared with today.
 - After a success or a failure the next tap works.
 - A check script joins `npm run check` and fails when any file outside the hook imports `useMutation` from `@tanstack/react-query`, so a new button cannot bring the gap back.
 - No wording, layout, database or API change.

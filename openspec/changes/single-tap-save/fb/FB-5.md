@@ -8,29 +8,30 @@ Replace `useMutation` with `useOnceMutation` at the sites below and prove each r
 - Double tap on Check-in in Tập chung checks in once · new
 - Double tap on Thêm buổi và báo cả nhóm adds one session · new
 - Ticking two different exercises sends both · new
+- Ticking, unticking and ticking again sends all three · already holds (the old code sends all three; it must stay green after the change)
 - Answering Tham gia then Không sends both · new
 ## Escaped
 Should have been caught by: a test that taps each write button twice in one step (none existed) · Check added here: the double-tap tests below, which fail on the code before the fix (red run required), and `scripts/check_mutation_guard.mjs` (FB-7) which stops a new `useMutation`.
 ## Contract (copied from design.md, D1, D2, D4, D5)
-`apps/web/src/shared/useOnceMutation.ts` (merged by FB-1): `useOnceMutation(options)` is `useMutation` with a lock; `options.key?: (variables) => string`; `byVariables` is exported; no `mutateAsync`.
-Replacement rule for every site below (change nothing else): remove `useMutation` from the `@tanstack/react-query` import (keep the other names; delete the import line if nothing is left) and add `import { useOnceMutation } from '<relative path>/shared/useOnceMutation';` (and `byVariables` where a `key: byVariables` is listed); rename the call `useMutation(` to `useOnceMutation(`; where the list gives a key, add `key: <it>,` as the first property of the options object. Nobody here calls `mutateAsync`.
+`apps/web/src/shared/useOnceMutation.ts` (merged by FB-1): `useOnceMutation(options)` is `useMutation` with a lock; `options.key?` is the slot, `options.value?` the choice within it (a call is dropped only if its slot is held and its choice equals the last accepted one); `byVariables` is exported; no `mutateAsync`.
+Replacement rule for every site below (change nothing else): remove `useMutation` from the `@tanstack/react-query` import (keep the other names; delete the import line if nothing is left) and add `import { useOnceMutation } from '<relative path>/shared/useOnceMutation';` (and `byVariables` where a `value: byVariables` is listed); rename the call `useMutation(` to `useOnceMutation(`; where the list gives a slot, add `key: <it>,` and where it gives a choice add `value: <it>,` as the first properties of the options object (read D2 in design.md). Nobody here calls `mutateAsync`.
 Sites (file:line, variable, lock):
-- `features/calendar/WorkoutCard.tsx:26` `tick` → keyed `({ i, done }) => `${i}:${done}``
-- `features/calendar/WorkoutCard.tsx:34` `skip` → keyed `({ i }) => String(i)`
-- `features/calendar/WorkoutCard.tsx:38` `undo` → keyed `(i) => String(i)`
-- `features/calendar/WorkoutCard.tsx:39` `complete` → default (one at a time)
-- `features/calendar/CalendarScreen.tsx:31` `checkIn` → default (one at a time)
-- `features/calendar/CalendarScreen.tsx:47` `extra` → default (one at a time)
-- `features/calendar/CalendarScreen.tsx:56` `confirm` → keyed `byVariables`
-- `features/calendar/CalendarScreen.tsx:225` `poke` → keyed `(id) => id`
-- `features/park-sessions/SessionsScreen.tsx:62` `answer` → keyed `byVariables`
-- `features/park-sessions/SessionsScreen.tsx:119` `answer` → keyed `byVariables`
-- `features/park-sessions/SessionsScreen.tsx:122` `checkIn` → default (one at a time)
-- `features/park-sessions/SessionsScreen.tsx:123` `cancel` → default (one at a time)
-- `features/park-sessions/SessionsScreen.tsx:124` `restore` → default (one at a time)
-- `features/park-sessions/SessionsScreen.tsx:126` `addPhoto` → default (one at a time)
-- `features/park-sessions/SessionsScreen.tsx:198` `saveSchedule` → default (one at a time)
-- `features/park-sessions/SessionsScreen.tsx:202` `add` → default (one at a time)
+- `features/calendar/WorkoutCard.tsx:26` `tick` → slot `key: ({ i }) => String(i)`, choice `value: ({ done }) => String(done)`
+- `features/calendar/WorkoutCard.tsx:34` `skip` → slot `key: ({ i }) => String(i)`
+- `features/calendar/WorkoutCard.tsx:38` `undo` → slot `key: (i) => String(i)`
+- `features/calendar/WorkoutCard.tsx:39` `complete` → default (one slot, every repeat dropped)
+- `features/calendar/CalendarScreen.tsx:31` `checkIn` → default (one slot, every repeat dropped)
+- `features/calendar/CalendarScreen.tsx:47` `extra` → default (one slot, every repeat dropped)
+- `features/calendar/CalendarScreen.tsx:56` `confirm` → choice `value: byVariables`
+- `features/calendar/CalendarScreen.tsx:225` `poke` → slot `key: (id) => id`
+- `features/park-sessions/SessionsScreen.tsx:62` `answer` → choice `value: byVariables`
+- `features/park-sessions/SessionsScreen.tsx:119` `answer` → choice `value: byVariables`
+- `features/park-sessions/SessionsScreen.tsx:122` `checkIn` → default (one slot, every repeat dropped)
+- `features/park-sessions/SessionsScreen.tsx:123` `cancel` → default (one slot, every repeat dropped)
+- `features/park-sessions/SessionsScreen.tsx:124` `restore` → default (one slot, every repeat dropped)
+- `features/park-sessions/SessionsScreen.tsx:126` `addPhoto` → default (one slot, every repeat dropped)
+- `features/park-sessions/SessionsScreen.tsx:198` `saveSchedule` → default (one slot, every repeat dropped)
+- `features/park-sessions/SessionsScreen.tsx:202` `add` → default (one slot, every repeat dropped)
 
 ## Files
 Create: `apps/web/src/features/calendar/calendar-single-tap.test.tsx`, `apps/web/src/features/park-sessions/sessions-single-tap.test.tsx` · Edit: `apps/web/src/features/calendar/CalendarScreen.tsx`, `apps/web/src/features/calendar/WorkoutCard.tsx`, `apps/web/src/features/park-sessions/SessionsScreen.tsx` · Touch nothing else.
@@ -41,6 +42,7 @@ Double-tap recipe (copy it from `apps/web/src/features/community/single-photo-po
 - `Hoàn thành buổi tự tập` (`CalendarScreen.tsx:202`, API `completeExtraDay`) and `Check-in khi đến công viên` (`CalendarScreen.tsx:168`, API `checkIn`): copy the setups of `features/calendar/calendar.test.tsx` (it already presses `Hoàn thành buổi tự tập`).
 - `Check-in` on a park session (`SessionsScreen.tsx:152`, API `checkIn`) and `Thêm buổi và báo cả nhóm` (`SessionsScreen.tsx` submit near line 238, API `addSession`, leader, form filled with a title and a date today or later): copy `features/park-sessions/sessions.test.tsx` and `schedule.test.tsx`.
 - `Ticking two different exercises sends both`: render today's workout card with two unticked exercises, click the two checkboxes in one `act` (`.click()` on each); expect `tickExercise` called twice (already holds; read the real API name at `WorkoutCard.tsx:26`).
+- `Ticking, unticking and ticking again sends all three`: one exercise, click its checkbox three times in one `act`; expect `tickExercise` called three times with `done` true, false, true (it is green before and after: it guards the rule that going back to an earlier choice is sent).
 - `Answering Tham gia then Không sends both`: in the session's detail (`SessionsScreen.tsx:148-149`), click `Tham gia` then `Không` in one `act`; expect `answerSession` called twice with `true` and `false` (already holds).
 - Existing tests to keep green: `calendar.test.tsx`, `sessions.test.tsx`, `schedule.test.tsx`.
 Header line of each new test file: `// spec: app-shell (A button that writes sends one request per tap) — change single-tap-save`.
@@ -52,7 +54,7 @@ Test: `export PATH=/usr/local/bin:$PATH && npm test -w @calis/web -- src/feature
 ## Acceptance (QE checks each line)
 - [ ] Every scenario test above exists with its exact name and passes; the red commit comes first and showed the "Double tap" tests failing with two calls.
 - [ ] `grep -n "useMutation" apps/web/src/features/calendar/CalendarScreen.tsx apps/web/src/features/calendar/WorkoutCard.tsx apps/web/src/features/park-sessions/SessionsScreen.tsx` finds no call and no import of `useMutation` (only `useOnceMutation`).
-- [ ] The key of each site equals the list above (read each `useOnceMutation(` call).
+- [ ] The key and value of each site equal the list above (read each `useOnceMutation(` call).
 - [ ] The existing tests of these screens still pass (the files named in the hints).
 - [ ] `git diff --stat` lists only the files in Files.
 - [ ] In trial mode (`npm run dev:local -w @calis/web -- --port <port> --strictPort`, Playwright `dblclick`) one double-click on two of the buttons above changes the data once (check the visible result: one comment, one check-in, one copy, as the screen shows it), and a single click still works.

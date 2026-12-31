@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A button that writes sends one request per tap
-A button, form or picker that saves, creates, joins, checks in or otherwise writes SHALL send one request however quickly it is tapped more than once. A different choice (another exercise, another post, another member, another answer) SHALL still be sent. After a request has succeeded or failed, the next tap SHALL send again.
+A button, form or picker that saves, creates, joins, checks in or otherwise writes SHALL send one request however quickly it is tapped more than once. A different choice (another exercise, another post, another member, another answer, or a return to an earlier choice) SHALL still be sent; only a repeat of the last choice SHALL be dropped. After a request has succeeded or failed, the next tap SHALL send again.
 
 #### Scenario: Quick second tap sends nothing more
 - **WHEN** a write button is tapped twice before the first request has finished
@@ -20,6 +20,10 @@ A button, form or picker that saves, creates, joins, checks in or otherwise writ
 #### Scenario: A different choice is still sent
 - **WHEN** two different choices of the same control are tapped before the first request has finished
 - **THEN** both requests are sent
+
+#### Scenario: Going back to the first choice is still sent
+- **WHEN** a control is set to choice A, then B, then A again before the first request has finished
+- **THEN** all three requests are sent
 
 #### Scenario: The same choice twice is sent once
 - **WHEN** the same choice is tapped twice before the first request has finished
@@ -95,6 +99,10 @@ A button, form or picker that saves, creates, joins, checks in or otherwise writ
 #### Scenario: Ticking two different exercises sends both
 - **WHEN** Leo ticks two different exercises of today's workout before the first tick has been saved
 - **THEN** both ticks are sent
+
+#### Scenario: Ticking, unticking and ticking again sends all three
+- **WHEN** Leo ticks an exercise, unticks it and ticks it again before the first request has been saved
+- **THEN** all three requests are sent and the exercise ends ticked
 
 #### Scenario: Answering Tham gia then Không sends both
 - **WHEN** Leo taps `Tham gia` and then `Không` on a session before the first answer has been saved
