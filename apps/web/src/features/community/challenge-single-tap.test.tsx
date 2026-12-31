@@ -82,13 +82,13 @@ describe('Double tap sends one request', () => {
     await user.type(screen.getByLabelText('Bắt đầu'), '2026-12-01');
     await user.clear(screen.getByLabelText('Kết thúc'));
     await user.type(screen.getByLabelText('Kết thúc'), '2026-12-30');
-    let finish!: () => void;
-    vi.mocked(h.api.createChallenge).mockImplementation(() => new Promise<void>((r) => { finish = r; }));
+    let finish!: (id: string) => void;
+    vi.mocked(h.api.createChallenge).mockImplementation(() => new Promise<string>((r) => { finish = r; }));
     const b = screen.getByRole('button', { name: 'Tạo challenge' });
     act(() => { b.click(); b.click(); });
     await act(async () => {});
     expect(h.api.createChallenge).toHaveBeenCalledTimes(1);
-    finish();
+    finish('core');
     await act(async () => {});
     expect(h.api.createChallenge).toHaveBeenCalledTimes(1);
   });
