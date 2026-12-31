@@ -41,6 +41,6 @@
 - [x] 7.4 Merged by TL
 
 ## 8. Close
-- [ ] 8.1 Integration test passed (qe-1 functional, qe-2 experience)
-- [ ] 8.2 Overview, log and UI spec updated
-- [ ] 8.3 Report written and change archived
+- [x] 8.1 Integration test passed (qe-1 functional, qe-2 experience)
+- [x] 8.2 Overview, log and UI spec updated
+- [x] 8.3 Report written and change archived
