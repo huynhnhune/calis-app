@@ -5,6 +5,6 @@
 - [x] 1.4 Merged by TL
 
 ## 2. Close
-- [ ] 2.1 Integration test passed (qe-1 functional, qe-2 experience)
-- [ ] 2.2 Overview, log and UI spec updated
-- [ ] 2.3 Report written and change archived
+- [x] 2.1 Integration test passed (qe-1 functional, qe-2 experience)
+- [x] 2.2 Overview, log and UI spec updated
+- [x] 2.3 Report written and change archived

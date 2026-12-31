@@ -126,3 +126,4 @@ Icons come from one set, Lucide through `react-icons/lu`, listed once in `apps/w
 
 - `swift scripts/ui_audit.swift demo/index.html <out>`: overflow, WCAG AA contrast, JS errors, blank screens at 320–1280px, light and dark.
 - Size probe (run during the rewrite): no visible text under 11px and no tappable element under 44px (reactions 40px) on every tab, including leader screens.
+- **Photo view `Tải về` (2026-12-31).** The enlarged view `Ảnh phóng to` of an album or session photo shows, under the caption, the small line `Ảnh tải về là bản đã thu nhỏ, cạnh dài tối đa 1600 px.`, then a full-width normal `Tải về` button (48px, never the danger colour), then the footer `Đóng` | `Xóa ảnh`. While saving it reads `Đang tải…` and is disabled; a failure shows an `err` line with role alert and the view stays open. In the delete-confirm state the line and the button are hidden. The group cover view and challenge photos have no `Tải về`.
