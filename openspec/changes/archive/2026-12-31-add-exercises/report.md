@@ -1,5 +1,5 @@
 # Report: add-exercises
-Date: 2026-12-31 · Branch: change/add-exercises (on top of change/photo-download) · Result: ⚠️ work left: final suite pending; migration on no remote database; not merged, not pushed
+Date: 2026-12-31 · Branch: change/add-exercises (on top of change/photo-download) · Result: ✅ in production (migration `20261128003000` on calis-dev and calis-prod since 2026-12-31 09:00, merged into `main` and pushed the same morning); iPhone build 0.5.2 (4) uploaded to App Store Connect 08:53; checks on real phones still open
 Models: Team Lead Opus 5.6 · PO Opus 5.5 medium · SA none (small-change lane) · TL Sonnet 5.5 medium · dev Haiku 5.5 low · QE Haiku 5.5 low · overrides: none known (no `[auto]` lines in the status file; models from the definitions)
 
 ## What users see change
@@ -23,14 +23,14 @@ Stakeholder approval: his own message of 2026-12-31 ("có, thêm 4 bài đó và
 
 ## Testing (QE)
 - FB-1: `workouts.test.ts` 14/14, type check 0; the clash check failed loudly both ways (P0001 for a used name, duplicate key for a used id); demo rebuild leaves no diff; in trial mode the leader assigned all four and the day card named them. `9eac5af` only adds a base member to the fixture.
-- Final suite on the commit that holds both changes: pending (the Team Lead fills it in). The suite of 2026-12-31 08:31 on 946b345 (photo-download only) is in that change's report.
+- Final suite on the commit that holds both changes: `npm run check` exit 0 (knowledge 45 files 0 problems, OpenSpec 15/15, type check green, web 404/404 in 41 files, domain 22/22, database 289/289 in 23 files), Playwright 69/69 with 3 workers in 2.0 min, visual comparison included; 2026-12-31 08:56 to 08:59 on 51bc18c. The suite of 2026-12-31 08:31 on 946b345 (photo-download only) is in that change's report.
 
 ## Review and merge (TL)
 - No defects found in review. Escaped defects: none.
 
 ## Open items and risks
-- Migration `20261128003000` is on no remote database. Approved: calis-dev and calis-prod after a backup, once the suite passes. Web and the installed iPhone app read the table, so they show the four without a new build. None of this has happened yet.
+- Migration `20261128003000` applied to calis-dev and calis-prod at 09:00 on 2026-12-31, after a production backup and a dry run. Web and the installed iPhone app read the table, so they show the four without a new build.
 - Manual by design: after the migration reaches calis-prod, the leader opens `Bài mới` and sees the four names (M1). Not yet done.
 
 ## Decisions for you
-- Merge into main, push (web deploy) and the iPhone build 4 with both changes: approved on 2026-12-31 once the suite passes; none done yet.
+- Merge into main, push (web deploy) and the iPhone build 4 with both changes: approved and done on 2026-12-31.
