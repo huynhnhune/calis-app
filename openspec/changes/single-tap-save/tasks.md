@@ -11,16 +11,16 @@
 - [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-2 · [ui] Community: challenges
-- [ ] 3.1 Tests written and seen failing
-- [ ] 3.2 Implementation green
-- [ ] 3.3 QE passed (qe-1)
-- [ ] 3.4 Merged by TL
+- [x] 3.1 Tests written and seen failing
+- [x] 3.2 Implementation green
+- [x] 3.3 QE passed (qe-1)
+- [x] 3.4 Merged by TL
 
 ## 4. FB-4 · dev-3 · [ui] Giao bài and the lesson library
-- [ ] 4.1 Tests written and seen failing
-- [ ] 4.2 Implementation green
-- [ ] 4.3 QE passed (qe-1)
-- [ ] 4.4 Merged by TL
+- [x] 4.1 Tests written and seen failing
+- [x] 4.2 Implementation green
+- [x] 4.3 QE passed (qe-1)
+- [x] 4.4 Merged by TL
 
 ## 5. FB-5 · dev-1 · [ui] Calendar, workout card and park sessions
 - [ ] 5.1 Tests written and seen failing
