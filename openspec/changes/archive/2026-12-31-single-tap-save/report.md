@@ -9,7 +9,7 @@ Models: Team Lead Opus 5.6 · PO none (fast lane, the stakeholder's sentence is 
 - Nothing changes in wording, layout or the database.
 
 ## BR: scenarios
-30 scenarios under `app-shell` (requirement "A button that writes sends one request per tap"), each with a test of its exact name: 6 hook scenarios in `apps/web/src/shared/useOnceMutation.test.tsx`; the screen scenarios in `group-single-tap`, `challenge-single-tap`, `assign-single-tap`, `calendar-single-tap`, `sessions-single-tap`, `profile-single-tap`, `onboarding-single-tap` and `members-single-tap` test files. All passed.
+28 scenarios under `app-shell` (requirement "A button that writes sends one request per tap"), each with a test of its exact name: 6 hook scenarios in `apps/web/src/shared/useOnceMutation.test.tsx`; the screen scenarios in `group-single-tap`, `challenge-single-tap`, `assign-single-tap`, `calendar-single-tap`, `sessions-single-tap`, `profile-single-tap`, `onboarding-single-tap` and `members-single-tap` test files. All passed.
 Approval: the stakeholder, 2026-12-31: "có, sửa hết các nút đó rồi deploy lên web". Spec review: none (fast lane).
 
 ## EA (TL, `design.md`): key decisions
