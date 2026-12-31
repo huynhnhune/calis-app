@@ -1,5 +1,5 @@
 # Report: photo-download
-Date: 2026-12-31 · Branch: change/add-exercises (contains this change; cut from main 98964e6) · Result: ⚠️ work left: final suite pending; not merged into `main`, not pushed
+Date: 2026-12-31 · Branch: change/add-exercises (contains this change; cut from main 98964e6) · Result: ✅ in production (migration `20261128003000` on calis-dev and calis-prod since 2026-12-31 09:00, merged into `main` and pushed the same morning); iPhone build 0.5.2 (4) uploaded to App Store Connect 08:53; checks on real phones still open
 Models: Team Lead Opus 5.6 · PO Opus 5.5 medium · SA none (small-change lane) · TL Sonnet 5.5 medium · devs Haiku 5.5 low · QEs Haiku 5.5 low · overrides: none known (the status file has no `[auto]` lines for this run, so the agents' models are from their definitions)
 
 ## What users see change
@@ -28,7 +28,7 @@ Spec review (SA): none (no SA in this lane). The stakeholder approved the BR on 
 ## Testing (QE)
 - FB-1: 11/11 tests, type check green. FB-2: 23/23 tests; the red commit had 9 failed and the 2 "already holds" green. FB-3 in Chromium at 320 and 360 px, light and dark.
 - Full suite on 946b345 (2026-12-31 08:31–08:34): knowledge 45 files 0 problems, OpenSpec 16/16, type check green, web 404/404 in 41 files, domain 22/22, database 288/288 in 23 files, Playwright 69/69 with 3 workers including the visual comparison (challenges 10.6% light, calendar-details 12.9% and 12.0%, the known band).
-- Final suite on the commit that holds both changes: pending (the Team Lead fills it in).
+- Final suite on the commit that holds both changes: `npm run check` exit 0 (knowledge 45 files 0 problems, OpenSpec 15/15, type check green, web 404/404 in 41 files, domain 22/22, database 289/289 in 23 files), Playwright 69/69 with 3 workers in 2.0 min, visual comparison included; 2026-12-31 08:56 to 08:59 on 51bc18c.
 - Browser at 320, 360 and 768 px, light and dark: button 48 px high on its own row, note once, hidden in the confirm state, the cover has neither; a real 1600x1067 JPEG saved from a 2400x1600 upload. iPhone 17 simulator (iOS 27.2, trial data): `Tải về` opened the share sheet with `calis-lvt-6211e02c` (JPEG, 512 KB), `Lưu hình ảnh` asked permission with our text and saved a 1600x1068 JPEG to Photos; the dialog stayed open. So no plugin is needed.
 
 ## Review and merge (TL)
@@ -41,4 +41,4 @@ Spec review (SA): none (no SA in this lane). The stakeholder approved the BR on 
 - On a very slow network the share sheet may be refused after the fetch; the link fallback then saves a file.
 
 ## Decisions for you
-- Merge change/add-exercises (both changes) into main, push (web deploy), and send iPhone build 4 to TestFlight: approved on 2026-12-31 once the suite passes; none done yet.
+- Merge change/add-exercises (both changes) into main, push (web deploy), and send iPhone build 4 to TestFlight: approved and done on 2026-12-31. The stakeholder still adds build 4 to a TestFlight group.

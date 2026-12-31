@@ -96,11 +96,11 @@ Compare the app against the Chakra build or `demo/index.html`, never the raw pro
 
 ## Known failing tests
 
-None. Measured 2026-12-29 17:40 to 17:44 on `change/rep-entry-limit` at 1308d54 (load 5 at the start, about 16 at the end; `npm run check` exit 0 in 94 s):
-- Knowledge: 44 files, 0 problems. OpenSpec: 16/16. Type check: green.
-- Web: 382/382 in 38 files. Domain: 22/22. Database: 288/288 in 23 files.
-- Playwright: 69/69 with 3 workers in 2.6 min, visual comparison included: challenges 10.6% light and 10.4% dark, ranking 6.2% and 5.2%, calendar-details 12.9% and 12.0%, all in the 1–12% band or at its edge on screens this change does not touch.
-- The same day at 15:48 under load 36 to 47 (machine shared with another project) 13 web tests failed in 8 files and `androidIcons.test.ts` timed out on main too; all passed on the quiet rerun, so a failure under load is environmental. On 2026-12-21 `visual:compare` timed out on this Mac as well.
+None. Measured 2026-12-31 08:56 to 08:59 on `change/add-exercises` at 51bc18c (quiet machine; `npm run check` exit 0 in 61 s):
+- Knowledge: 45 files, 0 problems. OpenSpec: 15/15. Type check: green.
+- Web: 404/404 in 41 files. Domain: 22/22. Database: 289/289 in 23 files.
+- Playwright: 69/69 with 3 workers in 2.0 min, visual comparison included (same 1–12% band as before).
+- On 2026-12-29 at 15:48 under load 36 to 47 (machine shared with another project) 13 web tests failed in 8 files and `androidIcons.test.ts` timed out on main too; all passed on the quiet rerun, so a failure under load is environmental. On 2026-12-21 `visual:compare` timed out on this Mac as well.
 
 Earlier (2026-12-21) under heavy load, database tests timed out (see Environment quirks); that is not a failure. A failure listed here is not blamed on a new FB; any other failure is.
 
