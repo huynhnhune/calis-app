@@ -1,14 +1,15 @@
 import { ActionButton } from '../../shared/ui/ActionButton';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api } from '../../shared/api';
 import { isIosApp } from '../../shared/ios/iosBridge';
+import { useOnceMutation } from '../../shared/useOnceMutation';
 
 /** Sign-in: Google only (knowledge/decisions/google-sign-in.md). */
 export function SignIn() {
   const [failed, setFailed] = useState(false);
   const qc = useQueryClient();
-  const start = useMutation({
+  const start = useOnceMutation({
     mutationFn: () => api.signInWithGoogle(),
     onSuccess: () => { if (isIosApp) void qc.resetQueries({ queryKey: ['me'] }); },
     onError: () => setFailed(true),
