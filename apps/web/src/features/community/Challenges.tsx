@@ -4,10 +4,11 @@ import { Progress } from '@chakra-ui/react';
 import { StatusBadge } from '../../shared/ui/StatusBadge';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, dayLabel, dose } from '@calis/domain';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { api } from '../../shared/api';
+import { useOnceMutation } from '../../shared/useOnceMutation';
 import type { Challenge, ChallengeType, NewChallenge } from '../../shared/api/types';
 import { Avatar } from '../../shared/Avatar';
 import { errorText, SECTION_NAME } from '../../shared/labels';
@@ -88,22 +89,17 @@ function ChallengeCard({ c, onDeleted }: { c: Challenge; onDeleted: () => void }
   const limitError = entryLimitError(value);
   const [error, setError] = useState('');
   const opts = { onSuccess: () => { setError(''); return qc.invalidateQueries({ queryKey: ['challenges'] }); }, onError: (e: unknown) => setError(errorText(e)) };
-  const join = useMutation({
+  const join = useOnceMutation({
     mutationFn: async () => api.joinChallenge(c.id, c.type === 'commit' && before ? await api.uploadPhoto('challenge_before', before, '', null) : null),
     ...opts,
   });
   const [leaving, setLeaving] = useState(false);
-  const leaveOnce = useRef(false);
-  const leave = useMutation({ mutationFn: () => api.leaveChallenge(c.id),
+  const leave = useOnceMutation({ mutationFn: () => api.leaveChallenge(c.id),
     onSuccess: () => { setLeaving(false); return qc.invalidateQueries({ queryKey: ['challenges'] }); } });
-  const confirmLeave = () => {
-    if (leaveOnce.current) return;
-    leaveOnce.current = true;
-    leave.mutate(undefined, { onSettled: () => { leaveOnce.current = false; } });
-  };
+  const confirmLeave = () => leave.mutate();
   const closeLeave = () => { setLeaving(false); leave.reset(); };
-  const log = useMutation({ mutationFn: (v: number) => api.logChallenge(c.id, v), ...opts, onSuccess: () => { setValue(''); return opts.onSuccess(); } });
-  const after = useMutation({ mutationFn: async (f: File) => api.setAfterPhoto(c.id, await api.uploadPhoto('challenge_after', f, '', null)), ...opts });
+  const log = useOnceMutation({ mutationFn: (v: number) => api.logChallenge(c.id, v), ...opts, onSuccess: () => { setValue(''); return opts.onSuccess(); } });
+  const after = useOnceMutation({ mutationFn: async (f: File) => api.setAfterPhoto(c.id, await api.uploadPhoto('challenge_after', f, '', null)), ...opts });
 
   const cancelled = isCancelled(c);
   const running = !cancelled && today >= c.startDay && today <= c.endDay;
@@ -260,7 +256,7 @@ function ChallengeForm({ onDone }: { onDone: () => void }) {
   const [f, setF] = useState({ description: '', reward: '', lessonId: '', exerciseId: '', name: '', type: 'commit' as ChallengeType, startDay: addDays(today, 1), endDay: addDays(today, 30), minPct: 75, penalty: '', target: '', teamTarget: '' });
   const [error, setError] = useState('');
   const set = (patch: Partial<typeof f>) => setF((v) => ({ ...v, ...patch }));
-  const create = useMutation({
+  const create = useOnceMutation({
     mutationFn: () => {
       const c: NewChallenge = {
         name: f.name.trim(), type: f.type, startDay: f.startDay, endDay: f.endDay,

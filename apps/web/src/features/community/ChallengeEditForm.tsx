@@ -1,8 +1,9 @@
 // spec: challenges (Who edits and deletes challenges, Editing an upcoming challenge, Editing a running challenge, Edited by someone else since the form opened, Cancelling while others act, Unsaved challenge edits) — change edit-challenge
 import { Input, Textarea } from '@chakra-ui/react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../../shared/api';
+import { useOnceMutation } from '../../shared/useOnceMutation';
 import type { Challenge, ChallengePatch, ChallengeType } from '../../shared/api/types';
 import { errorText } from '../../shared/labels';
 import { ActionButton } from '../../shared/ui/ActionButton';
@@ -20,7 +21,7 @@ export function ChallengeEditForm({ c, mode, onClose }: { c: Challenge; mode: Ed
   const [d, setD] = useState<ChallengeDraft>(() => draftOf(opened.c));
   const [error, setError] = useState('');
   const set = (patch: Partial<ChallengeDraft>) => setD((v) => ({ ...v, ...patch }));
-  const save = useMutation({
+  const save = useOnceMutation({
     mutationFn: (patch: ChallengePatch) => api.updateChallenge(opened.c.id, opened.c.version ?? 0, patch).then((version) => ({ version, patch })),
     onSuccess: ({ version, patch }) => {
       qc.setQueryData<Challenge[]>(['challenges'], (old) => old?.map((x) => (x.id === opened.c.id ? { ...x, ...patch, version } : x)));
