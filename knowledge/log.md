@@ -1,6 +1,7 @@
 # Log
 
 ## 2026-12-31
+- Change `add-exercises` proposed and approved in the same answer: "có, thêm 4 bài đó vào danh sách bài tập cùng lúc nút \"tải về\" đưa build lên test flight 1 lần". `Chin-up`, `Kettlebell swing`, `Squat jump` and `Sit-up` join the exercise list, counted in reps, no weight; existing workouts and logs unchanged; shipped with `photo-download` in one iPhone build (build 4).
 - BR of change `photo-download` approved by the stakeholder ("duyệt nút \"Tải về\"") with the three recommended options: Q1 show the resized note, Q2 no button on the group cover, Q3 the iOS app gets the button in the next iPhone build (after 0.5.2 (2) and build 3), with the permission text. [/decisions/photo-download.md](decisions/photo-download.md) is now stable.
 
 ## 2026-12-30

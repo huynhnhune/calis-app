@@ -1,0 +1,10 @@
+## 1. FB-1 · dev-1 · [db][proto] Four new exercises: migration, database test, prototype
+- [ ] 1.1 Test written and seen failing
+- [ ] 1.2 Migration and prototype done, green
+- [ ] 1.3 QE passed (qe-1)
+- [ ] 1.4 Merged by TL
+
+## 2. Close
+- [ ] 2.1 Integration test passed (qe-1 functional, qe-2 experience)
+- [ ] 2.2 Overview, log and UI spec updated
+- [ ] 2.3 Report written and change archived
