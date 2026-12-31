@@ -29,16 +29,16 @@
 - [x] 5.4 Merged by TL
 
 ## 6. FB-6 · dev-2 · [ui] Profile, members, onboarding and sign-out
-- [ ] 6.1 Tests written and seen failing
-- [ ] 6.2 Implementation green
-- [ ] 6.3 QE passed (qe-2)
-- [ ] 6.4 Merged by TL
+- [x] 6.1 Tests written and seen failing
+- [x] 6.2 Implementation green
+- [x] 6.3 QE passed (qe-2)
+- [x] 6.4 Merged by TL
 
 ## 7. FB-7 · dev-3 · [ui] The check: no useMutation outside the hook
-- [ ] 7.1 Tests written and seen failing
-- [ ] 7.2 Implementation green
-- [ ] 7.3 QE passed (qe-1)
-- [ ] 7.4 Merged by TL
+- [x] 7.1 Tests written and seen failing
+- [x] 7.2 Implementation green
+- [x] 7.3 QE passed (qe-1)
+- [x] 7.4 Merged by TL
 
 ## 8. Close
 - [ ] 8.1 Integration test passed (qe-1 functional, qe-2 experience)
