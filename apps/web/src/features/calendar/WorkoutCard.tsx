@@ -1,13 +1,14 @@
 import { Checkbox, Input } from '@chakra-ui/react';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { comboText, dose } from '@calis/domain';
 import { useState } from 'react';
 import { api } from '../../shared/api';
 import type { Assignment, DayEntry } from '../../shared/api/types';
 import { errorText } from '../../shared/labels';
 import { useExerciseNames } from '../../shared/useExerciseNames';
+import { useOnceMutation } from '../../shared/useOnceMutation';
 
 const QUICK_REASONS = ['Đau hoặc chấn thương', 'Thiếu dụng cụ', 'Hết thời gian', 'Quá sức, chưa làm được'];
 
@@ -23,7 +24,9 @@ export function WorkoutCard({ assignment, entry }: { assignment: Pick<Assignment
 
   // Optimistic: a tick shows at once; the pending value is dropped once the server state is back (or the call fails).
   const [pending, setPending] = useState<Record<number, boolean>>({});
-  const tick = useMutation({
+  const tick = useOnceMutation({
+    key: ({ i }) => String(i),
+    value: ({ done }) => String(done),
     mutationFn: (v: { i: number; done: boolean }) => api.tick(v.i, v.done),
     onError,
     onSettled: async (_d, _e, v) => {
@@ -31,12 +34,13 @@ export function WorkoutCard({ assignment, entry }: { assignment: Pick<Assignment
       setPending(({ [v.i]: _, ...rest }) => rest);
     },
   });
-  const skip = useMutation({
+  const skip = useOnceMutation({
+    key: ({ i }) => String(i),
     mutationFn: (v: { i: number; reason: string }) => api.skip(v.i, v.reason),
     onSuccess: () => { setSkipping(null); setReason(''); return refresh(); }, onError,
   });
-  const undo = useMutation({ mutationFn: (i: number) => api.undoSkip(i), onSuccess: refresh, onError });
-  const complete = useMutation({ mutationFn: () => api.completeDay(), onSuccess: refresh, onError });
+  const undo = useOnceMutation({ key: (i: number) => String(i), mutationFn: (i: number) => api.undoSkip(i), onSuccess: refresh, onError });
+  const complete = useOnceMutation({ mutationFn: () => api.completeDay(), onSuccess: refresh, onError });
 
   const progress = (entry?.progress ?? []).map((p, i) => (i in pending ? { done: pending[i]!, skip: null } : p));
   for (const i of Object.keys(pending).map(Number)) progress[i] ??= { done: pending[i]!, skip: null };
