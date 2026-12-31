@@ -6,7 +6,7 @@ const NAME = 'calis-lvt-1a2b3c4d.jpg';
 const blob = new Blob(['x'], { type: 'image/jpeg' });
 
 function setup(opts: { coarse: boolean; share: () => Promise<void> }) {
-  const share = vi.fn(opts.share);
+  const share = vi.fn((_data: { files: File[] }) => opts.share());
   Object.defineProperty(navigator, 'share', { value: share, configurable: true });
   Object.defineProperty(navigator, 'canShare', { value: vi.fn(() => true), configurable: true });
   window.matchMedia = vi.fn(() => ({ matches: opts.coarse }) as MediaQueryList);
@@ -33,10 +33,10 @@ describe('savePhotoFile', () => {
     const { share, clicks } = setup({ coarse: true, share: async () => undefined });
     await expect(savePhotoFile(blob, NAME)).resolves.toBe('shared');
     expect(share).toHaveBeenCalledTimes(1);
-    const arg = share.mock.calls[0][0] as { files: File[] };
-    expect(arg.files).toHaveLength(1);
-    expect(arg.files[0].name).toBe(NAME);
-    expect(arg.files[0].type).toBe('image/jpeg');
+    const arg = share.mock.calls[0]?.[0];
+    expect(arg?.files).toHaveLength(1);
+    expect(arg?.files[0]?.name).toBe(NAME);
+    expect(arg?.files[0]?.type).toBe('image/jpeg');
     expect(clicks).toHaveLength(0);
   });
 
@@ -51,14 +51,14 @@ describe('savePhotoFile', () => {
     await expect(savePhotoFile(blob, NAME)).resolves.toBe('downloaded');
     expect(share).not.toHaveBeenCalled();
     expect(clicks).toHaveLength(1);
-    expect(clicks[0].download).toBe(NAME);
+    expect(clicks[0]?.download).toBe(NAME);
   });
 
   it('a refused share falls back to the link', async () => {
     const { clicks } = setup({ coarse: true, share: async () => { throw new DOMException('x', 'NotAllowedError'); } });
     await expect(savePhotoFile(blob, NAME)).resolves.toBe('downloaded');
     expect(clicks).toHaveLength(1);
-    expect(clicks[0].download).toBe(NAME);
+    expect(clicks[0]?.download).toBe(NAME);
   });
 });
 

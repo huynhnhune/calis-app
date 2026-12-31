@@ -46,7 +46,7 @@ describe('Supabase downloadPhoto', () => {
     fetchMock.mockResolvedValueOnce(new Response(new Blob(['jpg'], { type: 'image/jpeg' }), { status: 200 }));
     const blob = await supabaseApi.downloadPhoto('album', 'group/a.jpg');
     expect(blob).toBeInstanceOf(Blob);
-    const url = new URL(String(fetchMock.mock.calls[0][0]));
+    const url = new URL(String(fetchMock.mock.calls[0]?.[0]));
     expect(url.pathname).toContain('/object/');
     expect(url.pathname).not.toContain('/sign/');
     expect(url.pathname).toContain('group/a.jpg');
