@@ -44,12 +44,12 @@ describe('SessionsScreen · single tap', () => {
     await user.clear(screen.getByLabelText('Giờ'));
     await user.type(screen.getByLabelText('Giờ'), '06:00');
     const b = screen.getByRole('button', { name: 'Thêm buổi và báo cả nhóm' });
-    let finish!: () => void;
-    vi.mocked(h.api.addSession).mockImplementation(() => new Promise<void>((r) => { finish = r; }));
+    let finish!: (id: string) => void;
+    vi.mocked(h.api.addSession).mockImplementation(() => new Promise<string>((r) => { finish = r; }));
     act(() => { b.click(); b.click(); });
     await act(async () => {});
     expect(h.api.addSession).toHaveBeenCalledTimes(1);
-    finish();
+    finish('s3');
     await act(async () => {});
     expect(h.api.addSession).toHaveBeenCalledTimes(1);
   });
