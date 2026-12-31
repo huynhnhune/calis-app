@@ -17,7 +17,7 @@ const core = (patch: Partial<Challenge> = {}): Challenge => ({
 });
 const progress = { total: 30, need: 23, done: 6, daysLeft: 23, possible: true, passed: false, penalised: false };
 
-const vyPhoto: Photo = { id: 'p1', kind: 'album', path: 'g/leo/a.jpg', caption: 'Sáng nay', ownerName: 'Vy', createdAt: '2026-11-26T01:00:00Z', sessionId: null };
+const vyPhoto: Photo = { id: 'p1', ownerId: 'vy', kind: 'album', path: 'g/leo/a.jpg', caption: 'Sáng nay', ownerName: 'Vy', createdAt: '2026-11-26T01:00:00Z', sessionId: null };
 const leoPhoto: Photo = { id: 'p2', kind: 'album', path: 'g/leo/a.jpg', caption: 'Của tôi', ownerName: 'Leo', createdAt: '2026-11-26T01:00:00Z', sessionId: null };
 
 const clicked: string[] = [];
@@ -105,8 +105,8 @@ describe('Download a group photo', () => {
   });
 
   it('Download without network shows a message', async () => {
-    vi.mocked(h.api.downloadPhoto).mockRejectedValue(new TypeError('Failed to fetch'));
     const user = await openAlbum(vyPhoto);
+    vi.mocked(h.api.downloadPhoto).mockRejectedValue(new TypeError('Failed to fetch'));
     await user.click(await screen.findByRole('button', { name: 'Tải về' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Chưa tải được ảnh. Kiểm tra mạng rồi thử lại.');
     expect(clicked).toHaveLength(0);
@@ -116,8 +116,8 @@ describe('Download a group photo', () => {
   });
 
   it('Download of a photo deleted meanwhile', async () => {
-    vi.mocked(h.api.downloadPhoto).mockRejectedValue(new Error('photo not found'));
     const user = await openAlbum(vyPhoto);
+    vi.mocked(h.api.downloadPhoto).mockRejectedValue(new Error('photo not found'));
     await user.click(await screen.findByRole('button', { name: 'Tải về' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Ảnh này đã bị xóa.');
     await user.click(screen.getByRole('button', { name: 'Đóng' }));
@@ -126,8 +126,8 @@ describe('Download a group photo', () => {
 
   it('Download cannot be started twice at once', async () => {
     let finish: (b: Blob) => void = () => undefined;
-    vi.mocked(h.api.downloadPhoto).mockImplementation(() => new Promise<Blob>((resolve) => { finish = resolve; }));
     const user = await openAlbum(vyPhoto);
+    vi.mocked(h.api.downloadPhoto).mockImplementation(() => new Promise<Blob>((resolve) => { finish = resolve; }));
     await user.click(await screen.findByRole('button', { name: 'Tải về' }));
     const busy = await screen.findByRole('button', { name: 'Đang tải…' });
     expect(busy).toBeDisabled();
