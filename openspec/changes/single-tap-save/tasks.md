@@ -1,0 +1,46 @@
+## 1. FB-1 · dev-1 · [ui] The useOnceMutation hook and its tests
+- [ ] 1.1 Tests written and seen failing
+- [ ] 1.2 Implementation green
+- [ ] 1.3 QE passed (qe-1)
+- [ ] 1.4 Merged by TL
+
+## 2. FB-2 · dev-1 · [ui] Community: comments, reactions, photos
+- [ ] 2.1 Tests written and seen failing
+- [ ] 2.2 Implementation green
+- [ ] 2.3 QE passed (qe-2)
+- [ ] 2.4 Merged by TL
+
+## 3. FB-3 · dev-2 · [ui] Community: challenges
+- [ ] 3.1 Tests written and seen failing
+- [ ] 3.2 Implementation green
+- [ ] 3.3 QE passed (qe-1)
+- [ ] 3.4 Merged by TL
+
+## 4. FB-4 · dev-3 · [ui] Giao bài and the lesson library
+- [ ] 4.1 Tests written and seen failing
+- [ ] 4.2 Implementation green
+- [ ] 4.3 QE passed (qe-1)
+- [ ] 4.4 Merged by TL
+
+## 5. FB-5 · dev-1 · [ui] Calendar, workout card and park sessions
+- [ ] 5.1 Tests written and seen failing
+- [ ] 5.2 Implementation green
+- [ ] 5.3 QE passed (qe-2)
+- [ ] 5.4 Merged by TL
+
+## 6. FB-6 · dev-2 · [ui] Profile, members, onboarding and sign-out
+- [ ] 6.1 Tests written and seen failing
+- [ ] 6.2 Implementation green
+- [ ] 6.3 QE passed (qe-2)
+- [ ] 6.4 Merged by TL
+
+## 7. FB-7 · dev-3 · [ui] The check: no useMutation outside the hook
+- [ ] 7.1 Tests written and seen failing
+- [ ] 7.2 Implementation green
+- [ ] 7.3 QE passed (qe-1)
+- [ ] 7.4 Merged by TL
+
+## 8. Close
+- [ ] 8.1 Integration test passed (qe-1 functional, qe-2 experience)
+- [ ] 8.2 Overview, log and UI spec updated
+- [ ] 8.3 Report written and change archived
