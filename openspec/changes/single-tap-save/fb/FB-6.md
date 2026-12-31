@@ -30,9 +30,10 @@ Sites (file:line, variable, lock):
 - `features/profile/ProfileScreen.tsx:369` `reset` → default (one slot, every repeat dropped)
 - `features/onboarding/JoinGroup.tsx:14` `join` → default (one slot, every repeat dropped)
 - `features/onboarding/SignIn.tsx:11` `start` → default (one slot, every repeat dropped)
+- `shared/useSignOut.ts:9` (returned mutation) → default (one slot, every repeat dropped)
 
 ## Files
-Create: `apps/web/src/features/profile/profile-single-tap.test.tsx`, `apps/web/src/features/onboarding/onboarding-single-tap.test.tsx`, `apps/web/src/features/assignments/members-single-tap.test.tsx` · Edit: `apps/web/src/features/assignments/MembersPanel.tsx`, `apps/web/src/features/onboarding/JoinGroup.tsx`, `apps/web/src/features/onboarding/SignIn.tsx`, `apps/web/src/features/profile/NotificationSettings.tsx`, `apps/web/src/features/profile/ProfileScreen.tsx` · Touch nothing else.
+Create: `apps/web/src/features/profile/profile-single-tap.test.tsx`, `apps/web/src/features/onboarding/onboarding-single-tap.test.tsx`, `apps/web/src/features/assignments/members-single-tap.test.tsx` · Edit: `apps/web/src/features/assignments/MembersPanel.tsx`, `apps/web/src/features/onboarding/JoinGroup.tsx`, `apps/web/src/features/onboarding/SignIn.tsx`, `apps/web/src/features/profile/NotificationSettings.tsx`, `apps/web/src/features/profile/ProfileScreen.tsx`, `apps/web/src/shared/useSignOut.ts` · Touch nothing else.
 ## Pattern to follow
 `apps/web/src/features/community/single-photo-post.test.tsx` for the test shape and the double tap; the existing test named in each hint below for the screen setup.
 ## Test setup

@@ -83,7 +83,7 @@ Test title format `I<n>: <the sentence>`. The property test drives the real hook
 ### D4. Sites with their own flags
 `PhotoPost` (`GroupScreen.tsx`, ref `posting`, reset in `onError`), `Challenges.tsx` (`leaveOnce`, released by a `mutate`-level `onSettled`) and `ChallengeLeadControls.tsx` (`removing`, `stopping`, same) would break next to the hook: their flag is released earlier or elsewhere than the hook's lock, so a tap in between sets the flag, the hook drops the call, and nothing releases the flag again. They are removed in the same FB that changes the site: the hook gives the same protection (and the retry after an error). Their tests (`single-photo-post.test.tsx`, `challenge-lead-controls.test.tsx`, the leave test in `challenge-polish.test.tsx`) must still pass unchanged.
 
-### D5. Every write site (54), the lock chosen and why (`slot` = `key`, `choice` = `value`)
+### D5. Every write site (55), the lock chosen and why (`slot` = `key`, `choice` = `value`)
 | Site | Variable | Lock | Why | FB |
 |---|---|---|---|---|
 | `features/assignments/AssignScreen.tsx:281` | `assign` | default (one slot, every repeat dropped) | a second Giao bài writes the same days again | FB-4 |
@@ -140,6 +140,7 @@ Test title format `I<n>: <the sentence>`. The property test drives the real hook
 | `features/onboarding/JoinGroup.tsx:14` | `join` | default (one slot, every repeat dropped) | Vào nhóm | FB-6 |
 | `features/onboarding/SignIn.tsx:11` | `start` | default (one slot, every repeat dropped) | Google sign-in redirect | FB-6 |
 | `shared/PhotoParts.tsx:38` | `remove` | default (one slot, every repeat dropped) | Xác nhận xóa | FB-2 |
+| `shared/useSignOut.ts:9` | returned mutation | default (one at a time) | signing out twice | FB-6 |
 
 Sites with a `choice` send a repeat of the last choice once and every other choice, including a return to an earlier one. A variable that carries a `File` is never used as a slot or a choice (a `File` serialises to `{}`): those sites use the default lock.
 
