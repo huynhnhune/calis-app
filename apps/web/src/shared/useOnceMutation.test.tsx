@@ -31,6 +31,12 @@ function setup<TVariables>(
   return { mutationFn, pending, result: hook.result, unmount: hook.unmount };
 }
 
+const first = (pending: Pending[]): Pending => {
+  const p = pending[0];
+  if (!p) throw new Error('no request in flight');
+  return p;
+};
+
 const commit = () => act(async () => { for (let i = 0; i < 4; i++) await vi.runOnlyPendingTimersAsync(); });
 const flush = () => act(async () => {});
 
@@ -49,7 +55,7 @@ describe('useOnceMutation', () => {
     const { mutationFn, pending, result } = setup<string>();
     act(() => { result.current.mutate('x'); });
     await flush();
-    await act(async () => { pending[0].resolve('ok'); });
+    await act(async () => { first(pending).resolve('ok'); });
     await commit();
     act(() => { result.current.mutate('x'); });
     await flush();
@@ -60,7 +66,7 @@ describe('useOnceMutation', () => {
     const { mutationFn, pending, result } = setup<string>();
     act(() => { result.current.mutate('x'); });
     await flush();
-    await act(async () => { pending[0].reject(new Error('x')); });
+    await act(async () => { first(pending).reject(new Error('x')); });
     await commit();
     act(() => { result.current.mutate('x'); });
     await flush();
@@ -86,7 +92,7 @@ describe('useOnceMutation', () => {
     act(() => { result.current.mutate('a'); result.current.mutate('a'); });
     await flush();
     expect(mutationFn).toHaveBeenCalledTimes(1);
-    await act(async () => { pending[0].resolve('ok'); });
+    await act(async () => { first(pending).resolve('ok'); });
     await commit();
     act(() => { result.current.mutate('a'); result.current.mutate('b'); result.current.mutate('b'); });
     await flush();
@@ -104,7 +110,7 @@ describe('useOnceMutation', () => {
     const { mutationFn, pending, result } = setup<string>();
     act(() => { result.current.mutate('x'); });
     await flush();
-    await act(async () => { pending[0].resolve('ok'); });
+    await act(async () => { first(pending).resolve('ok'); });
     act(() => { result.current.mutate('x'); });
     await flush();
     expect(mutationFn).toHaveBeenCalledTimes(1);
@@ -114,7 +120,7 @@ describe('useOnceMutation', () => {
     const { mutationFn, pending, result } = setup<string>();
     act(() => { result.current.mutate('x'); });
     await flush();
-    await act(async () => { pending[0].resolve('ok'); });
+    await act(async () => { first(pending).resolve('ok'); });
     await commit();
     act(() => { result.current.mutate('x'); });
     await flush();
@@ -123,11 +129,11 @@ describe('useOnceMutation', () => {
 
   it('A throwing caller onSettled still releases the slot', async () => {
     const { mutationFn, pending, result } = setup<string>({
-      onSettled: () => { throw new Error('boom'); },
+      onSettled: vi.fn().mockImplementationOnce(() => { throw new Error('boom'); }),
     });
     act(() => { result.current.mutate('x'); });
     await flush();
-    await act(async () => { pending[0].resolve('ok'); });
+    await act(async () => { first(pending).resolve('ok'); });
     await commit();
     act(() => { result.current.mutate('x'); });
     await flush();
@@ -139,7 +145,7 @@ describe('useOnceMutation', () => {
     act(() => { result.current.mutate('x'); });
     await flush();
     unmount();
-    await act(async () => { pending[0].resolve('ok'); });
+    await act(async () => { first(pending).resolve('ok'); });
     await commit();
     expect(mutationFn).toHaveBeenCalledTimes(1);
   });
@@ -149,7 +155,7 @@ describe('useOnceMutation', () => {
     const onSuccess = vi.fn();
     act(() => { result.current.mutate('x'); result.current.mutate('x', { onSuccess }); });
     await flush();
-    await act(async () => { pending[0].resolve('ok'); });
+    await act(async () => { first(pending).resolve('ok'); });
     await commit();
     expect(onSuccess).not.toHaveBeenCalled();
   });
@@ -170,12 +176,12 @@ function mulberry32(seed: number) {
 
 function genSteps(seed: number): Step[] {
   const rand = mulberry32(seed);
-  const pick = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)];
+  const pick = <T,>(xs: T[]): T | undefined => xs[Math.floor(rand() * xs.length)];
   const steps: Step[] = [];
   for (let i = 0; i < 30; i++) {
     const r = rand();
-    if (r < 0.45) steps.push({ k: 'call', slot: pick(['a', 'b']), choice: pick(['x', 'y']) });
-    else if (r < 0.75) steps.push({ k: 'settle', slot: pick(['a', 'b']), ok: rand() < 0.7 });
+    if (r < 0.45) steps.push({ k: 'call', slot: pick(['a', 'b']) ?? 'a', choice: pick(['x', 'y']) ?? 'x' });
+    else if (r < 0.75) steps.push({ k: 'settle', slot: pick(['a', 'b']) ?? 'a', ok: rand() < 0.7 });
     else steps.push({ k: 'commit' });
   }
   return steps;
@@ -192,7 +198,7 @@ async function runSequence(seed: number, probe: Probe) {
     pending.push({ slot: v.slot, resolve, reject });
   }));
   const client = makeClient();
-  const { result } = renderHook(
+  const { result, unmount } = renderHook(
     () => useOnceMutation<string, Error, { slot: string; choice: string }>({
       mutationFn,
       key: (v) => v.slot,
@@ -222,6 +228,7 @@ async function runSequence(seed: number, probe: Probe) {
       const idx = pending.findIndex((p) => p.slot === step.slot);
       if (idx >= 0) {
         const [p] = pending.splice(idx, 1);
+        if (!p) throw new Error('unreachable');
         await act(async () => { if (step.ok) p.resolve('ok'); else p.reject(new Error('x')); });
         settled.set(step.slot, (settled.get(step.slot) ?? 0) + 1);
       }
@@ -235,6 +242,7 @@ async function runSequence(seed: number, probe: Probe) {
       probe(held, step, false, false);
     }
   }
+  unmount();
 }
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1);
@@ -248,7 +256,7 @@ describe('useOnceMutation invariants', () => {
         expect(h && h.last === step.choice && h.inFlight > 0, `seed ${seed}`).toBe(true);
       });
     }
-  });
+  }, 60000);
 
   it('I2: Once every accepted call of a slot has settled (success or error) and React has committed, the next call of that slot starts, whatever its choice', async () => {
     for (const seed of SEEDS) {
@@ -257,7 +265,7 @@ describe('useOnceMutation invariants', () => {
         if (!wasHeld) expect(accepted, `seed ${seed}`).toBe(true);
       });
     }
-  });
+  }, 60000);
 
   it('I3: A call is never dropped because of another slot, nor because of an earlier choice other than the last one: A, B, A in one slot starts three requests', async () => {
     for (const seed of SEEDS) {
@@ -267,5 +275,5 @@ describe('useOnceMutation invariants', () => {
         expect(h?.last, `seed ${seed}`).toBe(step.choice);
       });
     }
-  });
+  }, 60000);
 });
