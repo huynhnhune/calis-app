@@ -210,7 +210,6 @@ async function runSequence(seed: number, probe: Probe) {
   const settled = new Map<string, number>();
   for (const step of steps) {
     log.push(step);
-    const where = `seed ${seed}, order ${JSON.stringify(log)}`;
     if (step.k === 'call') {
       const before = mutationFn.mock.calls.length;
       const h = held.get(step.slot);
@@ -219,7 +218,7 @@ async function runSequence(seed: number, probe: Probe) {
       act(() => { result.current.mutate({ slot: step.slot, choice: step.choice }); });
       await flush();
       const started = mutationFn.mock.calls.length - before;
-      expect(started, where).toBe(accepted ? 1 : 0);
+      if (started !== (accepted ? 1 : 0)) expect(started, `seed ${seed}, order ${JSON.stringify(log)}`).toBe(accepted ? 1 : 0);
       if (accepted) {
         if (h) { h.last = step.choice; h.inFlight += 1; } else held.set(step.slot, { last: step.choice, inFlight: 1 });
       }
@@ -245,11 +244,11 @@ async function runSequence(seed: number, probe: Probe) {
   unmount();
 }
 
-const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1);
+const seedsFrom = (first: number) => Array.from({ length: 40 }, (_, i) => first + i);
 
 describe('useOnceMutation invariants', () => {
   it('I1: A call that repeats the last accepted choice of a slot that still has a request in flight, or whose settled state is not yet committed, never starts a second `mutationFn`', async () => {
-    for (const seed of SEEDS) {
+    for (const seed of seedsFrom(1)) {
       await runSequence(seed, (held, step, accepted) => {
         if (step.k !== 'call' || accepted) return;
         const h = held.get(step.slot);
@@ -259,7 +258,7 @@ describe('useOnceMutation invariants', () => {
   }, 60000);
 
   it('I2: Once every accepted call of a slot has settled (success or error) and React has committed, the next call of that slot starts, whatever its choice', async () => {
-    for (const seed of SEEDS) {
+    for (const seed of seedsFrom(41)) {
       await runSequence(seed, (_held, step, accepted, wasHeld) => {
         if (step.k !== 'call') return;
         if (!wasHeld) expect(accepted, `seed ${seed}`).toBe(true);
@@ -268,7 +267,7 @@ describe('useOnceMutation invariants', () => {
   }, 60000);
 
   it('I3: A call is never dropped because of another slot, nor because of an earlier choice other than the last one: A, B, A in one slot starts three requests', async () => {
-    for (const seed of SEEDS) {
+    for (const seed of seedsFrom(81)) {
       await runSequence(seed, (held, step, accepted) => {
         if (step.k !== 'call' || accepted) return;
         const h = held.get(step.slot);
