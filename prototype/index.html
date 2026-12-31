@@ -2007,7 +2007,8 @@ function render(){
   if(ui.view){const isCover=ui.view==='cover',ph=isCover?null:S.media.album.find(x=>x.id===ui.view),src=isCover?S.media.cover:ph&&ph.url;
     if(src){const w=ph&&M(ph.who);lbHtml=`<div class="lightbox" data-act="closeview" role="dialog" aria-label="Xem ảnh"><img src="${src}" alt="${esc(ph&&ph.cap||'Ảnh nhóm')}">
       <p class="small">${isCover?'Ảnh nhóm':esc(w.name)+' · '+ago(ph.ts)+(ph.cap?' · '+esc(ph.cap):'')}</p>
-      <div class="row">${isCover?'<button class="btn sm" data-act="delcover">Gỡ ảnh nhóm</button>':ph.who===S.me?`<button class="btn sm" data-act="delph" data-id="${ph.id}">Xóa ảnh</button>`:''}<button class="btn sm" data-act="closeview">Đóng</button></div></div>`}else ui.view=null}
+      ${isCover?'':'<p class="small">Ảnh tải về là bản đã thu nhỏ, cạnh dài tối đa 1600 px.</p>'}
+      <div class="row">${isCover?'<button class="btn sm" data-act="delcover">Gỡ ảnh nhóm</button>':`<button class="btn sm" data-act="dlph" data-id="${ph.id}">Tải về</button>${ph.who===S.me?`<button class="btn sm" data-act="delph" data-id="${ph.id}">Xóa ảnh</button>`:''}`}<button class="btn sm" data-act="closeview">Đóng</button></div></div>`}else ui.view=null}
   renderRegion(lb,lbHtml);
   save();
 }
@@ -2062,6 +2063,7 @@ document.addEventListener('click',e=>{
   case 'view':ui.view=id;break;
   case 'closeview':ui.view=null;break;
   case 'cancelph':ui.pending=null;break;
+  case 'dlph':{const ph=S.media.album.find(x=>x.id===id);if(ph){const a=document.createElement('a');a.href=ph.url;a.download='calis-lvt-'+String(ph.id).replace(/[^a-zA-Z0-9]/g,'').slice(0,8).toLowerCase()+'.jpg';document.body.appendChild(a);a.click();a.remove()}break}
   case 'delph':{S.media.album=S.media.album.filter(x=>x.id!==id);S.feed=S.feed.filter(p=>p.img!==id);ui.view=null;toast('Đã xóa ảnh');break}
   case 'delcover':S.media.cover=null;ui.view=null;toast('Đã gỡ ảnh nhóm');break;
   case 'streakopen':ui.streakOpen=!ui.streakOpen;ui.calOff=0;break;
