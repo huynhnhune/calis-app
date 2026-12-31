@@ -2,12 +2,13 @@ import { Select } from '../../shared/ui/Select';
 import { Input, Textarea } from '@chakra-ui/react';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { comboText, dose, isCount, rowProblem, unitWords } from '@calis/domain';
 import { useEffect, useState } from 'react';
 import { api } from '../../shared/api';
 import type { Combo, ComboPart, ItemInput, Lesson, Section } from '../../shared/api/types';
 import { keepDraft, keptDraft } from '../../shared/keptWork';
+import { useOnceMutation } from '../../shared/useOnceMutation';
 import { errorText, SECTION_NAME } from '../../shared/labels';
 
 type Row = { section: Section; pick: string; sets: number; reps: number }; // pick = exercise id or "combo:<id>"
@@ -45,8 +46,8 @@ function LessonLibrary({ userId, lessons, onBack, onAssign }: { userId: string; 
   /** Opening another lesson or closing the form drops the kept one. */
   const setEditing = (next: Lesson | 'new' | null) => { keepDraft(qc, userId, 'lesson', undefined); setKept(undefined); setEditingState(next); };
   const [confirm, setConfirm] = useState<string | null>(null);
-  const duplicate = useMutation({ mutationFn: (id: string) => api.duplicateLesson(id), onSuccess: () => qc.invalidateQueries() });
-  const remove = useMutation({
+  const duplicate = useOnceMutation({ key: (id: string) => id, mutationFn: (id: string) => api.duplicateLesson(id), onSuccess: () => qc.invalidateQueries() });
+  const remove = useOnceMutation({
     mutationFn: (id: string) => api.deleteLesson(id),
     onSuccess: () => { setConfirm(null); return qc.invalidateQueries(); },
   });
@@ -93,7 +94,7 @@ function ComboLibrary({ userId }: { userId: string }) {
   const [kept, setKept] = useState(() => keptDraft<Kept<Combo, ComboForm>>(qc, userId, 'combo'));
   const [editing, setEditingState] = useState<Combo | 'new' | null>(kept?.editing ?? null);
   const setEditing = (next: Combo | 'new' | null) => { keepDraft(qc, userId, 'combo', undefined); setKept(undefined); setEditingState(next); };
-  const remove = useMutation({
+  const remove = useOnceMutation({
     mutationFn: (id: string) => api.deleteCombo(id),
     onSuccess: () => { setEditing(null); return qc.invalidateQueries(); },
   });
@@ -126,7 +127,7 @@ function LessonEditor({ lesson, start, onChange, onDone }: {
     : [blankRow()]);
   const [error, setError] = useState('');
   const set = (i: number, patch: Partial<Row>) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
-  const save = useMutation({
+  const save = useOnceMutation({
     mutationFn: () => {
       const items: ItemInput[] = rows.map((r) => ({
         section: r.section, exercise: r.pick.startsWith('combo:') ? null : r.pick,
@@ -200,7 +201,7 @@ function ComboEditor({ combo, start, onChange, onDone, onDelete, deleting }: {
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(false);
   const set = (i: number, patch: Partial<ComboPart>) => setParts((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)));
-  const save = useMutation({
+  const save = useOnceMutation({
     mutationFn: () => api.saveCombo(combo?.id ?? null, code.trim(), parts),
     onSuccess: () => { onDone(); return qc.invalidateQueries(); },
     onError: (e) => setError(errorText(e)),

@@ -5,7 +5,7 @@ import { Input } from '@chakra-ui/react';
 import { Progress } from '@chakra-ui/react';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, dayLabel, planLabel, weekDays } from '@calis/domain';
 import { useEffect, useState } from 'react';
 import { api, trial } from '../../shared/api';
@@ -18,6 +18,7 @@ import { ROLE_LABEL } from '../../shared/roles';
 import { NotificationSettings } from './NotificationSettings';
 import { type UnsavedWorkout, unsavedWorkout } from '../../shared/keptWork';
 import { useSignOut } from '../../shared/useSignOut';
+import { byVariables, useOnceMutation } from '../../shared/useOnceMutation';
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const AREA = { pull: 'Kéo', push: 'Đẩy', core: 'Core' } as const;
@@ -56,7 +57,8 @@ function ProfileContent({ me }: { me: Me }) {
   const weekEntries = useQueries({ queries: days.map((day) => ({
     queryKey: ['day', day], queryFn: () => api.dayEntry(day), enabled: day <= today,
   })) });
-  const advance = useMutation({
+  const advance = useOnceMutation({
+    key: (skill) => skill,
     mutationFn: (skill: Skill) => api.advanceSkill(skill),
     onMutate: async (skill) => {
       await qc.cancelQueries({ queryKey: ['profile-data', id] });
@@ -73,11 +75,11 @@ function ProfileContent({ me }: { me: Me }) {
     onSettled: () => qc.invalidateQueries({ predicate: (q) => ['profile-data', 'strengths', 'feed'].includes(String(q.queryKey[0])) }),
   });
   const avatars = useQuery({ queryKey: ['avatar', id], queryFn: () => api.avatar(id) });
-  const avatarUpload = useMutation({
+  const avatarUpload = useOnceMutation({
     mutationFn: (file: File) => api.uploadPhoto('avatar', file, '', null),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['avatar', id] }),
   });
-  const privacy = useMutation({ mutationFn: (value: Me['privacy']) => api.setPrivacy(value), onSuccess: () => qc.invalidateQueries() });
+  const privacy = useOnceMutation({ value: byVariables, mutationFn: (value: Me['privacy']) => api.setPrivacy(value), onSuccess: () => qc.invalidateQueries() });
   const [open, setOpen] = useState<string | null>(null);
   const [habit, setHabit] = useState(false);
   const [record, setRecord] = useState(false);
@@ -108,7 +110,7 @@ function ProfileContent({ me }: { me: Me }) {
   const scoreSeries = strengthSeries(owned);
   const monthStart = `${today.slice(0, 7)}-01`;
   const history = useQuery({ queryKey: ['training-history', monthStart, today], queryFn: () => api.myTrainingHistory(monthStart, today), enabled: habit });
-  const goal = useMutation({ mutationFn: (days: number) => api.setStreakGoal(days), onSuccess: () => qc.invalidateQueries() });
+  const goal = useOnceMutation({ value: byVariables, mutationFn: (days: number) => api.setStreakGoal(days), onSuccess: () => qc.invalidateQueries() });
   const records = recentRecords(owned?.tests ?? []);
   const badges = [
     ['7 ngày', 'Chuỗi 7 ngày', (streak.data ?? 0) >= 7],
@@ -337,7 +339,7 @@ function RecordMetric({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const [metric, setMetric] = useState('test:pullup');
   const [value, setValue] = useState('');
-  const save = useMutation({
+  const save = useOnceMutation({
     mutationFn: () => {
       const [kind, key] = metric.split(':');
       return kind === 'test' ? api.recordTest(key as TestName, Number(value)) : api.recordBodyMetric(key as BodyMetric, Number(value));
@@ -365,8 +367,8 @@ function TrainingDays({ current, saved, pending, today }: { current: number[]; s
   const qc = useQueryClient();
   const [days, setDays] = useState<number[]>(current);
   useEffect(() => setDays(current), [current]);
-  const save = useMutation({ mutationFn: () => api.setMyTrainingDays([...days].sort((a, b) => a - b)), onSuccess: () => qc.invalidateQueries() });
-  const reset = useMutation({ mutationFn: () => api.resetMyTrainingDays(), onSuccess: () => qc.invalidateQueries() });
+  const save = useOnceMutation({ mutationFn: () => api.setMyTrainingDays([...days].sort((a, b) => a - b)), onSuccess: () => qc.invalidateQueries() });
+  const reset = useOnceMutation({ mutationFn: () => api.resetMyTrainingDays(), onSuccess: () => qc.invalidateQueries() });
   const toggle = (d: number) => setDays((l) => (l.includes(d) ? l.filter((x) => x !== d) : [...l, d]));
   return (
     <div className="menu-body">

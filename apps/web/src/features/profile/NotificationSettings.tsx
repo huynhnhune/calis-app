@@ -1,8 +1,9 @@
 import { ActionButton } from '../../shared/ui/ActionButton';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../../shared/api';
 import { errorText } from '../../shared/labels';
+import { useOnceMutation } from '../../shared/useOnceMutation';
 import { disablePush, enablePush, pushState, type PushState } from '../../shared/push';
 import { isIosApp, iosEnablePush, iosForgetPushToken, iosPushState, iosPushToken, iosRememberPushToken } from '../../shared/ios/iosBridge';
 
@@ -20,7 +21,7 @@ export function NotificationSettings() {
   });
   const done = () => { setError(''); return qc.invalidateQueries({ queryKey: ['push-state'] }); };
   const onError = (e: unknown) => setError(errorText(e));
-  const enable = useMutation({
+  const enable = useOnceMutation({
     mutationFn: async () => {
       if (isIosApp) {
         const d = await iosEnablePush();
@@ -34,7 +35,7 @@ export function NotificationSettings() {
     },
     onSuccess: done, onError,
   });
-  const disable = useMutation({
+  const disable = useOnceMutation({
     mutationFn: async () => {
       if (isIosApp) {
         const t = await iosPushToken();

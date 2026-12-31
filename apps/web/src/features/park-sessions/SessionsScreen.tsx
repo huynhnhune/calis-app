@@ -1,7 +1,7 @@
 import { Input, Textarea } from '@chakra-ui/react';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, dayLabel, weekday, WEEKDAY_SHORT } from '@calis/domain';
 import { useState } from 'react';
 import { api } from '../../shared/api';
@@ -13,6 +13,7 @@ import { PhotoPicker, PhotoImg } from '../../shared/PhotoParts';
 import { useMe } from '../../shared/useMe';
 import { answerOptimistically, refreshDay } from '../../shared/refresh';
 import { leads } from '../../shared/roles';
+import { byVariables, useOnceMutation } from '../../shared/useOnceMutation';
 
 /** Park sessions: the next two weeks, answers, check-in, and cancellation with a reason (leader). */
 export function SessionsScreen() {
@@ -59,7 +60,7 @@ function SessionDate({ day }: { day: string }) {
 
 function SessionRow({ session: s, onOpen }: { session: Session; onOpen: () => void }) {
   const qc = useQueryClient();
-  const answer = useMutation({ mutationFn: (going: boolean) => api.answerSession(s.id, going),
+  const answer = useOnceMutation({ value: byVariables, mutationFn: (going: boolean) => api.answerSession(s.id, going),
     onMutate: (going) => answerOptimistically(qc, s.id, going), onError: (_, __, undo) => undo?.(), onSettled: () => refreshDay(qc) });
   return <Panel as="article" className="card">
     <div className="session-row">
@@ -116,14 +117,14 @@ function SessionCard({ s, today, leader, onClose }: { s: Session; today: string;
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   const opts = { onSuccess: () => { setError(''); return qc.invalidateQueries(); }, onError: (e: unknown) => setError(errorText(e)) };
-  const answer = useMutation({ mutationFn: (going: boolean) => api.answerSession(s.id, going),
+  const answer = useOnceMutation({ value: byVariables, mutationFn: (going: boolean) => api.answerSession(s.id, going),
     onMutate: (going) => { setError(''); return answerOptimistically(qc, s.id, going); },
     onError: (e, _, undo) => { undo?.(); setError(errorText(e)); }, onSettled: () => refreshDay(qc) });
-  const checkIn = useMutation({ mutationFn: () => api.checkIn(s.id), onSuccess: () => { setError(''); return refreshDay(qc); }, onError: opts.onError });
-  const cancel = useMutation({ mutationFn: () => api.cancelSession(s.id, reason.trim()), ...opts, onSuccess: () => { setCancelling(false); return qc.invalidateQueries(); } });
-  const restore = useMutation({ mutationFn: () => api.restoreSession(s.id), ...opts });
+  const checkIn = useOnceMutation({ mutationFn: () => api.checkIn(s.id), onSuccess: () => { setError(''); return refreshDay(qc); }, onError: opts.onError });
+  const cancel = useOnceMutation({ mutationFn: () => api.cancelSession(s.id, reason.trim()), ...opts, onSuccess: () => { setCancelling(false); return qc.invalidateQueries(); } });
+  const restore = useOnceMutation({ mutationFn: () => api.restoreSession(s.id), ...opts });
   const [added, setAdded] = useState(0);
-  const addPhoto = useMutation({ mutationFn: (f: File) => api.uploadPhoto('session', f, '', s.id), ...opts,
+  const addPhoto = useOnceMutation({ mutationFn: (f: File) => api.uploadPhoto('session', f, '', s.id), ...opts,
     onSuccess: () => { setAdded((n) => n + 1); setError(''); return qc.invalidateQueries({ queryKey: ['album'] }); } });
 
   return (
@@ -195,11 +196,11 @@ function ScheduleSettings({ adding, onClose }: { adding: boolean; onClose: () =>
   const extra = draft ?? { title: '', day: addDays(today, 2), time: '05:30', plan: '', place: '' };
   const [error, setError] = useState('');
   const onError = (e: unknown) => setError(errorText(e));
-  const saveSchedule = useMutation({
+  const saveSchedule = useOnceMutation({
     mutationFn: (v: { weekdays: number[]; time: string }) => api.setSchedule(v.weekdays, v.time),
     onSuccess: () => { setEdit(null); setError(''); return qc.invalidateQueries(); }, onError,
   });
-  const add = useMutation({
+  const add = useOnceMutation({
     mutationFn: (v: { title: string; day: string; time: string; plan: string; place: string }) => api.addSession({ ...v, title: v.title.trim(), plan: v.plan.trim(), place: v.place.trim() }),
     onSuccess: () => { setExtra(null); setError(''); onClose(); return qc.invalidateQueries(); }, onError,
   });

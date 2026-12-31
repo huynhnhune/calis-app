@@ -1,7 +1,8 @@
 // spec: challenges (Who edits and deletes challenges, Editing a running challenge, Ended challenge is locked, Cancelling a running challenge, Deleting an upcoming challenge) — change edit-challenge
-import { useIsFetching, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useIsFetching, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { api } from '../../shared/api';
+import { useOnceMutation } from '../../shared/useOnceMutation';
 import type { Challenge } from '../../shared/api/types';
 import { errorText } from '../../shared/labels';
 import { leads } from '../../shared/roles';
@@ -17,28 +18,18 @@ export function ChallengeLeadControls({ c, onDeleted }: { c: Challenge; onDelete
   const fetching = useIsFetching({ queryKey: ['challenges'] }) > 0;
   const [editMode, setEditMode] = useState<EditMode | null>(null);
   const [dialog, setDialog] = useState<'delete' | 'cancel' | null>(null);
-  const removing = useRef(false);
-  const stopping = useRef(false);
   const { edit, canDelete, canCancel } = leadActions(c, api.today());
   const refresh = () => qc.invalidateQueries({ queryKey: ['challenges'] });
-  const remove = useMutation({
+  const remove = useOnceMutation({
     mutationFn: () => api.deleteChallenge(c.id),
     onSuccess: () => { setDialog(null); void refresh(); onDeleted(); },
   });
-  const stop = useMutation({
+  const stop = useOnceMutation({
     mutationFn: () => api.cancelChallenge(c.id),
     onSuccess: () => { setDialog(null); void refresh(); },
   });
-  const confirmDelete = () => {
-    if (removing.current) return;
-    removing.current = true;
-    remove.mutate(undefined, { onSettled: () => { removing.current = false; } });
-  };
-  const confirmCancel = () => {
-    if (stopping.current) return;
-    stopping.current = true;
-    stop.mutate(undefined, { onSettled: () => { stopping.current = false; } });
-  };
+  const confirmDelete = () => remove.mutate();
+  const confirmCancel = () => stop.mutate();
   if (!leads(me.data?.role)) return null;
   const close = () => { setDialog(null); remove.reset(); stop.reset(); };
   if (editMode) return <ChallengeEditForm c={c} mode={editMode} onClose={() => setEditMode(null)} />;

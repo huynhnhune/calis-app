@@ -3,12 +3,13 @@ import { Icon } from '../../shared/icons';
 import { DayGrid } from '../../shared/ui/DayGrid';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, dayLabel, weekDays, WEEKDAY_SHORT, weekday } from '@calis/domain';
 import { useEffect, useState } from 'react';
 import { api } from '../../shared/api';
 import type { DayEntry, Mode, RosterRow, Session } from '../../shared/api/types';
 import { refreshDay } from '../../shared/refresh';
+import { byVariables, useOnceMutation } from '../../shared/useOnceMutation';
 import { Avatar } from '../../shared/Avatar';
 import { useMe } from '../../shared/useMe';
 import { leads, ROLE_LABEL } from '../../shared/roles';
@@ -28,7 +29,7 @@ export function CalendarScreen() {
   const qc = useQueryClient();
   const [selected, setSelected] = useState(today);
   const [weekOffset, setWeekOffset] = useState(0);
-  const checkIn = useMutation({ mutationFn: (id: string) => api.checkIn(id), onSuccess: () => refreshDay(qc), onError: (e) => setError(errorText(e)) });
+  const checkIn = useOnceMutation({ mutationFn: (id: string) => api.checkIn(id), onSuccess: () => refreshDay(qc), onError: (e) => setError(errorText(e)) });
   const [details, setDetails] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -44,7 +45,7 @@ export function CalendarScreen() {
   const assignment = useQuery({ queryKey: ['assignment', selected], queryFn: () => api.myAssignment(selected) });
   const pastLog = useQuery({ queryKey: ['day-log', userId, selected], queryFn: () => api.dayLog(userId!, selected), enabled: Boolean(userId) && (selected < today || Boolean(entry.data?.completedAt)) });
   const pokes = useQuery({ queryKey: ['incoming-pokes', today], queryFn: () => api.incomingPokes(today), enabled: selected === today });
-  const extra = useMutation({ mutationFn: () => api.completeExtraDay(), onSuccess: () => qc.invalidateQueries(), onError: (e) => setError(errorText(e)) });
+  const extra = useOnceMutation({ mutationFn: () => api.completeExtraDay(), onSuccess: () => qc.invalidateQueries(), onError: (e) => setError(errorText(e)) });
   const roster = useQuery({ queryKey: ['roster', selected], queryFn: () => api.roster(selected) });
   // The leader's shortcut reaches the days the assign screen plans (two weeks); the 7-day plan says what is still open.
   const leaderLink = leads(me.data?.role) && selected >= today && selected <= addDays(today, 13);
@@ -53,7 +54,8 @@ export function CalendarScreen() {
   const openLevels = planCells.filter((c) => c.state === 'missing').map((c) => LEVEL_NAME[c.level]);
   const planStatus = !planCells.length ? null : openLevels.length ? `Chưa giao: ${openLevels.join(', ')}`
     : planCells.some((c) => c.state === 'assigned') ? 'Đã giao đủ' : 'Cả nhóm nghỉ';
-  const confirm = useMutation({
+  const confirm = useOnceMutation({
+    value: byVariables,
     mutationFn: (mode: Mode | null) => api.confirmDay(selected, mode),
     onMutate: async (mode) => {
       await qc.cancelQueries({ queryKey: ['day', selected] });
@@ -222,7 +224,7 @@ const CREW_GROUPS = [['park', 'Ở công viên'], ['self', 'Tự tập'], ['none
 function Crew({ day, today, members, userId }: { day: string; today: string; members: RosterRow[]; userId?: string }) {
   const [open, setOpen] = useState(false);
   const [reminded, setReminded] = useState<string[]>([]);
-  const poke = useMutation({ mutationFn: (id: string) => api.poke(id), onSuccess: (_, id) => setReminded((ids) => [...ids, id]) });
+  const poke = useOnceMutation({ key: (id: string) => id, mutationFn: (id: string) => api.poke(id), onSuccess: (_, id) => setReminded((ids) => [...ids, id]) });
   const groups = CREW_GROUPS.map(([status, label]) => ({ status, label, members: members.filter((m) => m.status === status) })).filter((g) => g.members.length);
   return <Panel as="section" className="card" aria-label="Cả nhóm">
     <ActionButton type="button" className="crew-head" aria-expanded={open} onClick={() => setOpen(!open)}>

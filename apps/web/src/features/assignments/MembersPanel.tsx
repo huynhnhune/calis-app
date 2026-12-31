@@ -1,12 +1,13 @@
 import { Select } from '../../shared/ui/Select';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { dayLabel, planLabel } from '@calis/domain';
 import { useRef, useState } from 'react';
 import { api } from '../../shared/api';
 import type { Level, MemberSchedule } from '../../shared/api/types';
 import { Avatar } from '../../shared/Avatar';
+import { byVariables, useOnceMutation } from '../../shared/useOnceMutation';
 import { BODY_METRIC, errorText, LEVEL_NAME, pct, TEST_NAME } from '../../shared/labels';
 import { WeekdayPicker } from '../../shared/WeekdayPicker';
 import { useMe } from '../../shared/useMe';
@@ -22,7 +23,9 @@ export function MembersPanel({ onAssign, onProfileChange, initialProfile }: {
   const members = useQuery({ queryKey: ['member-schedules'], queryFn: () => api.memberSchedules() });
   const plans = useQuery({ queryKey: ['level-plans'], queryFn: () => api.levelPlans() });
   const [open, setOpen] = useState<string | null>(initialProfile ?? null);
-  const defaults = useMutation({
+  const defaults = useOnceMutation({
+    key: ({ level }) => level,
+    value: ({ days }) => JSON.stringify(days),
     mutationFn: (v: { level: Level; days: number[] }) => api.setLevelPlan(v.level, v.days),
     onSuccess: () => qc.invalidateQueries(),
   });
@@ -91,11 +94,13 @@ function SchedulePicker({ days, suffix, disabled, onChange }: {
 
 function MemberScheduleRow({ member, onOpen }: { member: MemberSchedule; onOpen: () => void }) {
   const qc = useQueryClient();
-  const level = useMutation({
+  const level = useOnceMutation({
+    value: byVariables,
     mutationFn: (value: Level) => api.setLevel(member.user_id, value),
     onSuccess: () => qc.invalidateQueries(),
   });
-  const schedule = useMutation({
+  const schedule = useOnceMutation({
+    value: byVariables,
     mutationFn: (days: number[] | null) => api.leaderSetTrainingDays(member.user_id, days),
     onSuccess: () => qc.invalidateQueries(),
   });
@@ -141,12 +146,14 @@ function MemberDetailView({ member, onBack, onAssign }: {
 }) {
   const qc = useQueryClient();
   const detail = useQuery({ queryKey: ['member', member.user_id], queryFn: () => api.memberDetail(member.user_id) });
-  const level = useMutation({
+  const level = useOnceMutation({
+    value: byVariables,
     mutationFn: (value: Level) => api.setLevel(member.user_id, value),
     onSuccess: () => qc.invalidateQueries(),
   });
   const me = useMe();
-  const vice = useMutation({
+  const vice = useOnceMutation({
+    value: byVariables,
     mutationFn: (on: boolean) => api.setViceLead(member.user_id, on),
     onSettled: () => qc.invalidateQueries(),
   });
@@ -204,7 +211,7 @@ function InviteCard() {
   const qc = useQueryClient();
   const current = useQuery({ queryKey: ['active-invite'], queryFn: () => api.activeInvite() });
   const [copied, setCopied] = useState('');
-  const invite = useMutation({ mutationFn: () => api.createInvite(), onSuccess: () => {
+  const invite = useOnceMutation({ mutationFn: () => api.createInvite(), onSuccess: () => {
     setCopied('');
     return qc.invalidateQueries({ queryKey: ['active-invite'] });
   } });
