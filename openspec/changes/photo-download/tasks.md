@@ -5,10 +5,10 @@
 - [x] 1.4 Merged by TL
 
 ## 2. FB-2 · dev-3 · [ui] Tải về button in the enlarged photo view
-- [ ] 2.1 Tests written and seen failing
-- [ ] 2.2 Implementation green
-- [ ] 2.3 QE passed (qe-2)
-- [ ] 2.4 Merged by TL
+- [x] 2.1 Tests written and seen failing
+- [x] 2.2 Implementation green
+- [x] 2.3 QE passed (qe-2)
+- [x] 2.4 Merged by TL
 
 ## 3. FB-3 · dev-2 · [proto] Prototype photo view, demo rebuilt
 - [x] 3.1 Prototype edited
