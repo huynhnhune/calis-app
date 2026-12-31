@@ -68,7 +68,7 @@ export function PhotoDialog({ photo, onClose }: { photo: Photo; onClose: () => v
     {canDownload && !confirm && <>
       <p className="small">Ảnh tải về là bản đã thu nhỏ, cạnh dài tối đa 1600 px.</p>
       {downloadError && <p className="err" role="alert">{downloadError}</p>}
-      <ActionButton className="btn" width="100%" minHeight="48px" whiteSpace="normal" disabled={saving} onClick={download}>
+      <ActionButton className="btn" marginTop="var(--sp-3)" width="100%" minHeight="48px" whiteSpace="normal" disabled={saving} onClick={download}>
         {saving ? 'Đang tải…' : 'Tải về'}
       </ActionButton>
     </>}
