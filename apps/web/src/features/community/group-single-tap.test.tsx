@@ -41,8 +41,8 @@ describe('Single tap', () => {
     vi.mocked(h.api.feed).mockResolvedValue([event('e1', 'dong', 'Đông'), event('e2', 'leo', 'Leo')]);
     renderWithQuery(<GroupScreen />);
     await screen.findAllByRole('article');
-    const [first, second] = screen.getAllByRole('button', { name: '🔥' });
-    act(() => { first.click(); second.click(); });
+    const fires = screen.getAllByRole('button', { name: '🔥' });
+    act(() => { fires[0]?.click(); fires[1]?.click(); });
     await act(async () => {});
     expect(h.api.toggleReaction).toHaveBeenCalledTimes(2);
     expect(h.api.toggleReaction).toHaveBeenCalledWith('e1', 'fire');
