@@ -722,10 +722,10 @@ const ago=ts=>{const m=Math.max(1,Math.round((Date.now()-ts)/6e4));if(m<60)retur
 
 const LEVELS={base:'Nền tảng',mid:'Trung cấp',adv:'Nâng cao'};
 const EX={
-  pushup:{n:'Push-up',u:'rep'},incline:{n:'Incline push-up',u:'rep'},pullup:{n:'Pull-up',u:'rep'},arow:{n:'Australian row',u:'rep'},
-  dips:{n:'Dips',u:'rep'},squat:{n:'Squat',u:'rep'},pistol:{n:'Pistol squat (mỗi chân)',u:'rep'},pike:{n:'Pike push-up',u:'rep'},
+  pushup:{n:'Push-up',u:'rep'},incline:{n:'Incline push-up',u:'rep'},pullup:{n:'Pull-up',u:'rep'},chinup:{n:'Chin-up',u:'rep'},arow:{n:'Australian row',u:'rep'},
+  dips:{n:'Dips',u:'rep'},squat:{n:'Squat',u:'rep'},kb_swing:{n:'Kettlebell swing',u:'rep'},squat_jump:{n:'Squat jump',u:'rep'},pistol:{n:'Pistol squat (mỗi chân)',u:'rep'},pike:{n:'Pike push-up',u:'rep'},
   mu_neg:{n:'Muscle-up negative',u:'rep'},legraise:{n:'Leg raise',u:'rep'},lunge:{n:'Lunge (mỗi chân)',u:'rep'},band_pull:{n:'Band pull-apart',u:'rep'},wrist:{n:'Khởi động cổ tay',u:'s'},joints:{n:'Xoay khớp vai, hông',u:'s'},stretch:{n:'Giãn cơ toàn thân',u:'s'},
-  plank:{n:'Plank',u:'s'},sideplank:{n:'Side plank (mỗi bên)',u:'s'},deadbug:{n:'Dead bug (mỗi bên)',u:'rep'},vup:{n:'V-up',u:'rep'},hollow:{n:'Hollow body hold',u:'s'},hang:{n:'Dead hang',u:'s'},lsit:{n:'L-sit',u:'s'},tfl:{n:'Tuck front lever',u:'s'},hs:{n:'Handstand tựa tường',u:'s'}
+  plank:{n:'Plank',u:'s'},sideplank:{n:'Side plank (mỗi bên)',u:'s'},deadbug:{n:'Dead bug (mỗi bên)',u:'rep'},vup:{n:'V-up',u:'rep'},situp:{n:'Sit-up',u:'rep'},hollow:{n:'Hollow body hold',u:'s'},hang:{n:'Dead hang',u:'s'},lsit:{n:'L-sit',u:'s'},tfl:{n:'Tuck front lever',u:'s'},hs:{n:'Handstand tựa tường',u:'s'}
 };
 function exI(id){if(id&&id.startsWith('combo:')){const c=(S.combos||[]).find(x=>x.id===id.slice(6));return c?{n:c.code,u:'round',combo:c}:{n:'Combo đã xóa',u:'round'}}return EX[id]}
 const dose=it=>exI(it.ex).u==='round'?it.sets+' vòng':it.sets+' × '+it.reps+(exI(it.ex).u==='s'?'s':'');
