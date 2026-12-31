@@ -53,7 +53,11 @@ Tests (names exact for the two scenarios):
 - `Download on an iPhone`: matchMedia coarse = true, canShare returns true, share resolves → `savePhotoFile` returns `'shared'`, `navigator.share` was called once with `{ files: [File named 'calis-lvt-1a2b3c4d.jpg' of type 'image/jpeg'] }`, no anchor click.
 - `Closing the share options is not an error`: share rejects with `new DOMException('x', 'AbortError')` → resolves `'cancelled'`, no throw, no anchor click.
 - extra (any names): a computer (matchMedia coarse = false, canShare true) clicks an anchor with `download === 'calis-lvt-1a2b3c4d.jpg'` and returns `'downloaded'`, share not called; `NotAllowedError` falls back to the anchor; `photoFileName` with ids `'p1'`, a UUID in capitals and `'---'`; `downloadErrorText` for `new Error('photo not found')` and `new TypeError('Failed to fetch')`.
-`apps/web/src/shared/api/downloadPhoto.test.ts` (Supabase client mocked as in `feedQuery.test.ts`; any test names): storage error `{ status: 400, statusCode: '404' }` and `{ status: 404 }` reject with `photo not found`; `{ status: 400, statusCode: '403', message: 'jwt expired' }` (an expired session) and `{ message: 'Failed to fetch' }` reject with their own message, never `photo not found`; success returns the blob, and `download` was called with the path and a `cacheNonce`.
+`apps/web/src/shared/api/downloadPhoto.test.ts` (stub `fetch` exactly as `feedQuery.test.ts` does, any test names; each case answers with a `Response`):
+- HTTP 400 with body `{"statusCode":"404","error":"not_found","message":"Object not found"}`, and HTTP 404 with the same body → rejects with `photo not found`.
+- HTTP 400 with body `{"statusCode":"403","error":"Unauthorized","message":"jwt expired"}` → rejects, and the message is not `photo not found`.
+- `fetch` rejects with `new TypeError('Failed to fetch')` → rejects, and the message is not `photo not found`.
+- HTTP 200 with a JPEG body → resolves a Blob; the requested URL has the photo path and a `cacheNonce` query parameter, and is not a signed link.
 ## Steps
 1. Write the tests; run them and see them fail. Commit: `test(FB-1): save a photo through share or link`
 2. Implement until green; run the type check. Commit: `feat(FB-1): downloadPhoto and savePhotoFile`
