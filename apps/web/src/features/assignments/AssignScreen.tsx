@@ -5,7 +5,7 @@ import { DayGrid } from '../../shared/ui/DayGrid';
 import { ActionButton } from '../../shared/ui/ActionButton';
 import { Panel } from '../../shared/ui/Panel';
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog';
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, dayLabel, dose, rowProblem, type Unit, unitWords, WEEKDAY_SHORT, weekday } from '@calis/domain';
 import { Fragment, useEffect, useLayoutEffect, useState } from 'react';
 import { api } from '../../shared/api';
@@ -16,6 +16,7 @@ import { errorText, LEVEL_NAME } from '../../shared/labels';
 import { LibraryPanel } from './LibraryPanel';
 import { MembersPanel } from './MembersPanel';
 import { useMe } from '../../shared/useMe';
+import { useOnceMutation } from '../../shared/useOnceMutation';
 
 const LEVELS = LEVEL_NAME;
 
@@ -278,7 +279,7 @@ function AssignPanel({ preset, userId, visit, onEditorChange, onBack }: {
   const lessonTaken = lessonName !== null && (lessons.data ?? []).some((l) => l.name.trim().toLocaleLowerCase('vi') === lessonName.trim().toLocaleLowerCase('vi'));
   const lessonReady = (name: string | null): name is string => name !== null && validItems && Boolean(name.trim()) && !lessonTaken;
 
-  const assign = useMutation({
+  const assign = useOnceMutation({
     mutationFn: (v: { target: string; dates: string[]; items: ItemInput[]; note: string; same: boolean }) => {
       const [k, value] = v.target.split(':');
       return api.assignWorkout({ level: k === 'level' ? value as Level : null, user: k === 'member' ? value! : null }, v.dates, v.items, v.note);
@@ -294,7 +295,7 @@ function AssignPanel({ preset, userId, visit, onEditorChange, onBack }: {
     },
     onError: (e) => setMessage({ at: 'form', text: errorText(e) }),
   });
-  const remove = useMutation({
+  const remove = useOnceMutation({
     mutationFn: (v: { id: string; day: string }) => api.deleteAssignment(v.id),
     // Only the workout open for editing can be deleted, so the editor closes with it and the day shows again.
     onSuccess: (_, v) => {
@@ -306,7 +307,7 @@ function AssignPanel({ preset, userId, visit, onEditorChange, onBack }: {
       return qc.invalidateQueries();
     },
   });
-  const save = useMutation({
+  const save = useOnceMutation({
     mutationFn: (name: string) => api.saveLesson(null, name, draft?.note.trim() ?? '', items),
     onSuccess: (_, name) => { setLessonName(null); setMessage({ at: 'form', text: `Đã lưu giáo án ${name}.` }); return qc.invalidateQueries({ queryKey: ['lessons'] }); },
     onError: (e) => setMessage({ at: 'form', text: errorText(e) }),
