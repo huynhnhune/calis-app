@@ -282,6 +282,8 @@ export interface Api {
   uploadPhoto(kind: PhotoKind, file: Blob, caption: string, sessionId: string | null): Promise<string>;
   /** A link that expires after one hour. */
   photoUrl(kind: PhotoKind, path: string): Promise<string>;
+  /** The stored JPEG itself, fetched now (never from the cached signed link). Rejects with Error('photo not found') when the file is gone or not readable; any other rejection means the network or the server failed. */
+  downloadPhoto(kind: PhotoKind, path: string): Promise<Blob>;
   /** Group photos newest first, without challenge photos. */
   album(): Promise<Photo[]>;
   groupCover(): Promise<Photo | null>;
